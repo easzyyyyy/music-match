@@ -40,15 +40,23 @@ export default function LoginScreen() {
         container: {
             flex: 1,
             backgroundColor: colors.background,
+        },
+        iconContainer: {
+            marginTop: '10%',
+            height: '40%',
             justifyContent: 'center',
             alignItems: 'center',
-            paddingHorizontal: 20,
         },
         mainIcon: {
-            width: '100%',
-            height: 150,
-            marginBottom: 100,
+            width: '70%',
+            height: '70%',
             resizeMode: 'contain',
+        },
+        contentContainer: {
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 20,
         },
         title: {
             fontSize: 28,
@@ -84,20 +92,24 @@ export default function LoginScreen() {
 
     return (
         <View style={styles.container}>
-            <Image
-                source={require('@/assets/images/icon.png')}
-                style={styles.mainIcon}
-            />
-            {services.map((service) => (
-                <TouchableOpacity
-                    key={service.name}
-                    style={styles.button}
-                    onPress={service.onPress}
-                >
-                    <Image source={service.icon} style={styles.icon} />
-                    <Text style={styles.buttonText}>{service.name}</Text>
-                </TouchableOpacity>
-            ))}
+            <View style={styles.iconContainer}>
+                <Image
+                    source={require('@/assets/images/icon.png')}
+                    style={styles.mainIcon}
+                />
+            </View>
+            <View style={styles.contentContainer}>
+                {services.map((service) => (
+                    <TouchableOpacity
+                        key={service.name}
+                        style={styles.button}
+                        onPress={service.onPress}
+                    >
+                        <Image source={service.icon} style={styles.icon} />
+                        <Text style={styles.buttonText}>{service.name}</Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
         </View>
     );
 }

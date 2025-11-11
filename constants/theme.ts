@@ -10,7 +10,7 @@ const tintColorDark = '#fff';
 
 export const Colors = {
   light: {
-    text: '#11181C',
+    text: '#ECEDEE',
     background: '#CD2C58',
     buttonBackground: '#FFE6D4BF',
     buttonText: '#ffffffff',
