@@ -1,13 +1,13 @@
 import React from 'react';
 import { View, Button } from 'react-native';
-import {useAuthSession} from "@/providers/AuthProvider";
+import {useRouter} from 'expo-router';
 
 export default function IndexScreen() {
-    const {signOut} = useAuthSession();
+    const router = useRouter();
 
     return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <Button title="Logout" onPress={signOut} />
+            <Button title="Profile" onPress={() => router.push('/(authorized)/profile')} />
         </View>
     );
 }

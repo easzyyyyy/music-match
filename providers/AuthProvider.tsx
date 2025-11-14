@@ -25,6 +25,9 @@ export default function AuthProvider  ({children}:{children: ReactNode}): ReactN
 
     useEffect(() => {
         (async (): Promise<void> => {
+            // TODO: Remove the timer (to test loading and splash screen)
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+
             const storedToken = await AsyncStorage.getItem('@token');
             setToken(storedToken || null);
             setIsLoading(false);

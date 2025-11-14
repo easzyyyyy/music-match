@@ -1,8 +1,9 @@
 import {useAuthSession} from "@/providers/AuthProvider";
 import {Redirect, Stack} from 'expo-router';
 import {Text} from 'react-native';
-import {ReactNode} from "react";
+import React, {ReactNode} from "react";
 import {SHOW_HEADERS} from "@/constants/config";
+import IndexScreen from "@/app/(authorized)/index";
 
 export default function RootLayout(): ReactNode {
     const {token, isLoading} = useAuthSession()
@@ -17,7 +18,7 @@ export default function RootLayout(): ReactNode {
 
     return (
         <Stack screenOptions={{ headerShown: SHOW_HEADERS }} >
-            <Stack.Screen name="(tabs)" />
+            <IndexScreen />
         </Stack>
     );
 }
