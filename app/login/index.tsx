@@ -2,6 +2,8 @@ import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {useAuthSession} from "@/providers/AuthProvider";
+import Uuid from "expo-modules-core/src/uuid";
 
 interface Service {
     name: string;
@@ -9,32 +11,38 @@ interface Service {
     onPress: () => void;
 }
 
-const services: Service[] = [
-    {
-        name: 'Spotify',
-        icon: require('@/assets/images/login_icons/spotify.png'),
-        onPress: () => console.log('Login with Spotify'),
-    },
-    {
-        name: 'SoundCloud',
-        icon: require('@/assets/images/login_icons/soundcloud.png'),
-        onPress: () => console.log('Login with SoundCloud'),
-    },
-    {
-        name: 'Apple Music',
-        icon: require('@/assets/images/login_icons/apple_music.png'),
-        onPress: () => console.log('Login with Apple Music'),
-    },
-    {
-        name: 'Youtube Music',
-        icon: require('@/assets/images/login_icons/youtube_music.png'),
-        onPress: () => console.log('Login with Youtube Music'),
-    },
-];
-
 export default function LoginScreen() {
     const theme = useColorScheme() ?? 'light';
     const colors = theme === 'light' ? Colors.light : Colors.dark;
+
+    const {signIn} = useAuthSession();
+    const login = ():void => {
+        const random: string = Uuid.v4();
+        signIn(random);
+    }
+
+    const services: Service[] = [
+        {
+            name: 'Spotify',
+            icon: require('@/assets/images/login_icons/spotify.png'),
+            onPress: () => login(),
+        },
+        {
+            name: 'SoundCloud',
+            icon: require('@/assets/images/login_icons/soundcloud.png'),
+            onPress: () => login(),
+        },
+        {
+            name: 'Apple Music',
+            icon: require('@/assets/images/login_icons/apple_music.png'),
+            onPress: () => login(),
+        },
+        {
+            name: 'Youtube Music',
+            icon: require('@/assets/images/login_icons/youtube_music.png'),
+            onPress: () => login(),
+        },
+    ];
 
     const styles = StyleSheet.create({
         container: {
