@@ -44,6 +44,7 @@ export default function LoginScreen() {
         },
     ];
 
+    // TODO: Replace by Tailwind
     const styles = StyleSheet.create({
         container: {
             flex: 1,
@@ -108,6 +109,7 @@ export default function LoginScreen() {
             </View>
             <View style={styles.contentContainer}>
                 {services.map((service) => (
+                    // TODO: Create a component for the button
                     <TouchableOpacity
                         key={service.name}
                         style={styles.button}
