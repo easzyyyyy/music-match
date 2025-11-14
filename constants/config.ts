@@ -1,1 +1,1 @@
-export const SHOW_HEADERS = true;
+export const SHOW_HEADERS = false;

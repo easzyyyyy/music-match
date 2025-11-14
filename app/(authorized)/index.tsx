@@ -6,7 +6,7 @@ export default function IndexScreen() {
     const router = useRouter();
 
     return (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <View className="flex-1 items-center justify-center bg-white">
             <Button title="Profile" onPress={() => router.push('/(authorized)/profile')} />
         </View>
     );
