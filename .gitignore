@@ -45,3 +45,4 @@ app-example
 # other
 .env
 .idea
+.vscode
