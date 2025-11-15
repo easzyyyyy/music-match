@@ -1,8 +1,7 @@
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import React from 'react';
 import { Image, View } from 'react-native';
-import {useAuthSession} from "@/providers/AuthProvider";
+import { useAuthSession } from "@/providers/AuthProvider";
 import Uuid from "expo-modules-core/src/uuid";
 import { ServiceLoginButton } from '@/components/service-login-button';
 
@@ -13,11 +12,9 @@ interface Service {
 }
 
 export default function LoginScreen() {
-    const theme = useColorScheme() ?? 'light';
-    const colors = theme === 'light' ? Colors.light : Colors.dark;
+    const { signIn } = useAuthSession();
 
-    const {signIn} = useAuthSession();
-    const login = ():void => {
+    const login = (): void => {
         const random: string = Uuid.v4();
         signIn(random);
     }
@@ -45,10 +42,8 @@ export default function LoginScreen() {
         },
     ];
 
-
-
     return (
-        <View className="flex-1" style={{ backgroundColor: colors.background }}>
+        <View className="flex-1" style={{ backgroundColor: Colors.login.background }}>
             <View className="mt-[10%] h-[40%] items-center justify-center">
                 <Image
                     source={require('@/assets/images/icon.png')}
@@ -63,8 +58,8 @@ export default function LoginScreen() {
                         name={service.name}
                         icon={service.icon}
                         onPress={service.onPress}
-                        buttonBackground={colors.buttonBackground}
-                        buttonText={colors.buttonText}
+                        buttonBackground={Colors.login.buttonBackground}
+                        buttonText={Colors.login.buttonText}
                     />
                 ))}
             </View>

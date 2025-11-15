@@ -1,45 +1,63 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * MusicMatch Design System - Color Tokens
+ * Organized with general colors first, then semantic/specific usage
  */
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+// ============================================================================
+// GENERAL COLOR PALETTE
+// ============================================================================
+
+export const GeneralColors = {
+  // Neutral Palette
+  white: '#ffffff',
+  lightGray: '#9BA1A6',
+  darkGray: '#687076',
+
+  // Brand Palette
+  primary: '#CD2C58',      // Primary Rose
+  secondary: '#e06b80',    // Rose Light
+  accent: '#ffe6d4',       // Peach
+
+  // UI Elements
+  avatar: '#d9d9d9',
+};
+
+// ============================================================================
+// SEMANTIC COLORS - Specific to Screens/Components
+// ============================================================================
 
 export const Colors = {
-  light: {
-    text: '#ECEDEE',
-    background: '#CD2C58',
-    buttonBackground: '#FFE6D4BF',
-    buttonText: '#ffffffff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+  // Login Screen
+  login: {
+    background: GeneralColors.primary,      // #CD2C58
+    buttonText: GeneralColors.white,         // #ffffff
+    buttonBackground: 'rgba(255, 230, 212, 0.75)'
   },
-  dark: {
-    text: '#ECEDEE',
-    background: '#CD2C58',
-    buttonBackground: '#FFE6D4BF',
-    buttonText: '#ffffffff',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
-  },
+
+  // Profile Screen
+  profile: {
+    background: GeneralColors.accent,        // #ffe6d4
+    heading: GeneralColors.secondary,        // #e06b80
+    description: GeneralColors.white,        // #ffffff
+    avatar: GeneralColors.avatar,            // #d9d9d9
+    listText: GeneralColors.white,           // #ffffff
+    gradientStart: 'rgba(205, 44, 88, 0.5)',    // #CD2C58 with 50% opacity
+    gradientMid: 'rgba(205, 44, 88, 0.35)',     // #CD2C58 with 35% opacity
+    gradientEnd: 'rgba(205, 44, 88, 0)',        // #CD2C58 with 0% opacity
+  }
 };
+
+// ============================================================================
+// TYPOGRAPHY
+// ============================================================================
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
