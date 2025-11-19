@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Modal, TextInput, Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Image } from 'react-native';
 import { useAuthSession } from '@/providers/AuthProvider';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
+import { Section } from '@/components/section';
+import { MenuItem } from '@/components/menu-item';
+import { EditableText } from '@/components/editable-text';
+import { EditModal } from '@/components/edit-modal';
+import { SectionButton } from '@/components/section-button';
+import { TopList } from '@/components/top-list';
 
 const descriptionText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
 
@@ -35,8 +40,12 @@ export default function ProfileScreen() {
     const router = useRouter();
     const [editingPseudo, setEditingPseudo] = useState(false);
     const [editingDescription, setEditingDescription] = useState(false);
+    const [editingEmail, setEditingEmail] = useState(false);
+    const [editingPassword, setEditingPassword] = useState(false);
     const [pseudoValue, setPseudoValue] = useState(token || 'Pseudo');
     const [descriptionValue, setDescriptionValue] = useState(descriptionText);
+    const [emailValue, setEmailValue] = useState('user@example.com');
+    const [passwordValue, setPasswordValue] = useState('');
 
     return (
         <ScrollView
@@ -54,20 +63,16 @@ export default function ProfileScreen() {
             <View className="px-4 pb-8">
                 {/* Pseudo Section */}
                 <View className="mb-6 items-center justify-center">
-                    <TouchableOpacity onPress={() => setEditingPseudo(true)} className="flex-row items-center gap-2">
-                        <Text
-                            className="text-3xl font-semibold"
-                            style={{ color: Colors.profile.heading }}
-                        >
-                            {pseudoValue}
-                        </Text>
-                        <Text className="text-xl">✏️</Text>
-                    </TouchableOpacity>
+                    <EditableText
+                        text={pseudoValue}
+                        onEdit={() => setEditingPseudo(true)}
+                        size="lg"
+                    />
                 </View>
 
                 {/* Description Section */}
                 <View className="mb-8 items-center">
-                    <TouchableOpacity onPress={() => setEditingDescription(true)} className="flex-row items-end gap-2">
+                    <TouchableOpacity onPress={() => setEditingDescription(true)} className="flex-row items-end gap-2 w-full justify-center">
                         <Text
                             className="text-base italic leading-5 text-center flex-1"
                             style={{ color: Colors.profile.description }}
@@ -80,209 +85,151 @@ export default function ProfileScreen() {
 
                 {/* Top Titres and Artistes Section */}
                 <View className="mb-8 flex-row gap-4">
-                    {/* Top Titres */}
-                    <View className="flex-1">
-                        <Text
-                            className="text-center font-semibold text-sm mb-4"
-                            style={{ color: Colors.profile.heading, textShadowColor: Colors.profile.titleShadow, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 }}
-                        >
-                            TOP TITRES
-                        </Text>
-                        <LinearGradient
-                            colors={[Colors.profile.gradientStart, Colors.profile.gradientMid, Colors.profile.gradientEnd]}
-                            locations={[0, 0.41827, 1]}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 0, y: 1 }}
-                            style={{ borderRadius: 20, overflow: 'hidden' }}
-                        >
-                            {topTitres.map((titre) => (
-                                <View key={titre.id} className="flex-row items-center px-3 py-2">
-                                    <Image
-                                        source={{ uri: titre.image }}
-                                        className="w-6 h-6 rounded-full mr-3"
-                                    />
-                                    <Text className="text-white font-medium text-base">{titre.label}</Text>
-                                </View>
-                            ))}
-                        </LinearGradient>
-                    </View>
-
-                    {/* Top Artistes */}
-                    <View className="flex-1">
-                        <Text
-                            className="text-center font-semibold text-sm mb-4"
-                            style={{ color: Colors.profile.heading, textShadowColor: Colors.profile.gradientStart, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 }}
-                        >
-                            TOP ARTISTES
-                        </Text>
-                        <LinearGradient
-                            colors={[Colors.profile.gradientStart, Colors.profile.gradientMid, Colors.profile.gradientEnd]}
-                            locations={[0, 0.41827, 1]}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 0, y: 1 }}
-                            style={{ borderRadius: 20, overflow: 'hidden' }}
-                        >
-                            {topArtistes.map((artiste) => (
-                                <View key={artiste.id} className="flex-row items-center px-3 py-2">
-                                    <Image
-                                        source={{ uri: artiste.image }}
-                                        className="w-6 h-6 rounded-full mr-3"
-                                    />
-                                    <Text className="text-white font-medium text-base">{artiste.label}</Text>
-                                </View>
-                            ))}
-                        </LinearGradient>
-                    </View>
+                    <TopList title="TOP TITRES" items={topTitres} />
+                    <TopList title="TOP ARTISTES" items={topArtistes} />
                 </View>
 
                 {/* Compte Section */}
-                <View className="mb-8">
-                    <Text className="text-sm font-medium mb-3" style={{ color: Colors.profile.heading }}>
-                        Compte
-                    </Text>
-                    
-                    {/* Changer email */}
-                    <TouchableOpacity className="flex-row items-center px-4 py-3 mb-2 rounded-lg bg-white bg-opacity-50">
-                        <Text className="text-sm" style={{ color: Colors.profile.button }}>→</Text>
-                        <Text className="text-sm font-medium ml-2 flex-1" style={{ color: Colors.profile.button }}>
-                            Changer mon adresse e-mail
-                        </Text>
-                    </TouchableOpacity>
-
-                    {/* Changer mot de passe */}
-                    <TouchableOpacity className="flex-row items-center px-4 py-3 rounded-lg bg-white bg-opacity-50">
-                        <Text className="text-sm" style={{ color: Colors.profile.button }}>→</Text>
-                        <Text className="text-sm font-medium ml-2 flex-1" style={{ color: Colors.profile.button }}>
-                            Changer de mot de passe
-                        </Text>
-                    </TouchableOpacity>
-                </View>
+                <Section title="Compte">
+                    <MenuItem
+                        text="Changer mon adresse e-mail"
+                        onPress={() => setEditingEmail(true)}
+                    />
+                    <MenuItem
+                        text="Changer de mot de passe"
+                        onPress={() => setEditingPassword(true)}
+                    />
+                </Section>
 
                 {/* Music Apps Section */}
-                <View className="mb-8">
-                    <Text className="text-sm font-medium mb-3" style={{ color: Colors.profile.heading }}>
-                        Associer une application de musique
-                    </Text>
-                    
+                <Section title="Associer une application de musique">
                     {musicApps.map((app) => (
-                        <View key={app.id} className="flex-row items-center px-4 py-3 mb-2 rounded-lg bg-white bg-opacity-50">
-                            <Text className="text-sm font-medium flex-1" style={{ color: Colors.profile.button }}>
-                                {app.name}
-                            </Text>
-                            <TouchableOpacity>
-                                <Text className="text-sm text-white text-opacity-50">
-                                    {app.connected ? 'Dissocier' : 'Associer'}
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
+                        <MenuItem
+                            key={app.id}
+                            text={app.name}
+                            onPress={() => console.log(`Toggle ${app.name}`)}
+                            rightContent={
+                                <TouchableOpacity>
+                                    <Text className="text-sm" style={{ color: Colors.profile.button }}>
+                                        {app.connected ? 'Dissocier' : 'Associer'}
+                                    </Text>
+                                </TouchableOpacity>
+                            }
+                        />
                     ))}
-                </View>
+                </Section>
 
                 {/* Logout and Delete Account */}
                 <View className="gap-3">
-                    {/* Se déconnecter */}
-                    <TouchableOpacity
+                    <SectionButton
+                        text="Se déconnecter"
                         onPress={signOut}
-                        className="flex-row items-center justify-center py-3 rounded-full"
-                        style={{ backgroundColor: Colors.profile.button }}
-                    >
-                        <Text className="text-white font-medium text-base">→ Se déconnecter</Text>
-                    </TouchableOpacity>
-
-                    {/* Supprimer compte */}
-                    <TouchableOpacity
-                        className="flex-row items-center justify-center py-3"
-                    >
-                        <Text className="text-white text-opacity-50 font-medium text-base">× Supprimer mon compte</Text>
-                    </TouchableOpacity>
+                        variant="primary"
+                    />
+                    <SectionButton
+                        text="Supprimer mon compte"
+                        onPress={() => console.log('Delete account')}
+                        variant="secondary"
+                    />
                 </View>
             </View>
 
             {/* Edit Pseudo Modal */}
-            <Modal visible={editingPseudo} transparent animationType="fade">
-                <View className="flex-1 bg-opacity-30 items-center justify-center px-4" style={{ backgroundColor: Colors.profile.background }}>
-                    <View className="bg-white rounded-lg p-6 w-full" style={{ backgroundColor: Colors.profile.background }}>
-                        <Text className="text-lg font-semibold mb-4" style={{ color: Colors.profile.heading }}>
-                            Modifier votre pseudo
-                        </Text>
-                        <TextInput
-                            className="border rounded-lg px-3 py-2 mb-4 text-base"
-                            style={{ borderColor: Colors.profile.heading, color: Colors.profile.heading }}
-                            value={pseudoValue}
-                            onChangeText={setPseudoValue}
-                            placeholder="Entrez votre pseudo"
-                            placeholderTextColor={Colors.profile.description}
-                        />
-                        <View className="flex-row gap-2 justify-end">
-                            <TouchableOpacity
-                                onPress={() => {
-                                    setPseudoValue(token || 'Pseudo');
-                                    setEditingPseudo(false);
-                                }}
-                                className="px-4 py-2 rounded-lg"
-                                style={{ backgroundColor: Colors.profile.buttonLight }}
-                            >
-                                <Text style={{ color: Colors.profile.heading }}>Annuler</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                onPress={() => {
-                                    // TODO: Call API to update pseudo
-                                    console.log('Update pseudo to:', pseudoValue);
-                                    setEditingPseudo(false);
-                                }}
-                                className="px-4 py-2 rounded-lg"
-                                style={{ backgroundColor: Colors.profile.button }}
-                            >
-                                <Text className="text-white font-medium">Sauvegarder</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
-            </Modal>
+            <EditModal
+                visible={editingPseudo}
+                title="Modifier votre pseudo"
+                onClose={() => {
+                    setPseudoValue(token || 'Pseudo');
+                    setEditingPseudo(false);
+                }}
+                onSave={() => {
+                    console.log('Update pseudo to:', pseudoValue);
+                    setEditingPseudo(false);
+                }}
+            >
+                <TextInput
+                    className="border rounded-lg px-3 py-2 mb-4 text-base"
+                    style={{ borderColor: Colors.profile.heading, color: Colors.profile.heading }}
+                    value={pseudoValue}
+                    onChangeText={setPseudoValue}
+                    placeholder="Entrez votre pseudo"
+                    placeholderTextColor={Colors.profile.description}
+                />
+            </EditModal>
 
             {/* Edit Description Modal */}
-            <Modal visible={editingDescription} transparent animationType="fade">
-                <View className="flex-1 bg-opacity-30 items-center justify-center px-4" style={{ backgroundColor: Colors.profile.background }}>
-                    <View className="bg-white rounded-lg p-6 w-full" style={{ backgroundColor: Colors.profile.background }}>
-                        <Text className="text-lg font-semibold mb-4" style={{ color: Colors.profile.heading }}>
-                            Modifier votre description
-                        </Text>
-                        <TextInput
-                            className="border rounded-lg px-3 py-2 mb-4 text-base"
-                            style={{ borderColor: Colors.profile.heading, color: Colors.profile.heading, minHeight: 100 }}
-                            value={descriptionValue}
-                            onChangeText={setDescriptionValue}
-                            placeholder="Entrez votre description"
-                            placeholderTextColor={Colors.profile.description}
-                            multiline
-                            numberOfLines={6}
-                        />
-                        <View className="flex-row gap-2 justify-end">
-                            <TouchableOpacity
-                                onPress={() => {
-                                    setDescriptionValue(descriptionText);
-                                    setEditingDescription(false);
-                                }}
-                                className="px-4 py-2 rounded-lg"
-                                style={{ backgroundColor: Colors.profile.buttonLight }}
-                            >
-                                <Text style={{ color: Colors.profile.heading }}>Annuler</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                onPress={() => {
-                                    // TODO: Call API to update description
-                                    console.log('Update description to:', descriptionValue);
-                                    setEditingDescription(false);
-                                }}
-                                className="px-4 py-2 rounded-lg"
-                                style={{ backgroundColor: Colors.profile.button }}
-                            >
-                                <Text className="text-white font-medium">Sauvegarder</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
-            </Modal>
+            <EditModal
+                visible={editingDescription}
+                title="Modifier votre description"
+                onClose={() => {
+                    setDescriptionValue(descriptionText);
+                    setEditingDescription(false);
+                }}
+                onSave={() => {
+                    console.log('Update description to:', descriptionValue);
+                    setEditingDescription(false);
+                }}
+            >
+                <TextInput
+                    className="border rounded-lg px-3 py-2 mb-4 text-base"
+                    style={{ borderColor: Colors.profile.heading, color: Colors.profile.heading, minHeight: 100 }}
+                    value={descriptionValue}
+                    onChangeText={setDescriptionValue}
+                    placeholder="Entrez votre description"
+                    placeholderTextColor={Colors.profile.description}
+                    multiline
+                    numberOfLines={6}
+                />
+            </EditModal>
+
+            {/* Edit Email Modal */}
+            <EditModal
+                visible={editingEmail}
+                title="Modifier votre e-mail"
+                onClose={() => {
+                    setEmailValue('user@example.com');
+                    setEditingEmail(false);
+                }}
+                onSave={() => {
+                    console.log('Update email to:', emailValue);
+                    setEditingEmail(false);
+                }}
+            >
+                <TextInput
+                    className="border rounded-lg px-3 py-2 mb-4 text-base"
+                    style={{ borderColor: Colors.profile.heading, color: Colors.profile.heading }}
+                    value={emailValue}
+                    onChangeText={setEmailValue}
+                    placeholder="Entrez votre e-mail"
+                    placeholderTextColor={Colors.profile.description}
+                    keyboardType="email-address"
+                />
+            </EditModal>
+
+            {/* Edit Password Modal */}
+            <EditModal
+                visible={editingPassword}
+                title="Modifier votre mot de passe"
+                onClose={() => {
+                    setPasswordValue('');
+                    setEditingPassword(false);
+                }}
+                onSave={() => {
+                    console.log('Update password');
+                    setPasswordValue('');
+                    setEditingPassword(false);
+                }}
+            >
+                <TextInput
+                    className="border rounded-lg px-3 py-2 mb-4 text-base"
+                    style={{ borderColor: Colors.profile.heading, color: Colors.profile.heading }}
+                    value={passwordValue}
+                    onChangeText={setPasswordValue}
+                    placeholder="Entrez votre nouveau mot de passe"
+                    placeholderTextColor={Colors.profile.description}
+                    secureTextEntry
+                />
+            </EditModal>
         </ScrollView>
     );
 }
