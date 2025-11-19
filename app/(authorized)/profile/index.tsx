@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Image } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput } from 'react-native';
 import { useAuthSession } from '@/providers/AuthProvider';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
