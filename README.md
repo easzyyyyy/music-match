@@ -1,6 +1,6 @@
-# Welcome to your Expo app 👋
+# Music Match 🎵
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An Expo-based React Native app for music matching and collaboration.
 
 ## Get started
 
@@ -10,7 +10,15 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
-2. Start the app
+2. Set up Git hooks (Husky)
+
+   ```bash
+   npx husky install
+   ```
+
+   This ensures code quality by automatically running ESLint on staged files before commits.
+
+3. Start the app
 
    ```bash
    npx expo start
@@ -24,6 +32,30 @@ In the output, you'll find options to open the app in a
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
 
 You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+
+## Code Quality
+
+This project uses **ESLint** with automatic code fixing and **Husky** for pre-commit hooks.
+
+### Manual Linting
+
+Run ESLint manually to check and fix code issues:
+
+```bash
+npm run lint
+```
+
+### Automatic Linting on Commit
+
+Husky automatically runs ESLint on staged files before each commit. This ensures all committed code meets quality standards.
+
+**First-time setup (after cloning):**
+```bash
+npm install
+npx husky install
+```
+
+The pre-commit hook will run automatically on `git commit`. If ESLint finds fixable issues, they'll be auto-fixed. Non-fixable issues will prevent the commit.
 
 ## Get a fresh project
 
