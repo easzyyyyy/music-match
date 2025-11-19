@@ -41,11 +41,13 @@ export const Colors = {
     background: GeneralColors.accent,        // #ffe6d4
     heading: GeneralColors.secondary,        // #e06b80
     description: GeneralColors.white,        // #ffffff
-    avatar: GeneralColors.avatar,            // #d9d9d9
     listText: GeneralColors.white,           // #ffffff
+    button: GeneralColors.primary,           // #CD2C58
+    buttonLight: 'rgba(205, 44, 88, 0.2)',   // #CD2C58 with 20% opacity
     gradientStart: 'rgba(205, 44, 88, 0.5)',    // #CD2C58 with 50% opacity
     gradientMid: 'rgba(205, 44, 88, 0.35)',     // #CD2C58 with 35% opacity
     gradientEnd: 'rgba(205, 44, 88, 0)',        // #CD2C58 with 0% opacity
+    titleShadow: 'rgba(205, 44, 88, 0.5)',   // Text shadow for titles
   }
 };
 
