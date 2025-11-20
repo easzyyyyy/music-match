@@ -11,7 +11,7 @@ import { SectionButton } from '@/components/section-button';
 import { TopList } from '@/components/top-list';
 
 const descriptionText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
-
+const test = ""
 const topTitres = [
     { id: 1, label: "Titres 1", image: "https://placehold.co/400.png" },
     { id: 2, label: "Titres 2", image: "https://placehold.co/400.png" },
