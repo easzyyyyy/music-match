@@ -1,1 +1,5 @@
+#!/usr/bin/env sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Run linting and exit if it fails (exit 1)
 npm run lint
