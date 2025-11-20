@@ -2,64 +2,65 @@
 
 An Expo-based React Native app for music matching and collaboration.
 
-## Get started
+## 🚀 Get started
 
-1. Install dependencies
+1.  **Install dependencies**
 
-   ```bash
-   npm install
-   ```
+    ```bash
+    npm install
+    ```
 
-2. Set up Git hooks (Husky)
+    *Note: This automatically initializes Husky git hooks.*
 
-   ```bash
-   npx husky install
-   ```
+2.  **Start the app**
 
-   This ensures code quality by automatically running ESLint on staged files before commits.
+    ```bash
+    npx expo start
+    ```
 
-3. Start the app
+In the output, you'll find options to open the app in a:
 
-   ```bash
-   npx expo start
-   ```
+  - [Development build](https://docs.expo.dev/develop/development-builds/introduction/)
+  - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
+  - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
+  - [Expo Go](https://expo.dev/go)
 
-In the output, you'll find options to open the app in a
+## 🛠️ Code Quality & Git Hooks
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+This project maintains high code quality using a combination of **ESLint**, **Prettier**, **Husky**, and **Lint-Staged**.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### The Pre-Commit Workflow
 
-## Code Quality
+We use **Husky** to intercept commits. When you run `git commit`, the following happens automatically via **Lint-Staged**:
 
-This project uses **ESLint** with automatic code fixing and **Husky** for pre-commit hooks.
+1.  **Prettier** formats your code (indentation, quotes, semicolons).
+2.  **ESLint** checks for logical errors and best practices.
+3.  **Strict Mode:** The commit will **fail** if there are *any* ESLint warnings (e.g., unused variables).
 
-### Manual Linting
+> **Note:** If your commit fails, check the terminal output. You likely need to remove an unused variable or fix a logic error before committing again. Formatting issues are fixed automatically.
 
-Run ESLint manually to check and fix code issues:
+### Manual Commands
+
+You can run checks manually at any time:
 
 ```bash
+# Run ESLint on the whole project (Strict mode)
 npm run lint
 ```
 
-### Automatic Linting on Commit
+### Configuration Details
 
-Husky automatically runs ESLint on staged files before each commit. This ensures all committed code meets quality standards.
+  - **ESLint:** configured via `eslint.config.js` (extends Expo config).
+  - **Prettier:** configured via `.prettierrc`.
+  - **Conflict Resolution:** `eslint-config-prettier` is used to ensure ESLint doesn't conflict with Prettier's formatting rules.
 
-**First-time setup (after cloning):**
-```bash
-npm install
-npx husky install
-```
+## 📂 Project Structure
 
-The pre-commit hook will run automatically on `git commit`. If ESLint finds fixable issues, they'll be auto-fixed. Non-fixable issues will prevent the commit.
+You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
-## Get a fresh project
+### Get a fresh project
 
-When you're ready, run:
+When you're ready to remove the demo code, run:
 
 ```bash
 npm run reset-project
@@ -67,16 +68,16 @@ npm run reset-project
 
 This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
 
-## Learn more
+## 📚 Learn more
 
 To learn more about developing your project with Expo, look at the following resources:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+  - [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
+  - [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
 
-## Join the community
+## 🌍 Join the community
 
 Join our community of developers creating universal apps.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+  - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
+  - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
