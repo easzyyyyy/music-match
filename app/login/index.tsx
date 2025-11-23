@@ -1,9 +1,9 @@
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import {useAuthSession} from "@/providers/AuthProvider";
+import { Image, View } from 'react-native';
+import { useAuthSession } from "@/providers/AuthProvider";
 import Uuid from "expo-modules-core/src/uuid";
+import { ServiceLoginButton } from '@/components/service-login-button';
 
 interface Service {
     name: string;
@@ -12,11 +12,9 @@ interface Service {
 }
 
 export default function LoginScreen() {
-    const theme = useColorScheme() ?? 'light';
-    const colors = theme === 'light' ? Colors.light : Colors.dark;
+    const { signIn } = useAuthSession();
 
-    const {signIn} = useAuthSession();
-    const login = ():void => {
+    const login = (): void => {
         const random: string = Uuid.v4();
         signIn(random);
     }
@@ -44,80 +42,25 @@ export default function LoginScreen() {
         },
     ];
 
-    // TODO: Replace by Tailwind
-    const styles = StyleSheet.create({
-        container: {
-            flex: 1,
-            backgroundColor: colors.background,
-        },
-        iconContainer: {
-            marginTop: '10%',
-            height: '40%',
-            justifyContent: 'center',
-            alignItems: 'center',
-        },
-        mainIcon: {
-            width: '70%',
-            height: '70%',
-            resizeMode: 'contain',
-        },
-        contentContainer: {
-            flex: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: 20,
-        },
-        title: {
-            fontSize: 28,
-            fontWeight: 'bold',
-            color: colors.text,
-            marginBottom: 30,
-        },
-        button: {
-            width: '90%',
-            height: 60,
-            borderRadius: 30,
-            backgroundColor: colors.buttonBackground,
-            marginVertical: 10,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingHorizontal: 20,
-        },
-        buttonText: {
-            color: colors.buttonText,
-            fontSize: 26,
-            fontFamily: 'Roboto',
-            fontWeight: '800',
-            textTransform: 'uppercase',
-            textAlign: 'right',
-        },
-        icon: {
-            width: 42,
-            height: 42,
-            resizeMode: 'contain',
-        },
-    });
-
     return (
-        <View style={styles.container}>
-            <View style={styles.iconContainer}>
+        <View className="flex-1" style={{ backgroundColor: Colors.login.background }}>
+            <View className="mt-[10%] h-[40%] items-center justify-center">
                 <Image
                     source={require('@/assets/images/icon.png')}
-                    style={styles.mainIcon}
+                    className="h-[70%] w-[70%]"
+                    resizeMode="contain"
                 />
             </View>
-            <View style={styles.contentContainer}>
+            <View className="flex-1 items-center justify-center px-5">
                 {services.map((service) => (
-                    // TODO: Create a component for the button
-                    <TouchableOpacity
+                    <ServiceLoginButton
                         key={service.name}
-                        style={styles.button}
+                        name={service.name}
+                        icon={service.icon}
                         onPress={service.onPress}
-                    >
-                        <Image source={service.icon} style={styles.icon} />
-                        <Text style={styles.buttonText}>{service.name}</Text>
-                    </TouchableOpacity>
+                        buttonBackground={Colors.login.buttonBackground}
+                        buttonText={Colors.login.buttonText}
+                    />
                 ))}
             </View>
         </View>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Button } from 'react-native';
-import {useRouter} from 'expo-router';
+import { useRouter } from 'expo-router';
 
 export default function IndexScreen() {
     const router = useRouter();

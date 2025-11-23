@@ -3,7 +3,6 @@ import { Redirect, Stack } from 'expo-router';
 import { Text } from 'react-native';
 import React, { ReactNode } from 'react';
 import { SHOW_HEADERS } from '@/constants/config';
-import IndexScreen from './index'; // relatif au layout
 
 export default function RootLayout(): ReactNode {
     const { token, isLoading } = useAuthSession();
