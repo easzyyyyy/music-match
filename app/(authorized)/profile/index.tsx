@@ -1,20 +1,15 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-} from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useAuthSession } from '@/providers/AuthProvider';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
 import { Section } from '@/components/section';
 import { MenuItem } from '@/components/menu-item';
 import { EditableText } from '@/components/editable-text';
-import { EditModal } from '@/components/edit-modal';
+import { EditableModal } from '@/components/editable-modal';
 import { SectionButton } from '@/components/section-button';
 import { TopList } from '@/components/top-list';
+import { useEditField } from '@/hooks/use-edit-field';
 
 const descriptionText =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
@@ -45,14 +40,12 @@ const musicApps = [
 export default function ProfileScreen() {
   const { signOut, token } = useAuthSession();
   const router = useRouter();
-  const [editingPseudo, setEditingPseudo] = useState(false);
-  const [editingDescription, setEditingDescription] = useState(false);
-  const [editingEmail, setEditingEmail] = useState(false);
-  const [editingPassword, setEditingPassword] = useState(false);
-  const [pseudoValue, setPseudoValue] = useState(token || 'Pseudo');
-  const [descriptionValue, setDescriptionValue] = useState(descriptionText);
-  const [emailValue, setEmailValue] = useState('user@example.com');
-  const [passwordValue, setPasswordValue] = useState('');
+
+  // All fields use the same hook
+  const pseudo = useEditField(token || 'Pseudo');
+  const description = useEditField(descriptionText);
+  const email = useEditField('user@example.com');
+  const password = useEditField('');
 
   return (
     <ScrollView
@@ -61,57 +54,47 @@ export default function ProfileScreen() {
     >
       {/* Header */}
       <View className="flex-row items-center px-4 pt-5 pb-4">
-        <TouchableOpacity onPress={() => router.back()} className="py-5 px-3">
+        <TouchableOpacity onPress={router.back} className="py-5 px-3">
           <Text className="text-2xl">←</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Main Content */}
+      {/* Main content */}
       <View className="px-4 pb-8">
-        {/* Pseudo Section */}
-        <View className="mb-6 items-center justify-center">
-          <EditableText
-            text={pseudoValue}
-            onEdit={() => setEditingPseudo(true)}
-            size="lg"
-          />
+        {/* Pseudo */}
+        <View className="mb-6 items-center">
+          <EditableText text={pseudo.value} onEdit={pseudo.open} size="lg" />
         </View>
 
-        {/* Description Section */}
+        {/* Description */}
         <View className="mb-8 items-center">
           <TouchableOpacity
-            onPress={() => setEditingDescription(true)}
+            onPress={description.open}
             className="flex-row items-end gap-2 w-full justify-center"
           >
             <Text
               className="text-base italic leading-5 text-center flex-1"
               style={{ color: Colors.profile.description }}
             >
-              {descriptionValue}
+              {description.value}
             </Text>
             <Text className="text-lg">✏️</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Top Titres and Artistes Section */}
+        {/* Top lists */}
         <View className="mb-8 flex-row gap-4">
           <TopList title="TOP TITRES" items={topTitres} />
           <TopList title="TOP ARTISTES" items={topArtistes} />
         </View>
 
-        {/* Compte Section */}
+        {/* Compte */}
         <Section title="Compte">
-          <MenuItem
-            text="Changer mon adresse e-mail"
-            onPress={() => setEditingEmail(true)}
-          />
-          <MenuItem
-            text="Changer de mot de passe"
-            onPress={() => setEditingPassword(true)}
-          />
+          <MenuItem text="Changer mon adresse e-mail" onPress={email.open} />
+          <MenuItem text="Changer de mot de passe" onPress={password.open} />
         </Section>
 
-        {/* Music Apps Section */}
+        {/* Music apps */}
         <Section title="Associer une application de musique">
           {musicApps.map((app) => (
             <MenuItem
@@ -132,7 +115,7 @@ export default function ProfileScreen() {
           ))}
         </Section>
 
-        {/* Logout and Delete Account */}
+        {/* Logout */}
         <View className="gap-3">
           <SectionButton
             text="Se déconnecter"
@@ -147,115 +130,51 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      {/* Edit Pseudo Modal */}
-      <EditModal
-        visible={editingPseudo}
+      {/* MODALS */}
+      <EditableModal
+        visible={pseudo.visible}
         title="Modifier votre pseudo"
-        onClose={() => {
-          setPseudoValue(token || 'Pseudo');
-          setEditingPseudo(false);
-        }}
-        onSave={() => {
-          console.log('Update pseudo to:', pseudoValue);
-          setEditingPseudo(false);
-        }}
-      >
-        <TextInput
-          className="border rounded-lg px-3 py-2 mb-4 text-base"
-          style={{
-            borderColor: Colors.profile.heading,
-            color: Colors.profile.heading,
-          }}
-          value={pseudoValue}
-          onChangeText={setPseudoValue}
-          placeholder="Entrez votre pseudo"
-          placeholderTextColor={Colors.profile.description}
-        />
-      </EditModal>
+        value={pseudo.value}
+        onChange={pseudo.setValue}
+        onClose={pseudo.close}
+        onSave={() => pseudo.save((v) => console.log('New pseudo:', v))}
+        placeholder="Entrez votre pseudo"
+      />
 
-      {/* Edit Description Modal */}
-      <EditModal
-        visible={editingDescription}
+      <EditableModal
+        visible={description.visible}
         title="Modifier votre description"
-        onClose={() => {
-          setDescriptionValue(descriptionText);
-          setEditingDescription(false);
-        }}
-        onSave={() => {
-          console.log('Update description to:', descriptionValue);
-          setEditingDescription(false);
-        }}
-      >
-        <TextInput
-          className="border rounded-lg px-3 py-2 mb-4 text-base"
-          style={{
-            borderColor: Colors.profile.heading,
-            color: Colors.profile.heading,
-            minHeight: 100,
-          }}
-          value={descriptionValue}
-          onChangeText={setDescriptionValue}
-          placeholder="Entrez votre description"
-          placeholderTextColor={Colors.profile.description}
-          multiline
-          numberOfLines={6}
-        />
-      </EditModal>
+        value={description.value}
+        onChange={description.setValue}
+        onClose={description.close}
+        onSave={() =>
+          description.save((v) => console.log('New description:', v))
+        }
+        multiline
+        placeholder="Entrez votre description"
+      />
 
-      {/* Edit Email Modal */}
-      <EditModal
-        visible={editingEmail}
+      <EditableModal
+        visible={email.visible}
         title="Modifier votre e-mail"
-        onClose={() => {
-          setEmailValue('user@example.com');
-          setEditingEmail(false);
-        }}
-        onSave={() => {
-          console.log('Update email to:', emailValue);
-          setEditingEmail(false);
-        }}
-      >
-        <TextInput
-          className="border rounded-lg px-3 py-2 mb-4 text-base"
-          style={{
-            borderColor: Colors.profile.heading,
-            color: Colors.profile.heading,
-          }}
-          value={emailValue}
-          onChangeText={setEmailValue}
-          placeholder="Entrez votre e-mail"
-          placeholderTextColor={Colors.profile.description}
-          keyboardType="email-address"
-        />
-      </EditModal>
+        value={email.value}
+        onChange={email.setValue}
+        onClose={email.close}
+        onSave={() => email.save((v) => console.log('New email:', v))}
+        keyboardType="email-address"
+        placeholder="Entrez votre e-mail"
+      />
 
-      {/* Edit Password Modal */}
-      <EditModal
-        visible={editingPassword}
+      <EditableModal
+        visible={password.visible}
         title="Modifier votre mot de passe"
-        onClose={() => {
-          setPasswordValue('');
-          setEditingPassword(false);
-        }}
-        onSave={() => {
-          console.log('Update password');
-          setPasswordValue('');
-          setEditingPassword(false);
-        }}
-      >
-        <TextInput
-          className="border rounded-lg px-3 py-2 mb-4 text-base"
-          style={{
-            borderColor: Colors.profile.heading,
-            color: Colors.profile.heading,
-          }}
-          value={passwordValue}
-          onChangeText={setPasswordValue}
-          placeholder="Entrez votre nouveau mot de passe"
-          placeholderTextColor={Colors.profile.description}
-          secureTextEntry
-        />
-      </EditModal>
+        value={password.value}
+        onChange={password.setValue}
+        onClose={password.close}
+        onSave={() => password.save(() => console.log('Password updated'))}
+        secureTextEntry
+        placeholder="Entrez votre nouveau mot de passe"
+      />
     </ScrollView>
   );
 }
