@@ -4,9 +4,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Colors } from '@/constants/theme';
 
 interface ListItem {
-    id: number;
-    label: string;
+    id: string;
+    name: string;
     image: string;
+    artist?: string;
 }
 
 interface TopListProps {
@@ -30,13 +31,23 @@ export function TopList({ title, items }: TopListProps) {
                 end={{ x: 0, y: 1 }}
                 style={{ borderRadius: 20, overflow: 'hidden' }}
             >
-                {items.map((item) => (
+                {items.map((item, index) => (
                     <View key={item.id} className="flex-row items-center px-3 py-2">
+                        <Text className="text-white font-bold text-xs mr-2 w-4">{index + 1}</Text>
                         <Image
                             source={{ uri: item.image }}
-                            className="w-6 h-6 rounded-full mr-3"
+                            className="w-8 h-8 rounded-md mr-3"
                         />
-                        <Text className="text-white font-medium text-base">{item.label}</Text>
+                        <View className="flex-1">
+                            <Text className="text-white font-medium text-sm" numberOfLines={1}>
+                                {item.name}
+                            </Text>
+                            {item.artist && (
+                                <Text className="text-white/70 text-xs" numberOfLines={1}>
+                                    {item.artist}
+                                </Text>
+                            )}
+                        </View>
                     </View>
                 ))}
             </LinearGradient>

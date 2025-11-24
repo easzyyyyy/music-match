@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useAuthSession } from '@/providers/AuthProvider';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
@@ -10,42 +10,91 @@ import { EditableModal } from '@/components/editable-modal';
 import { SectionButton } from '@/components/section-button';
 import { TopList } from '@/components/top-list';
 import { useEditField } from '@/hooks/use-edit-field';
+import { BACKEND_URL } from '@/constants/config';
 
 const descriptionText =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
 
-const topTitres = [
-  { id: 1, label: 'Titres 1', image: 'https://placehold.co/400.png' },
-  { id: 2, label: 'Titres 2', image: 'https://placehold.co/400.png' },
-  { id: 3, label: 'Titres 3', image: 'https://placehold.co/400.png' },
-  { id: 4, label: 'Titres 4', image: 'https://placehold.co/400.png' },
-  { id: 5, label: 'Titres 5', image: 'https://placehold.co/400.png' },
-];
+interface SpotifyUser {
+  display_name: string;
+  email: string;
+  images?: { url: string }[];
+  id: string;
+}
 
-const topArtistes = [
-  { id: 1, label: 'Artiste 1', image: 'https://placehold.co/400.png' },
-  { id: 2, label: 'Artiste 5', image: 'https://placehold.co/400.png' },
-  { id: 3, label: 'Artiste 4', image: 'https://placehold.co/400.png' },
-  { id: 4, label: 'Artiste 3', image: 'https://placehold.co/400.png' },
-  { id: 5, label: 'Artiste 2', image: 'https://placehold.co/400.png' },
-];
-
-const musicApps = [
-  { id: 1, name: 'Spotify', connected: false },
-  { id: 2, name: 'Apple Music', connected: true },
-  { id: 3, name: 'Soundcloud', connected: false },
-  { id: 4, name: 'Youtube Music', connected: false },
-];
+interface TopItem {
+  id: string;
+  name: string;
+  image: string;
+  artist?: string;
+}
 
 export default function ProfileScreen() {
   const { signOut, token } = useAuthSession();
   const router = useRouter();
+  const [userData, setUserData] = useState<SpotifyUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [topTracks, setTopTracks] = useState<TopItem[]>([]);
+  const [topArtists, setTopArtists] = useState<TopItem[]>([]);
 
   // All fields use the same hook
-  const pseudo = useEditField(token || 'Pseudo');
+  const pseudo = useEditField('Pseudo');
   const description = useEditField(descriptionText);
   const email = useEditField('user@example.com');
   const password = useEditField('');
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const headers = {
+          'Authorization': `Bearer ${token}`,
+          'ngrok-skip-browser-warning': 'true'
+        };
+
+        // Fetch user profile
+        const profileResponse = await fetch(`${BACKEND_URL}/user/profile`, { headers });
+        if (profileResponse.ok) {
+          const data = await profileResponse.json();
+          setUserData(data);
+          if (data.display_name) pseudo.setValue(data.display_name);
+          if (data.email) email.setValue(data.email);
+        }
+
+        // Fetch top tracks
+        const tracksResponse = await fetch(`${BACKEND_URL}/user/top/tracks`, { headers });
+        if (tracksResponse.ok) {
+          const tracks = await tracksResponse.json();
+          setTopTracks(tracks);
+        }
+
+        // Fetch top artists
+        const artistsResponse = await fetch(`${BACKEND_URL}/user/top/artists`, { headers });
+        if (artistsResponse.ok) {
+          const artists = await artistsResponse.json();
+          setTopArtists(artists);
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserData();
+  }, [token]);
+
+  if (loading) {
+    return (
+      <View className="flex-1 items-center justify-center" style={{ backgroundColor: Colors.profile.background }}>
+        <ActivityIndicator size="large" color={Colors.profile.description} />
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -84,8 +133,18 @@ export default function ProfileScreen() {
 
         {/* Top lists */}
         <View className="mb-8 flex-row gap-4">
-          <TopList title="TOP TITRES" items={topTitres} />
-          <TopList title="TOP ARTISTES" items={topArtistes} />
+          <TopList 
+            title="TOP TITRES" 
+            items={topTracks.length > 0 ? topTracks : [
+              { id: '1', name: 'Loading...', image: 'https://via.placeholder.com/400' }
+            ]} 
+          />
+          <TopList 
+            title="TOP ARTISTES" 
+            items={topArtists.length > 0 ? topArtists : [
+              { id: '1', name: 'Loading...', image: 'https://via.placeholder.com/400' }
+            ]} 
+          />
         </View>
 
         {/* Compte */}
@@ -96,23 +155,15 @@ export default function ProfileScreen() {
 
         {/* Music apps */}
         <Section title="Associer une application de musique">
-          {musicApps.map((app) => (
-            <MenuItem
-              key={app.id}
-              text={app.name}
-              onPress={() => console.log(`Toggle ${app.name}`)}
-              rightContent={
-                <TouchableOpacity>
-                  <Text
-                    className="text-sm"
-                    style={{ color: Colors.profile.button }}
-                  >
-                    {app.connected ? 'Dissocier' : 'Associer'}
-                  </Text>
-                </TouchableOpacity>
-              }
-            />
-          ))}
+          <MenuItem
+            text="Spotify"
+            onPress={() => console.log('Spotify connected')}
+            rightContent={
+              <Text className="text-sm" style={{ color: Colors.profile.button }}>
+                Connecté
+              </Text>
+            }
+          />
         </Section>
 
         {/* Logout */}

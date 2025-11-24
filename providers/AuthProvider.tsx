@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {router} from "expo-router";
 import {createContext, ReactNode, useCallback, useContext, useEffect, useState} from 'react';
+import * as SplashScreen from 'expo-splash-screen';
 
 const AuthContext = createContext<{
     signIn: (arg0: string) => void;
@@ -23,14 +24,25 @@ export default function AuthProvider  ({children}:{children: ReactNode}): ReactN
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        (async (): Promise<void> => {
-            // TODO: Remove the timer (to test loading and splash screen)
-            await new Promise((resolve) => setTimeout(resolve, 1000));
+    console.log('[AuthProvider] Rendering, isLoading:', isLoading, 'token:', token ? 'exists' : 'null');
 
-            const storedToken = await AsyncStorage.getItem('@token');
-            setToken(storedToken || null);
-            setIsLoading(false);
+    useEffect(() => {
+        console.log('[AuthProvider] Initializing auth state...');
+        (async (): Promise<void> => {
+            try {
+                // TODO: Remove the timer (to test loading and splash screen)
+                await new Promise((resolve) => setTimeout(resolve, 1000));
+
+                const storedToken = await AsyncStorage.getItem('@token');
+                console.log('[AuthProvider] Stored token:', storedToken ? 'found' : 'not found');
+                setToken(storedToken || null);
+            } catch (error) {
+                console.error('[AuthProvider] Error loading auth state:', error);
+            } finally {
+                console.log('[AuthProvider] Auth initialization complete');
+                setIsLoading(false);
+                await SplashScreen.hideAsync();
+            }
         })();
     }, []);
 
