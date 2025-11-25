@@ -5,13 +5,13 @@ import React, { ReactNode } from 'react';
 import { SHOW_HEADERS } from '@/constants/config';
 
 export default function RootLayout(): ReactNode {
-    const { token, isLoading } = useAuthSession();
+    const { token, isLoading, hasAnyPlatformConnected } = useAuthSession();
 
     if (isLoading) {
         return <Text>Loading...</Text>;
     }
 
-    if (!token) {
+    if (!token || !hasAnyPlatformConnected) {
         return <Redirect href="/login" />;
     }
 

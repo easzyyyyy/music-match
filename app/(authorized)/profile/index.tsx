@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { useAuthSession } from '@/providers/AuthProvider';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
@@ -30,7 +30,7 @@ interface TopItem {
 }
 
 export default function ProfileScreen() {
-  const { signOut, token } = useAuthSession();
+  const { signOut, token, connectedPlatforms } = useAuthSession();
   const router = useRouter();
   const [userData, setUserData] = useState<SpotifyUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,6 +58,23 @@ export default function ProfileScreen() {
 
         // Fetch user profile
         const profileResponse = await fetch(`${BACKEND_URL}/user/profile`, { headers });
+        if (profileResponse.status === 401) {
+          const errorData = await profileResponse.json().catch(() => ({}));
+          console.log('Auth error:', errorData);
+          
+          // Show error message if it's a 403 (not authorized)
+          if (errorData.statusCode === 403) {
+            Alert.alert(
+              'Account Not Authorized',
+              errorData.error || 'Your Spotify account is not authorized to use this app yet. Please contact the administrator.',
+              [{ text: 'OK', onPress: () => signOut() }]
+            );
+          } else {
+            console.log('Token expired or invalid, logging out');
+            signOut();
+          }
+          return;
+        }
         if (profileResponse.ok) {
           const data = await profileResponse.json();
           setUserData(data);
@@ -67,6 +84,11 @@ export default function ProfileScreen() {
 
         // Fetch top tracks
         const tracksResponse = await fetch(`${BACKEND_URL}/user/top/tracks`, { headers });
+        if (tracksResponse.status === 401) {
+          console.log('Token expired or invalid, logging out');
+          signOut();
+          return;
+        }
         if (tracksResponse.ok) {
           const tracks = await tracksResponse.json();
           setTopTracks(tracks);
@@ -74,6 +96,11 @@ export default function ProfileScreen() {
 
         // Fetch top artists
         const artistsResponse = await fetch(`${BACKEND_URL}/user/top/artists`, { headers });
+        if (artistsResponse.status === 401) {
+          console.log('Token expired or invalid, logging out');
+          signOut();
+          return;
+        }
         if (artistsResponse.ok) {
           const artists = await artistsResponse.json();
           setTopArtists(artists);
@@ -136,13 +163,13 @@ export default function ProfileScreen() {
           <TopList 
             title="TOP TITRES" 
             items={topTracks.length > 0 ? topTracks : [
-              { id: '1', name: 'Loading...', image: 'https://via.placeholder.com/400' }
+              { id: '1', name: loading ? 'Loading...' : 'No data yet', image: 'https://via.placeholder.com/400', artist: loading ? '' : 'Start listening to music!' }
             ]} 
           />
           <TopList 
             title="TOP ARTISTES" 
             items={topArtists.length > 0 ? topArtists : [
-              { id: '1', name: 'Loading...', image: 'https://via.placeholder.com/400' }
+              { id: '1', name: loading ? 'Loading...' : 'No data yet', image: 'https://via.placeholder.com/400' }
             ]} 
           />
         </View>
@@ -157,10 +184,37 @@ export default function ProfileScreen() {
         <Section title="Associer une application de musique">
           <MenuItem
             text="Spotify"
-            onPress={() => console.log('Spotify connected')}
+            onPress={() => console.log('Spotify login')}
             rightContent={
-              <Text className="text-sm" style={{ color: Colors.profile.button }}>
-                Connecté
+              <Text className="text-sm" style={{ color: connectedPlatforms.spotify ? Colors.profile.button : Colors.profile.description }}>
+                {connectedPlatforms.spotify ? 'Connecté' : 'Non connecté'}
+              </Text>
+            }
+          />
+          <MenuItem
+            text="YouTube Music"
+            onPress={() => console.log('YouTube Music login')}
+            rightContent={
+              <Text className="text-sm" style={{ color: connectedPlatforms.youtubeMusic ? Colors.profile.button : Colors.profile.description }}>
+                {connectedPlatforms.youtubeMusic ? 'Connecté' : 'Non connecté'}
+              </Text>
+            }
+          />
+          <MenuItem
+            text="SoundCloud"
+            onPress={() => console.log('SoundCloud login')}
+            rightContent={
+              <Text className="text-sm" style={{ color: connectedPlatforms.soundcloud ? Colors.profile.button : Colors.profile.description }}>
+                {connectedPlatforms.soundcloud ? 'Connecté' : 'Non connecté'}
+              </Text>
+            }
+          />
+          <MenuItem
+            text="Apple Music"
+            onPress={() => console.log('Apple Music login')}
+            rightContent={
+              <Text className="text-sm" style={{ color: connectedPlatforms.appleMusic ? Colors.profile.button : Colors.profile.description }}>
+                {connectedPlatforms.appleMusic ? 'Connecté' : 'Non connecté'}
               </Text>
             }
           />

@@ -30,6 +30,9 @@ yarn-error.*
 .DS_Store
 *.pem
 
+# Windows
+*:Zone.Identifier
+
 # local env files
 .env*.local
 
@@ -46,3 +49,4 @@ app-example
 .env
 .idea
 .vscode
+

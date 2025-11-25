@@ -7,6 +7,7 @@ import Uuid from "expo-modules-core/src/uuid";
 import * as WebBrowser from 'expo-web-browser';
 import React, { useEffect, useState } from 'react';
 import { Image, View, Platform, TextInput, TouchableOpacity, Text } from 'react-native';
+import { useRouter } from 'expo-router';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -17,9 +18,17 @@ interface Service {
 }
 
 export default function LoginScreen() {
-    const { signIn } = useAuthSession();
+    const { signIn, token, hasAnyPlatformConnected } = useAuthSession();
+    const router = useRouter();
     const [showTokenInput, setShowTokenInput] = useState(false);
     const [tokenInput, setTokenInput] = useState('');
+
+    // Redirect authenticated users away from login screen
+    useEffect(() => {
+        if (token && hasAnyPlatformConnected) {
+            router.replace('/');
+        }
+    }, [token, hasAnyPlatformConnected, router]);
 
     useEffect(() => {
         const handleDeepLink = (event: { url: string }) => {
