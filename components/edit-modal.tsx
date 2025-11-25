@@ -11,12 +11,27 @@ interface EditModalProps {
   children: ReactNode;
 }
 
-export function EditModal({ visible, title, onClose, onSave, children }: EditModalProps) {
+export function EditModal({
+  visible,
+  title,
+  onClose,
+  onSave,
+  children,
+}: EditModalProps) {
   return (
     <Modal visible={visible} transparent animationType="fade">
-      <View className="flex-1 bg-opacity-30 items-center justify-center px-4" style={{ backgroundColor: Colors.profile.background }}>
-        <View className="rounded-lg p-6 w-full" style={{ backgroundColor: Colors.profile.background }}>
-          <Text className="text-lg font-semibold mb-4" style={{ color: Colors.profile.heading }}>
+      <View
+        className="flex-1 bg-opacity-30 items-center justify-center px-4"
+        style={{ backgroundColor: Colors.profile.background }}
+      >
+        <View
+          className="rounded-lg p-6 w-full"
+          style={{ backgroundColor: Colors.profile.background }}
+        >
+          <Text
+            className="text-lg font-semibold mb-4"
+            style={{ color: Colors.profile.heading }}
+          >
             {title}
           </Text>
           {children}

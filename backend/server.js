@@ -25,9 +25,11 @@ app.get('/auth/spotify', (req, res) => {
 
 app.get('/callback', async (req, res) => {
   const { code, state } = req.query;
+  console.log('[Callback] Received auth callback, code:', code ? 'present' : 'missing', 'state:', state);
   try {
     const data = await spotifyApi.authorizationCodeGrant(code);
-    const { access_token, refresh_token } = data.body;
+    const { access_token, refresh_token, expires_in } = data.body;
+    console.log('[Callback] Token obtained, expires in:', expires_in, 'seconds');
     // Store tokens with state as key for simplicity
     userTokens[state] = { access_token, refresh_token };
     
@@ -221,22 +223,48 @@ app.get('/auth/callback', async (req, res) => {
 
 app.get('/user/profile', async (req, res) => {
   const token = req.headers.authorization?.split(' ')[1];
-  if (!token) return res.status(401).send('No token');
+  if (!token) {
+    console.log('[Profile] No token provided');
+    return res.status(401).send('No token');
+  }
+  console.log('[Profile] Fetching profile with token:', token.substring(0, 20) + '...');
   spotifyApi.setAccessToken(token);
   try {
     const data = await spotifyApi.getMe();
+    console.log('[Profile] Successfully fetched profile for user:', data.body.display_name || data.body.id);
     res.json(data.body);
   } catch (error) {
-    res.status(500).json(error);
+    console.error('[Profile] Error:', error.statusCode, error.message);
+    console.error('[Profile] Error body:', JSON.stringify(error.body));
+    console.error('[Profile] Error headers:', JSON.stringify(error.headers));
+    // Return 401 for auth errors (expired/invalid token)
+    if (error.statusCode === 401 || error.statusCode === 403) {
+      const errorMessage = error.statusCode === 403 
+        ? 'Your account is not authorized to use this app yet. Please contact the app administrator to be added.'
+        : 'Invalid or expired token';
+      return res.status(401).json({ error: errorMessage, statusCode: error.statusCode, details: error.body });
+    }
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
 app.get('/user/top/artists', async (req, res) => {
   const token = req.headers.authorization?.split(' ')[1];
-  if (!token) return res.status(401).send('No token');
+  if (!token) {
+    console.log('[Top Artists] No token provided');
+    return res.status(401).send('No token');
+  }
+  console.log('[Top Artists] Fetching for token:', token.substring(0, 20) + '...');
   spotifyApi.setAccessToken(token);
   try {
     const data = await spotifyApi.getMyTopArtists({ limit: 5, time_range: 'medium_term' });
+    console.log('[Top Artists] Received', data.body.items?.length || 0, 'artists');
+    
+    if (!data.body.items || data.body.items.length === 0) {
+      console.log('[Top Artists] No top artists found, user may not have enough listening history');
+      return res.json([]);
+    }
+    
     const artists = data.body.items.map(artist => ({
       id: artist.id,
       name: artist.name,
@@ -244,17 +272,36 @@ app.get('/user/top/artists', async (req, res) => {
     }));
     res.json(artists);
   } catch (error) {
-    console.error('Error fetching top artists:', error);
-    res.status(500).json(error);
+    console.error('[Top Artists] Error:', error.statusCode, error.message);
+    console.error('[Top Artists] Error body:', JSON.stringify(error.body));
+    // Return 401 for auth errors (expired/invalid token)
+    if (error.statusCode === 401 || error.statusCode === 403) {
+      const errorMessage = error.statusCode === 403 
+        ? 'Your account is not authorized to use this app yet. Please contact the app administrator to be added.'
+        : 'Invalid or expired token';
+      return res.status(401).json({ error: errorMessage, statusCode: error.statusCode, details: error.body });
+    }
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
 app.get('/user/top/tracks', async (req, res) => {
   const token = req.headers.authorization?.split(' ')[1];
-  if (!token) return res.status(401).send('No token');
+  if (!token) {
+    console.log('[Top Tracks] No token provided');
+    return res.status(401).send('No token');
+  }
+  console.log('[Top Tracks] Fetching for token:', token.substring(0, 20) + '...');
   spotifyApi.setAccessToken(token);
   try {
     const data = await spotifyApi.getMyTopTracks({ limit: 5, time_range: 'medium_term' });
+    console.log('[Top Tracks] Received', data.body.items?.length || 0, 'tracks');
+    
+    if (!data.body.items || data.body.items.length === 0) {
+      console.log('[Top Tracks] No top tracks found, user may not have enough listening history');
+      return res.json([]);
+    }
+    
     const tracks = data.body.items.map(track => ({
       id: track.id,
       name: track.name,
@@ -263,8 +310,16 @@ app.get('/user/top/tracks', async (req, res) => {
     }));
     res.json(tracks);
   } catch (error) {
-    console.error('Error fetching top tracks:', error);
-    res.status(500).json(error);
+    console.error('[Top Tracks] Error:', error.statusCode, error.message);
+    console.error('[Top Tracks] Error body:', JSON.stringify(error.body));
+    // Return 401 for auth errors (expired/invalid token)
+    if (error.statusCode === 401 || error.statusCode === 403) {
+      const errorMessage = error.statusCode === 403 
+        ? 'Your account is not authorized to use this app yet. Please contact the app administrator to be added.'
+        : 'Invalid or expired token';
+      return res.status(401).json({ error: errorMessage, statusCode: error.statusCode, details: error.body });
+    }
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
