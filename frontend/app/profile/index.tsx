@@ -1,80 +1,117 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
-import { clearToken, getToken } from '@/lib/session';
-import { useRouter } from 'expo-router';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
+import { useRouter } from "expo-router";
+import { getToken, clearToken } from "@/lib/session";
+import { fetchSpotifyUser, fetchSpotifyTopArtists, fetchSpotifyTopTracks } from "@/lib/api/spotify";
 
 type Track = {
     name: string;
     artists: string;
 };
 
+type Artist = {
+    name: string;
+};
+
 export default function ProfilePage() {
     const router = useRouter();
+
+    const [loading, setLoading] = useState(true);
+    const [displayName, setDisplayName] = useState<string | null>(null);
     const [topTracks, setTopTracks] = useState<Track[]>([]);
+    const [topArtists, setTopArtists] = useState<Artist[]>([]);
 
     const handleLogout = async () => {
         await clearToken();
-        router.replace('/login');
+        router.replace("/login");
     };
 
-    // Fetch top 5 tracks from Spotify
     useEffect(() => {
-        const fetchTopTracks = async () => {
+        const loadData = async () => {
             const token = await getToken();
-            if (!token) return;
+
+            // No token
+            if (!token) {
+                router.replace("/login");
+                return;
+            }
 
             try {
-                const res = await axios.get('https://api.spotify.com/v1/me/top/tracks?limit=5', {
-                    headers: { Authorization: `Bearer ${token}` },
-                });
+                // Fetch user profile
+                const user = await fetchSpotifyUser();
+                if (!user) throw new Error("Invalid token");
+                setDisplayName(user.display_name);
 
-                const tracks = res.data.items.map((item: any) => ({
-                    name: item.name,
-                    artists: item.artists.map((a: any) => a.name).join(', '),
-                }));
+                // Fetch top tracks
+                const trackData = await fetchSpotifyTopTracks(5);
+                if (!trackData) throw new Error("Invalid token");
+                setTopTracks(
+                    trackData.items.map((item: any) => ({
+                        name: item.name,
+                        artists: item.artists.map((a: any) => a.name).join(", ")
+                    }))
+                );
 
-                setTopTracks(tracks);
-            } catch (err: any) {
-                console.error('Failed to fetch top tracks', err);
+                // Fetch top artists
+                const artistData = await fetchSpotifyTopArtists(5);
+                if (!artistData) throw new Error("Invalid token");
+                setTopArtists(artistData.items.map((i: any) => ({ name: i.name })));
 
-                // If unauthorized, clear token and redirect to login
-                if (err.response?.status === 401) {
-                    await clearToken();
-                    router.replace('/login');
-                }
+                setLoading(false);
+            } catch (err) {
+                // Invalid or expired token
+                await clearToken();
+                router.replace("/login");
             }
         };
 
-        fetchTopTracks();
+        loadData();
     }, []);
 
+    // Loading screen
+    if (loading) {
+        return (
+            <View className="flex-1 justify-center items-center bg-white">
+                <ActivityIndicator size="large" />
+                <Text className="mt-4 text-gray-600">Loading your Spotify data...</Text>
+            </View>
+        );
+    }
+
+    // Data loaded
     return (
-        <View style={styles.container}>
-            <Text style={styles.text}>Successfully logged in!</Text>
+        <ScrollView className="flex-1 bg-white p-6">
+            <View className="items-center mb-6">
+                <Text className="text-xl font-bold mb-1">
+                    {displayName ? `Hello, ${displayName}!` : ""}
+                </Text>
+                <Text className="text-gray-600">Your Spotify Profile</Text>
+            </View>
 
-            <Text style={[styles.text, { fontWeight: 'bold' }]}>Your Top 5 Tracks:</Text>
-            <FlatList
-                data={topTracks}
-                keyExtractor={(item, index) => index.toString()}
-                renderItem={({ item, index }) => (
-                    <Text style={styles.trackText}>
-                        {index + 1}. {item.name} - {item.artists}
-                    </Text>
-                )}
-            />
+            <Text className="text-lg font-semibold mb-2 text-center">Top 5 Tracks</Text>
+            {topTracks.map((track, index) => (
+                <Text key={index} className="text-center text-base mb-1">
+                    {index + 1}. {track.name} – {track.artists}
+                </Text>
+            ))}
 
-            <View style={{ marginTop: 20 }}>
-                <TouchableOpacity onPress={handleLogout} style={{ padding: 10, backgroundColor: '#007AFF', borderRadius: 5 }}>
-                    <Text style={{ color: 'white', textAlign: 'center' }}>Logout</Text>
+            <View className="h-6" />
+
+            <Text className="text-lg font-semibold mb-2 text-center">Top 5 Artists</Text>
+            {topArtists.map((artist, index) => (
+                <Text key={index} className="text-center text-base mb-1">
+                    {index + 1}. {artist.name}
+                </Text>
+            ))}
+
+            <View className="mt-10 items-center">
+                <TouchableOpacity
+                    onPress={handleLogout}
+                    className="bg-red-500 px-5 py-3 rounded-lg"
+                >
+                    <Text className="text-white font-semibold">Logout</Text>
                 </TouchableOpacity>
             </View>
-        </View>
+        </ScrollView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 },
-    text: { fontSize: 16, marginBottom: 10, textAlign: 'center' },
-    trackText: { fontSize: 14, marginBottom: 4, textAlign: 'center' },
-});

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { saveToken } from "@/lib/session"; // import saveToken
+import { saveToken } from "@/lib/session";
 
 export default function Redirect() {
   useEffect(() => {
