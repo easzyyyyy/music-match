@@ -18,10 +18,10 @@ export async function loginWithService(service: MusicService): Promise<string | 
     const loginUrl = `${backendUrl}/login/${service}?returnUrl=${encodeURIComponent(redirect)}`;
 
     const result = await WebBrowser.openAuthSessionAsync(loginUrl, redirect);
-
     if (result.type === "success" && result.url) {
         const parsed = Linking.parse(result.url);
         let token = parsed.queryParams?.token;
+
         if (Array.isArray(token)) token = token[0];
         if (token) {
             await saveToken(token);

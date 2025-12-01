@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Button, Text, Platform } from "react-native";
+import { View, TouchableOpacity, Text, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { loginWithService, MusicService } from "@/lib/auth";
 
@@ -28,18 +28,39 @@ export default function LoginPage() {
     }
   }, []);
 
+  const services: { label: string; key: MusicService }[] = [
+    { label: "Log in with Spotify", key: "spotify" },
+    { label: "Log in with YouTube Music", key: "youtube" },
+    { label: "Log in with Apple Music", key: "apple" },
+    { label: "Log in with SoundCloud", key: "soundcloud" },
+  ];
+
   return (
-      // Container that fills the screen and centers content
       <View className="flex-1 justify-center items-center">
-        {/* Button wrapper with spacing between buttons */}
-        <View className="w-64 space-y-4">
-          <Button title="Log in with Spotify" onPress={() => handleLogin("spotify")} />
-          <Button title="Log in with YouTube Music" onPress={() => handleLogin("youtube")} />
-          <Button title="Log in with Apple Music" onPress={() => handleLogin("apple")} />
-          <Button title="Log in with SoundCloud" onPress={() => handleLogin("soundcloud")} />
+        <View className="w-64">
+          {services.map((svc, idx) => (
+              <TouchableOpacity
+                  key={svc.key}
+                  onPress={() => handleLogin(svc.key)}
+                  style={{
+                    padding: 12,
+                    backgroundColor: "#1DB954",
+                    borderRadius: 8,
+                    marginBottom: idx === services.length - 1 ? 0 : 12,
+                  }}
+              >
+                <Text style={{ color: "white", textAlign: "center", fontWeight: "bold" }}>
+                  {svc.label}
+                </Text>
+              </TouchableOpacity>
+          ))}
         </View>
-        {/* Display token or login result below buttons */}
-        {result && <Text className="mt-4 text-center text-gray-700">{result}</Text>}
+
+        {result && (
+            <Text className="mt-4 text-center text-gray-700">
+              {result}
+            </Text>
+        )}
       </View>
   );
 }
