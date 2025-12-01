@@ -3,6 +3,8 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { getToken } from '@/lib/session';
 
+import "@/global.css"
+
 export default function RootIndex() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);

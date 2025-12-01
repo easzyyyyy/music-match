@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { View, Button, StyleSheet, Text, Platform } from "react-native";
+import { View, Button, Text, Platform } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import { saveToken } from "@/lib/session";
-import { backendUrl } from '@/lib/config';
+import { backendUrl } from "@/lib/config";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,31 +14,24 @@ export default function LoginPage() {
   const handleLogin = async () => {
     let redirect: string;
 
-    // Determine redirect URL depending on platform
     if (Platform.OS === "web") {
-      redirect = `${window.location.origin}/redirect`; // web page to capture token
+      redirect = `${window.location.origin}/redirect`;
     } else {
-      redirect = Linking.createURL("profile", { scheme: "musicmatch" }); // mobile deep link
+      redirect = Linking.createURL("profile", { scheme: "musicmatch" });
     }
 
-    // Construct backend login URL with returnUrl parameter
     const loginUrl = `${backendUrl}/login?returnUrl=${encodeURIComponent(redirect)}`;
-
-    // Open auth session in browser or in-app
     const authResult = await WebBrowser.openAuthSessionAsync(loginUrl, redirect);
     setResult(authResult);
   };
 
-  // Effect to handle auth result after session completes
+  // Handle auth result
   useEffect(() => {
     if (result?.type === "success" && result.url) {
       const parsed = Linking.parse(result.url);
       let token = parsed.queryParams?.token;
-
-      // Ensure token is a string if it's an array
       if (Array.isArray(token)) token = token[0];
 
-      // Save token and navigate to profile page
       if (token) {
         saveToken(token).then(() => router.replace("/profile"));
       }
@@ -59,13 +52,14 @@ export default function LoginPage() {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <Button title="Log in with Spotify" onPress={handleLogin} />
-      {result && <Text>{JSON.stringify(result)}</Text>}
-    </View>
+      // Container that fills the screen and centers content both vertically and horizontally
+      <View className="flex-1 justify-center items-center">
+        {/* Wrapper for the button to control width */}
+        <View className="w-64">
+          <Button title="Log in with Spotify" onPress={handleLogin} />
+        </View>
+        {/* Display the result below the button if it exists */}
+        {result && <Text className="mt-4 text-center text-gray-700">{JSON.stringify(result)}</Text>}
+      </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", alignItems: "center" },
-});
