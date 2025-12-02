@@ -60,7 +60,6 @@ router.get("/login", (req, res) => {
     state
   });
 
-  console.log(`${spotifyConfig.authUrl}?${query.toString()}`);
   res.redirect(`${spotifyConfig.authUrl}?${query.toString()}`);
 });
 

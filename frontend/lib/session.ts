@@ -20,8 +20,6 @@ function notifyListeners(token: string | null) {
 }
 
 export async function saveToken(token: string) {
-    console.log("Save token");
-
     if (Platform.OS === 'web') {
         localStorage.setItem('session_token', token);
     } else {
