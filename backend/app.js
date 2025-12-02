@@ -15,6 +15,7 @@ require('dotenv').config();
 
 const authRouter = require('@/routes/auth');
 const meRouter = require('@/routes/me');
+const matchesRouter = require('@/routes/matches');
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', authRouter);
 app.use('/me', meRouter);
+app.use('/matches', matchesRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
