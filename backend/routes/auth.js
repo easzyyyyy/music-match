@@ -15,7 +15,7 @@ const spotifyConfig = {
   scope: ["user-read-email", "user-read-private", "user-top-read"].join(" "),
 };
 
-// Exchange code → access token
+// Exchange code → access token and refresh token
 async function getSpotifyToken(code) {
   const res = await axios.post(
       spotifyConfig.tokenUrl,
@@ -28,7 +28,10 @@ async function getSpotifyToken(code) {
       }).toString(),
       { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
   );
-  return res.data.access_token;
+  return {
+    accessToken: res.data.access_token,
+    refreshToken: res.data.refresh_token
+  };
 }
 
 // Fetch Spotify profile
@@ -71,7 +74,7 @@ router.get("/callback", async (req, res) => {
   const { returnUrl } = JSON.parse(decodeURIComponent(state));
 
   try {
-    const accessToken = await getSpotifyToken(code);
+    const { accessToken, refreshToken } = await getSpotifyToken(code);
     const profile = await getSpotifyProfile(accessToken);
 
     // Find or create user
@@ -79,12 +82,14 @@ router.get("/callback", async (req, res) => {
     if (!user) {
       user = await User.create({
         ...profile,
+        spotifyRefreshToken: refreshToken,
         lastLogin: new Date()
       });
     } else {
       user.username = profile.username;
       user.avatar = profile.avatar;
       user.spotifyAccessToken = profile.spotifyAccessToken;
+      user.spotifyRefreshToken = refreshToken;
       user.lastLogin = new Date();
       await user.save();
     }

@@ -45,18 +45,9 @@ async function getCompatibilityScore(userId1, userId2) {
             throw new Error("One or both users missing Spotify access token");
         }
 
-        // Get top artists for both users
-        const user1TopArtists = await spotifyRequest(
-            user1.spotifyAccessToken,
-            "/me/top/artists",
-            { limit: 5 }
-        );
-
-        const user2TopArtists = await spotifyRequest(
-            user2.spotifyAccessToken,
-            "/me/top/artists",
-            { limit: 5 }
-        );
+        // Get top artists for both users (spotifyRequest handles token refresh automatically)
+        const user1TopArtists = await spotifyRequest(user1, "/me/top/artists", { limit: 5 });
+        const user2TopArtists = await spotifyRequest(user2, "/me/top/artists", { limit: 5 });
 
         // Extract genres
         const user1Genres = extractGenres(user1TopArtists.items);
