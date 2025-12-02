@@ -3,7 +3,8 @@ const router = express.Router();
 const authMiddleware = require("@/middleware/auth");
 const User = require("@/models/User");
 const Match = require("@/models/Match");
-const { getCompatibilityScore } = require("@/lib/compatibilityScore");
+const getCompatibilityScore = require("@/lib/compatibilityScore");
+const { notifyMatchAccepted, notifyMatchRefused } = require("@/lib/socketManager");
 
 // GET /matches - get x users with similar musical taste
 router.get("/", authMiddleware, async (req, res) => {
@@ -131,6 +132,29 @@ router.post("/decide", authMiddleware, async (req, res) => {
             }
             await newMatch.save();
             existingMatch = newMatch;
+        }
+
+        // Get Socket.io instance
+        const io = req.app.get('io');
+
+        // Determine who is the other user
+        const otherUserId = existingMatch.user1.equals(req.user.userId) ? existingMatch.user2 : existingMatch.user1;
+
+        // Notify the other user based on the overall status
+        if (existingMatch.overallStatus === "match") {
+            // Both users matched - notify the other user
+            notifyMatchAccepted(io, otherUserId, {
+                userId: req.user.userId,
+                username: (await User.findById(req.user.userId)).username,
+                avatar: (await User.findById(req.user.userId)).avatar,
+                status: "match"
+            });
+        } else if (existingMatch.overallStatus === "refused") {
+            // Someone refused - notify the other user
+            notifyMatchRefused(io, otherUserId, {
+                userId: req.user.userId,
+                status: "refused"
+            });
         }
 
         res.json({

@@ -16,6 +16,7 @@ require('dotenv').config();
 const authRouter = require('@/routes/auth');
 const meRouter = require('@/routes/me');
 const matchesRouter = require('@/routes/matches');
+const { initializeSocket } = require('@/lib/socketSetup');
 
 const app = express();
 
@@ -47,7 +48,17 @@ app.use(function(err, req, res, next) {
 
 // Connect to database
 mongoose.connect(process.env.MONGO_URL)
-    .then(() => console.log("MongoDB connected"))
-    .catch(err => console.error(err));
+    .then(() => console.log('📊 MongoDB connected'))
+    .catch(err => console.error(`❌ MongoDB error: ${err.message}`));
+
+/**
+ * Attach Socket.io to the HTTP server
+ * This function should be called after creating the HTTP server in bin/www
+ */
+app.attachSocket = function(server) {
+    const io = initializeSocket(server);
+    app.set('io', io);
+    return io;
+};
 
 module.exports = app;

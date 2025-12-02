@@ -75,26 +75,4 @@ async function getCompatibilityScore(userId1, userId2) {
     }
 }
 
-// Calculate compatibility score between two users by their Spotify IDs
-async function getCompatibilityScoreBySpotifyId(spotifyId1, spotifyId2) {
-    try {
-        // Fetch both users by Spotify ID
-        const user1 = await User.findOne({ spotifyId: spotifyId1 });
-        const user2 = await User.findOne({ spotifyId: spotifyId2 });
-
-        if (!user1 || !user2) {
-            throw new Error("One or both users not found");
-        }
-
-        // Use the existing function with MongoDB IDs
-        return await getCompatibilityScore(user1._id, user2._id);
-    } catch (err) {
-        console.error("Error calculating compatibility score by Spotify ID:", err);
-        throw err;
-    }
-}
-
-module.exports = {
-    getCompatibilityScore,
-    getCompatibilityScoreBySpotifyId
-};
+module.exports = getCompatibilityScore;

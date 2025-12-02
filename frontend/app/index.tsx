@@ -5,12 +5,16 @@ import { View, Text, ScrollView, Image, ActivityIndicator, TouchableOpacity } fr
 import { getToken } from "@/lib/session";
 import { router } from "expo-router";
 import { fetchMatches, recordDecision, getStatusDisplay, isDecided, type Match } from "@/lib/matchesService";
+import { useMatchNotifications } from "@/hooks/useMatchNotifications";
+import { useMatchHandlers } from "@/hooks/useMatchHandlers";
+import { decodeJWT } from "@/lib/jwt";
 
 export default function HomePage() {
     const [matches, setMatches] = useState<Match[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [token, setToken] = useState<string | null>(null);
+    const [userId, setUserId] = useState<string | null>(null);
 
     // Initialize: check token and fetch matches
     useEffect(() => {
@@ -24,11 +28,29 @@ export default function HomePage() {
             }
 
             setToken(authToken);
+
+            // Extract userId from token
+            const decoded = decodeJWT(authToken);
+            if (decoded) {
+                setUserId(decoded.userId || decoded.id);
+            }
+
             loadMatches(authToken);
         };
 
         load();
     }, []);
+
+    // Handle match callbacks
+    const { handleMatchAccepted, handleMatchRefused } = useMatchHandlers({ setMatches });
+
+    // Set up WebSocket notifications
+    useMatchNotifications({
+        userId,
+        token,
+        onMatchAccepted: handleMatchAccepted,
+        onMatchRefused: handleMatchRefused
+    });
 
     // Load matches from backend
     const loadMatches = async (authToken: string) => {
