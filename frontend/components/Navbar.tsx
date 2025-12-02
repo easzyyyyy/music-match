@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { View, TouchableOpacity, Text, Image } from "react-native";
 import { useRouter, useSegments } from "expo-router";
-import { fetchSpotifyUser } from "@/lib/api/spotify";
+import { useUser } from "@/context/UserContext";
 
 /* Utility: detect if we are on root */
 function isRoot(segments: string[]) {
@@ -12,20 +12,7 @@ export default function Navbar() {
     const router = useRouter();
     const segments = useSegments();
     const showBack = !isRoot(segments);
-
-    const [avatar, setAvatar] = useState<string | null>(null);
-
-    useEffect(() => {
-        /* Fetch user profile to get avatar */
-        const loadProfile = async () => {
-            const profile = await fetchSpotifyUser();
-            if (profile?.avatar) {
-                setAvatar(profile.avatar);
-            }
-        };
-
-        loadProfile();
-    }, []);
+    const { user } = useUser();
 
     return (
         <View className="w-full flex-row items-center justify-between px-4 py-3 bg-white shadow-md">
@@ -40,10 +27,10 @@ export default function Navbar() {
             )}
 
             {/* Profile Avatar */}
-            {avatar && (
+            {user?.avatar && (
                 <TouchableOpacity onPress={() => router.push("/profile")}>
                     <Image
-                        source={{ uri: avatar }}
+                        source={{ uri: user.avatar }}
                         className="w-10 h-10 rounded-full"
                     />
                 </TouchableOpacity>

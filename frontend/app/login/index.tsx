@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View, TouchableOpacity, Text, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { loginWithSpotify } from '@/lib/auth';
+import { saveToken } from "@/lib/session";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function LoginPage() {
     if (Platform.OS === "web") {
       const handler = (event: MessageEvent) => {
         if (event.data?.token) {
+          saveToken(event.data.token);
           router.replace("/profile"); // Redirect to profile
         }
       };
