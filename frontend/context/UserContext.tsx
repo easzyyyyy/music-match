@@ -35,8 +35,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   const loadUserData = async () => {
-    console.log("Load user data");
-
     try {
       setLoading(true);
       setError(null);
@@ -89,7 +87,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
     // Listen for token changes
     const unsubscribe = addTokenListener(() => {
-      console.log('Token changed');
       loadUserData();
     });
 
