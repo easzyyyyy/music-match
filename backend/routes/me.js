@@ -26,11 +26,8 @@ router.get("/top-tracks", authMiddleware, async (req, res) => {
         const user = await User.findById(req.user.userId);
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        const accessToken = user.spotifyAccessToken;
-        if (!accessToken) return res.status(400).json({ message: "Spotify access token missing" });
-
         const limit = parseInt(req.query.limit) || 5;
-        const data = await spotifyRequest(accessToken, "/me/top/tracks", { limit });
+        const data = await spotifyRequest(user, "/me/top/tracks", { limit });
 
         res.json(data);
     } catch (err) {
@@ -47,11 +44,8 @@ router.get("/top-artists", authMiddleware, async (req, res) => {
         const user = await User.findById(req.user.userId);
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        const accessToken = user.spotifyAccessToken;
-        if (!accessToken) return res.status(400).json({ message: "Spotify access token missing" });
-
         const limit = parseInt(req.query.limit) || 5;
-        const data = await spotifyRequest(accessToken, "/me/top/artists", { limit });
+        const data = await spotifyRequest(user, "/me/top/artists", { limit });
 
         res.json(data);
     } catch (err) {

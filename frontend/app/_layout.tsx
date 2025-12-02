@@ -1,14 +1,45 @@
-import React, { useEffect } from "react";
-import { Slot } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { Slot, useSegments, useRouter } from "expo-router";
+import { View, ActivityIndicator } from "react-native";
 import Navbar from "@/components/Navbar";
 import { UserProvider } from "@/context/UserContext";
 import { setupAuthSession } from "@/lib/auth";
+import { getToken } from "@/lib/session";
 
 export default function RootLayout() {
+    const router = useRouter();
+    const segments = useSegments();
+    const [isReady, setIsReady] = useState(false);
+    const isLoginPage = segments[0] === "login";
+
     useEffect(() => {
-        // Initialize auth session handling
-        setupAuthSession();
-    }, []);
+        const initialize = async () => {
+            // Initialize auth session handling
+            await setupAuthSession();
+
+            // Check token for protected routes
+            if (!isLoginPage) {
+                const token = await getToken();
+                if (!token) {
+                    router.replace("/login");
+                    return;
+                }
+            }
+
+            setIsReady(true);
+        };
+
+        initialize();
+    }, [isLoginPage]);
+
+    // Show loading screen while initializing
+    if (!isReady) {
+        return (
+            <View className="flex-1 justify-center items-center bg-white">
+                <ActivityIndicator size="large" color="#2563eb" />
+            </View>
+        );
+    }
 
     return (
         <UserProvider>

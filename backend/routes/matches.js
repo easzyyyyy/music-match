@@ -290,5 +290,60 @@ router.post("/prefetch", authMiddleware, async (req, res) => {
     }
 });
 
+// GET /matches/confirmed - Get all confirmed/validated matches
+router.get("/confirmed", authMiddleware, async (req, res) => {
+    try {
+        const userId = req.user.userId;
+        const page = parseInt(req.query.page) || 0;
+        const pageSize = parseInt(req.query.pageSize) || 10;
+
+        // Find all matches where both users have matched
+        const confirmedMatches = await Match.find({
+            $or: [
+                { user1: userId, overallStatus: "match" },
+                { user2: userId, overallStatus: "match" }
+            ]
+        }).populate("user1", "username avatar").populate("user2", "username avatar");
+
+        // Extract matched users and their details
+        const matchedUsers = confirmedMatches.map(match => {
+            const matchedUser = match.user1._id.equals(userId) ? match.user2 : match.user1;
+            return {
+                userId: matchedUser._id.toString(),
+                username: matchedUser.username,
+                avatar: matchedUser.avatar,
+                matchedAt: match.updatedAt
+            };
+        });
+
+        // Sort by most recent matches first
+        matchedUsers.sort((a, b) => new Date(b.matchedAt) - new Date(a.matchedAt));
+
+        // Paginate results
+        const start = page * pageSize;
+        const paginatedMatches = matchedUsers.slice(start, start + pageSize);
+
+        // Calculate pagination metadata
+        const totalMatches = matchedUsers.length;
+        const totalPages = Math.ceil(totalMatches / pageSize);
+        const hasMore = page < totalPages - 1;
+
+        res.json({
+            matches: paginatedMatches,
+            pagination: {
+                currentPage: page,
+                pageSize: pageSize,
+                totalMatches,
+                totalPages,
+                hasMore,
+                nextPage: hasMore ? page + 1 : null
+            }
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
+    }
+});
+
 module.exports = router;
 

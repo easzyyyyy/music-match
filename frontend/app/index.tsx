@@ -3,7 +3,6 @@ import "@/global.css";
 import React, { useEffect, useState } from "react";
 import { View, Text, ActivityIndicator } from "react-native";
 import { getToken } from "@/lib/session";
-import { router } from "expo-router";
 import { decodeJWT } from "@/lib/jwt";
 import { SwipeContainer } from "@/components/SwipeContainer";
 import { useMatchNotifications } from "@/hooks/useMatchNotifications";
@@ -13,16 +12,11 @@ export default function HomePage() {
     const [userId, setUserId] = useState<string | null>(null);
     const [isReady, setIsReady] = useState(false);
 
-    // Initialize: check token and extract user ID
+    // Initialize: extract user ID from token
     useEffect(() => {
         const load = async () => {
             const authToken = await getToken();
-
-            // No token - redirect to login
-            if (!authToken) {
-                router.replace("/login");
-                return;
-            }
+            if (!authToken) return;
 
             setToken(authToken);
 

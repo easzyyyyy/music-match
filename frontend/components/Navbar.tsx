@@ -26,6 +26,11 @@ export default function Navbar() {
                 <View className="w-10" />
             )}
 
+            {/* Message Button (Right Side) */}
+            <TouchableOpacity onPress={() => router.push("/matches")}>
+                <Text className="text-2xl">💬</Text>
+            </TouchableOpacity>
+
             {/* Profile Avatar */}
             {user?.avatar && (
                 <TouchableOpacity onPress={() => router.push("/profile")}>
