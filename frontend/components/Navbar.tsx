@@ -16,20 +16,15 @@ export default function Navbar() {
     const [avatar, setAvatar] = useState<string | null>(null);
 
     useEffect(() => {
-        let mounted = true;
-
         /* Fetch user profile to get avatar */
         const loadProfile = async () => {
             const profile = await fetchSpotifyUser();
-            if (mounted && profile?.images?.[0]?.url) {
-                setAvatar(profile.images[0].url);
+            if (profile?.profileImage) {
+                setAvatar(profile.profileImage);
             }
         };
 
         loadProfile();
-        return () => {
-            mounted = false;
-        };
     }, []);
 
     return (
