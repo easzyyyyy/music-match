@@ -40,7 +40,7 @@ export default function ProfilePage() {
         <ScrollView className="flex-1 bg-white p-6">
             <View className="items-center mb-6">
                 <Text className="text-xl font-bold mb-1">
-                    {user?.display_name ? `Hello, ${user.display_name}!` : ""}
+                    {user?.username ? `Hello, ${user.username}!` : ""}
                 </Text>
                 <Text className="text-gray-600">Your Spotify Profile</Text>
             </View>
