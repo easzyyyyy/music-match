@@ -1,14 +1,14 @@
 import React, { useEffect } from "react";
 import { View, TouchableOpacity, Text, Platform } from "react-native";
 import { useRouter } from "expo-router";
-import { loginWithService, MusicService } from "@/lib/auth";
+import { loginWithSpotify } from '@/lib/auth';
 
 export default function LoginPage() {
   const router = useRouter();
 
   // Handle login button press for a specific music service
-  const handleLogin = async (service: MusicService) => {
-    const token = await loginWithService(service);
+  const handleLogin = async () => {
+    const token = await loginWithSpotify();
     if (token) router.replace("/profile"); // Redirect to profile after successful login
   };
 
@@ -25,11 +25,11 @@ export default function LoginPage() {
     }
   }, []);
 
-  const services: { label: string; key: MusicService }[] = [
-    { label: "Log in with Spotify", key: "spotify" },
-    { label: "Log in with YouTube Music", key: "youtube" },
-    { label: "Log in with Apple Music", key: "apple" },
-    { label: "Log in with SoundCloud", key: "soundcloud" },
+  const services: { label: string }[] = [
+    { label: "Log in with Spotify" },
+    { label: "Log in with YouTube Music" },
+    { label: "Log in with Apple Music" },
+    { label: "Log in with SoundCloud" },
   ];
 
   return (
@@ -37,8 +37,8 @@ export default function LoginPage() {
         <View className="w-64">
           {services.map((svc, idx) => (
               <TouchableOpacity
-                  key={svc.key}
-                  onPress={() => handleLogin(svc.key)}
+                  key={idx}
+                  onPress={() => handleLogin()}
                   style={{
                     padding: 12,
                     backgroundColor: "#1DB954",

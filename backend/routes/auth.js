@@ -1,87 +1,106 @@
 const express = require("express");
 const axios = require("axios");
+const User = require("@/models/User");
+const jwt = require("jsonwebtoken");
+
 const router = express.Router();
 
-// Define supported services and their auth configurations
-const services = {
-  spotify: {
-    clientId: process.env.SPOTIFY_CLIENT_ID,
-    clientSecret: process.env.SPOTIFY_CLIENT_SECRET,
-    redirectUri: process.env.SPOTIFY_REDIRECT_URI,
-    authUrl: "https://accounts.spotify.com/authorize",
-    tokenUrl: "https://accounts.spotify.com/api/token",
-    scope: ["user-read-email", "user-read-private", "user-top-read"].join(" "),
-    // Function to exchange authorization code for access token
-    async getToken(code, redirectUri, clientId, clientSecret) {
-      const res = await axios.post(
-          this.tokenUrl,
-          new URLSearchParams({
-            grant_type: "authorization_code",
-            code,
-            redirect_uri: redirectUri,
-            client_id: clientId,
-            client_secret: clientSecret
-          }).toString(),
-          { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
-      );
-      return res.data.access_token;
-    }
-  },
-  // Placeholders for other music services
-  youtube: { /* to implement */ },
-  apple: { /* to implement */ },
-  soundcloud: { /* to implement */ }
+// Spotify OAuth config
+const spotifyConfig = {
+  clientId: process.env.SPOTIFY_CLIENT_ID,
+  clientSecret: process.env.SPOTIFY_CLIENT_SECRET,
+  redirectUri: process.env.SPOTIFY_REDIRECT_URI,
+  authUrl: "https://accounts.spotify.com/authorize",
+  tokenUrl: "https://accounts.spotify.com/api/token",
+  scope: ["user-read-email", "user-read-private", "user-top-read"].join(" "),
 };
 
-// Redirect user to login page for a specific service
-router.get("/login/:service", (req, res) => {
-  const { service } = req.params;
-  const svc = services[service];
-  const returnUrl = req.query.returnUrl;
+// Exchange code → access token
+async function getSpotifyToken(code) {
+  const res = await axios.post(
+      spotifyConfig.tokenUrl,
+      new URLSearchParams({
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: spotifyConfig.redirectUri,
+        client_id: spotifyConfig.clientId,
+        client_secret: spotifyConfig.clientSecret
+      }).toString(),
+      { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
+  );
+  return res.data.access_token;
+}
 
-  if (!svc) return res.status(400).send("Unsupported service");
-  if (!returnUrl) return res.status(400).send("Missing returnUrl");
-
-  // Encode returnUrl into state parameter
-  const state = encodeURIComponent(returnUrl);
-
-  // Build authorization URL query string
-  const query = new URLSearchParams({
-    response_type: "code",        // request authorization code
-    client_id: svc.clientId,
-    redirect_uri: svc.redirectUri,
-    scope: svc.scope || "",
-    state                          // pass returnUrl through state
+// Fetch Spotify profile
+async function getSpotifyProfile(token) {
+  const res = await axios.get("https://api.spotify.com/v1/me", {
+    headers: { Authorization: `Bearer ${token}` }
   });
 
-  // Redirect user to service login page
-  res.redirect(`${svc.authUrl}?${query.toString()}`);
+  return {
+    spotifyId: res.data.id,
+    displayName: res.data.display_name,
+    profileImage: res.data.images?.[0]?.url || null,
+    spotifyAccessToken: token
+  };
+}
+
+// Redirect to Spotify login
+router.get("/login", (req, res) => {
+  const returnUrl = req.query.returnUrl;
+  if (!returnUrl) return res.status(400).send("Missing returnUrl");
+
+  const state = encodeURIComponent(JSON.stringify({ returnUrl }));
+
+  const query = new URLSearchParams({
+    response_type: "code",
+    client_id: spotifyConfig.clientId,
+    redirect_uri: spotifyConfig.redirectUri,
+    scope: spotifyConfig.scope,
+    state
+  });
+
+  console.log(`${spotifyConfig.authUrl}?${query.toString()}`);
+  res.redirect(`${spotifyConfig.authUrl}?${query.toString()}`);
 });
 
-// Callback endpoint for all services
-router.get("/callback/:service", async (req, res) => {
-  const { service } = req.params;
-  const svc = services[service];
-  if (!svc) return res.status(400).send("Unsupported service");
-
+// Spotify callback
+router.get("/callback", async (req, res) => {
   const { code, state } = req.query;
   if (!code || !state) return res.status(400).send("Invalid request");
 
-  // Decode returnUrl from state
-  const returnUrl = decodeURIComponent(state);
+  const { returnUrl } = JSON.parse(decodeURIComponent(state));
 
   try {
-    // Exchange authorization code for access token
-    const accessToken = await svc.getToken(code, svc.redirectUri, svc.clientId, svc.clientSecret);
+    const accessToken = await getSpotifyToken(code);
+    const profile = await getSpotifyProfile(accessToken);
 
-    // Redirect back to frontend app with token in query params
-    const redirectUrl = `${returnUrl}?token=${accessToken}`;
+    // Find or create user
+    let user = await User.findOne({ spotifyId: profile.spotifyId });
+    if (!user) {
+      user = await User.create({
+        ...profile,
+        lastLogin: new Date()
+      });
+    } else {
+      user.displayName = profile.displayName;
+      user.profileImage = profile.profileImage;
+      user.spotifyAccessToken = profile.spotifyAccessToken;
+      user.lastLogin = new Date();
+      await user.save();
+    }
 
-    res.redirect(redirectUrl);
+    // Issue JWT for app
+    const appToken = jwt.sign(
+        { userId: user._id, spotifyId: user.spotifyId },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+    );
+
+    res.redirect(`${returnUrl}?token=${appToken}`);
   } catch (err) {
-    // Log error and send error response
     console.error(err.response?.data || err);
-    res.status(400).json({ error: "Token exchange failed" });
+    res.status(400).json({ error: "Authentication failed" });
   }
 });
 
