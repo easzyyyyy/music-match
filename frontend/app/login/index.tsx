@@ -9,7 +9,7 @@ export default function LoginPage() {
   // Handle login button press for a specific music service
   const handleLogin = async () => {
     const token = await loginWithSpotify();
-    if (token) router.replace("/profile"); // Redirect to profile after successful login
+    if (token) router.replace("/"); // Redirect to home after successful login
   };
 
   const services: { label: string }[] = [
