@@ -45,18 +45,14 @@ export default function Navbar() {
             )}
 
             {/* Profile Avatar */}
-            <TouchableOpacity onPress={() => router.push("/profile")}>
-                {avatar ? (
+            {avatar && (
+                <TouchableOpacity onPress={() => router.push("/profile")}>
                     <Image
                         source={{ uri: avatar }}
                         className="w-10 h-10 rounded-full"
                     />
-                ) : (
-                    <View className="w-10 h-10 rounded-full bg-gray-300 items-center justify-center">
-                        <Text className="text-gray-600 font-semibold">?</Text>
-                    </View>
-                )}
-            </TouchableOpacity>
+                </TouchableOpacity>
+            )}
         </View>
     );
 }
