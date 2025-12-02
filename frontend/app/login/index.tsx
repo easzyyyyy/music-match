@@ -1,8 +1,7 @@
-import React, { useEffect } from "react";
-import { View, TouchableOpacity, Text, Platform } from "react-native";
+import React from "react";
+import { View, TouchableOpacity, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { loginWithSpotify } from '@/lib/auth';
-import { saveToken } from "@/lib/session";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,20 +11,6 @@ export default function LoginPage() {
     const token = await loginWithSpotify();
     if (token) router.replace("/profile"); // Redirect to profile after successful login
   };
-
-  // Web: listen for message from redirect page
-  useEffect(() => {
-    if (Platform.OS === "web") {
-      const handler = (event: MessageEvent) => {
-        if (event.data?.token) {
-          saveToken(event.data.token);
-          router.replace("/profile"); // Redirect to profile
-        }
-      };
-      window.addEventListener("message", handler);
-      return () => window.removeEventListener("message", handler); // Cleanup listener
-    }
-  }, []);
 
   const services: { label: string }[] = [
     { label: "Log in with Spotify" },
