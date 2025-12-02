@@ -26,19 +26,29 @@ export default function Navbar() {
                 <View className="w-10" />
             )}
 
-            {/* Message Button (Right Side) */}
-            <TouchableOpacity onPress={() => router.push("/matches")}>
-                <Text className="text-2xl">💬</Text>
-            </TouchableOpacity>
+            {/* Message Button */}
+            {user && (
+                <TouchableOpacity onPress={() => router.push("/matches")}>
+                    <Text className="text-2xl">💬</Text>
+                </TouchableOpacity>
+            )}
 
             {/* Profile Avatar */}
-            {user?.avatar && (
+            {user ? (
                 <TouchableOpacity onPress={() => router.push("/profile")}>
-                    <Image
-                        source={{ uri: user.avatar }}
-                        className="w-10 h-10 rounded-full"
-                    />
+                    {user.avatar ? (
+                        <Image
+                            source={{ uri: user.avatar }}
+                            className="w-10 h-10 rounded-full"
+                        />
+                    ) : (
+                        <View className="w-10 h-10 rounded-full bg-gray-300 justify-center items-center">
+                            <Text className="text-xl">👤</Text>
+                        </View>
+                    )}
                 </TouchableOpacity>
+            ) : (
+                <View className="w-10" />
             )}
         </View>
     );
