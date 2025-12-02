@@ -19,8 +19,8 @@ export default function Navbar() {
         /* Fetch user profile to get avatar */
         const loadProfile = async () => {
             const profile = await fetchSpotifyUser();
-            if (profile?.profileImage) {
-                setAvatar(profile.profileImage);
+            if (profile?.avatar) {
+                setAvatar(profile.avatar);
             }
         };
 

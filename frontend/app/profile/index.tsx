@@ -17,7 +17,7 @@ export default function ProfilePage() {
     const router = useRouter();
 
     const [loading, setLoading] = useState(true);
-    const [displayName, setDisplayName] = useState<string | null>(null);
+    const [username, setUsername] = useState<string | null>(null);
     const [topTracks, setTopTracks] = useState<Track[]>([]);
     const [topArtists, setTopArtists] = useState<Artist[]>([]);
 
@@ -40,7 +40,7 @@ export default function ProfilePage() {
                 // Fetch user profile
                 const user = await fetchSpotifyUser();
                 if (!user) throw new Error("Invalid token");
-                setDisplayName(user.display_name);
+                setUsername(user.display_name);
 
                 // Fetch top tracks
                 const trackData = await fetchSpotifyTopTracks(5);
@@ -83,7 +83,7 @@ export default function ProfilePage() {
         <ScrollView className="flex-1 bg-white p-6">
             <View className="items-center mb-6">
                 <Text className="text-xl font-bold mb-1">
-                    {displayName ? `Hello, ${displayName}!` : ""}
+                    {username ? `Hello, ${username}!` : ""}
                 </Text>
                 <Text className="text-gray-600">Your Spotify Profile</Text>
             </View>

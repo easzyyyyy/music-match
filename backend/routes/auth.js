@@ -39,8 +39,8 @@ async function getSpotifyProfile(token) {
 
   return {
     spotifyId: res.data.id,
-    displayName: res.data.display_name,
-    profileImage: res.data.images?.[0]?.url || null,
+    username: res.data.display_name,
+    avatar: res.data.images?.[0]?.url || null,
     spotifyAccessToken: token
   };
 }
@@ -83,8 +83,8 @@ router.get("/callback", async (req, res) => {
         lastLogin: new Date()
       });
     } else {
-      user.displayName = profile.displayName;
-      user.profileImage = profile.profileImage;
+      user.username = profile.username;
+      user.avatar = profile.avatar;
       user.spotifyAccessToken = profile.spotifyAccessToken;
       user.lastLogin = new Date();
       await user.save();

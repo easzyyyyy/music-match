@@ -25,8 +25,8 @@ router.get("/", authMiddleware, async (req, res) => {
         if (!user) return res.status(404).json({ message: "User not found" });
 
         res.json({
-            displayName: user.displayName,
-            profileImage: user.profileImage
+            username: user.username,
+            avatar: user.avatar
         });
     } catch (err) {
         console.error(err);
