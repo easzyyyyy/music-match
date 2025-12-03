@@ -2,7 +2,6 @@ import React from 'react';
 import { View, TouchableOpacity, Text, Image } from 'react-native';
 import { useRouter, useSegments } from 'expo-router';
 import { useUser } from '@/context/UserContext';
-import { useLogout } from '@/hooks/useLogout';
 import { BackButton } from './BackButton';
 import { Colors } from '@/constants/theme';
 
@@ -16,7 +15,8 @@ export default function Navbar() {
     const segments = useSegments();
     const showBack = !isRoot(segments);
     const { user } = useUser();
-    const handleLogout = useLogout(true);
+
+    const isProfilePage = segments[0] === 'profile';
 
     return (
         <View
@@ -25,57 +25,60 @@ export default function Navbar() {
                 height: '8%',
                 flexDirection: 'row',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: showBack ? 'space-between' : 'space-between',
                 backgroundColor: Colors.accent,
+                paddingHorizontal: 16,
             }}
         >
-            {/* Back Button */}
-            {showBack && (
-                <BackButton
-                    onPress={() => router.back()}
-                    color={Colors.white}
-                />
-            )}
+            {/* Left side */}
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {showBack && (
+                    <BackButton
+                        onPress={() => router.back()}
+                        color={Colors.white}
+                    />
+                )}
 
-            {/* Message Button */}
-            {user && (
-                <TouchableOpacity onPress={() => router.push('/matches')}>
-                    <Text className="text-2xl">💬</Text>
-                </TouchableOpacity>
-            )}
+                {!showBack && user && (
+                    <TouchableOpacity onPress={() => router.push('/profile')}>
+                        {user.avatar ? (
+                            <Image
+                                source={{ uri: user.avatar }}
+                                style={{
+                                    width: 40,
+                                    height: 40,
+                                    borderRadius: 20,
+                                }}
+                            />
+                        ) : (
+                            <View
+                                style={{
+                                    width: 40,
+                                    height: 40,
+                                    borderRadius: 20,
+                                    backgroundColor: Colors.avatar,
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                }}
+                            >
+                                <Text style={{ fontSize: 20 }}>👤</Text>
+                            </View>
+                        )}
+                    </TouchableOpacity>
+                )}
+            </View>
 
-            {/* Logout Button / Profile Avatar */}
-            {user ? (
-                <TouchableOpacity onPress={() => router.push('/profile')}>
-                    {user.avatar ? (
+            {/* Right side */}
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {!isProfilePage && user && (
+                    <TouchableOpacity onPress={() => router.push('/matches')}>
                         <Image
-                            source={{ uri: user.avatar }}
-                            style={{
-                                width: 40,
-                                height: 40,
-                                borderRadius: 20,
-                            }}
+                            source={require('@/assets/images/icons/chat.png')}
+                            style={{ width: 32, height: 32 }}
                         />
-                    ) : (
-                        <View
-                            style={{
-                                width: 40,
-                                height: 40,
-                                borderRadius: 20,
-                                backgroundColor: Colors.avatar,
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                            }}
-                        >
-                            <Text style={{ fontSize: 20 }}>👤</Text>
-                        </View>
-                    )}
-                </TouchableOpacity>
-            ) : (
-                <TouchableOpacity onPress={handleLogout}>
-                    <Text className="text-xl">🚪</Text>
-                </TouchableOpacity>
-            )}
+                    </TouchableOpacity>
+                )}
+            </View>
         </View>
     );
 }

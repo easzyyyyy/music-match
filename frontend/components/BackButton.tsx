@@ -11,8 +11,8 @@ interface BackButtonProps {
 
 export function BackButton({
     onPress,
-    color = Colors.light.text,
-    size = 24,
+    color = Colors.white,
+    size = 32,
 }: BackButtonProps) {
     return (
         <TouchableOpacity
