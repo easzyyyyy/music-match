@@ -6,6 +6,7 @@ import { EditableText } from '@/components/EditableText';
 import { EditableModal } from '@/components/EditableModal';
 import { TopList } from '@/components/TopList';
 import { LogoutButton } from '@/components/LogoutButton';
+import { ErrorScreen } from '@/components/ErrorScreen';
 import { useUser } from '@/context/UserContext';
 import { useLogout } from '@/hooks/useLogout';
 import { useEditField } from '@/hooks/useEditField';
@@ -27,12 +28,11 @@ export default function ProfilePage() {
     // Error state
     if (error) {
         return (
-            <View className="flex-1 justify-center items-center">
-                <Text className="text-red-600 font-semibold mb-4">
-                    Error: {error}
-                </Text>
-                <LogoutButton onPress={handleLogout} />
-            </View>
+            <ErrorScreen
+                error={error}
+                onRetry={() => window.location.reload()}
+                onLogout={handleLogout}
+            />
         );
     }
 

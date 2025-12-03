@@ -5,16 +5,18 @@ import { Colors } from '@/constants/theme';
 
 interface LogoutButtonProps {
     onPress: () => void;
+    layout?: 'row' | 'column';
 }
 
-export function LogoutButton({ onPress }: LogoutButtonProps) {
+export function LogoutButton({ onPress, layout = 'row' }: LogoutButtonProps) {
     return (
         <TouchableOpacity
             onPress={onPress}
             style={{
-                flexDirection: 'row',
+                flexDirection: layout,
                 alignItems: 'center',
                 gap: 8,
+                justifyContent: layout === 'column' ? 'center' : 'flex-start',
             }}
         >
             <Svg width={23} height={23} viewBox="0 0 23 23" fill="none">
