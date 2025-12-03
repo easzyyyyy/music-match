@@ -5,13 +5,10 @@ import { useRouter } from 'expo-router';
 import { loginWithSpotify } from '@/lib/auth';
 import { useResponsiveWidth } from '@/hooks/useResponsiveWidth';
 import { Colors, Fonts } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function LoginPage() {
     const router = useRouter();
     const buttonContainerWidth = useResponsiveWidth();
-    const colorScheme = useColorScheme();
-    const colors = Colors[colorScheme ?? 'light'];
 
     // Handle login button press for a specific music service
     const handleLogin = async () => {
@@ -44,7 +41,7 @@ export default function LoginPage() {
                 flex: 1,
                 justifyContent: 'center',
                 alignItems: 'center',
-                backgroundColor: colors.secondary,
+                backgroundColor: Colors.login.background,
             }}
         >
             {/* App Logo Container */}
@@ -79,7 +76,7 @@ export default function LoginPage() {
                         onPress={() => handleLogin()}
                         style={{
                             height: 56,
-                            backgroundColor: colors.primary + 'BF',
+                            backgroundColor: Colors.login.buttonBackground,
                             borderRadius: 25,
                             justifyContent: 'center',
                             alignItems: 'center',
@@ -116,7 +113,7 @@ export default function LoginPage() {
                         >
                             <Text
                                 style={{
-                                    color: 'white',
+                                    color: Colors.login.buttonText,
                                     textAlign: 'center',
                                     fontWeight: '900',
                                     fontFamily: Fonts.sans,

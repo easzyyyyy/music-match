@@ -1,30 +1,27 @@
-import "@/global.css";
+import '@/global.css';
 
-import React, { useEffect, useState } from "react";
-import { Slot, useSegments, useRouter } from "expo-router";
-import { View, ActivityIndicator } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import Navbar from "@/components/Navbar";
-import { UserProvider } from "@/context/UserContext";
-import { setupAuthSession } from "@/lib/auth";
-import { getToken } from "@/lib/session";
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import { Colors } from "@/constants/theme";
+import React, { useEffect, useState } from 'react';
+import { Slot, useSegments, useRouter } from 'expo-router';
+import { View, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Navbar from '@/components/Navbar';
+import { UserProvider } from '@/context/UserContext';
+import { setupAuthSession } from '@/lib/auth';
+import { getToken } from '@/lib/session';
+import { Colors } from '@/constants/theme';
 
 export default function RootLayout() {
     const router = useRouter();
     const segments = useSegments();
     const [isReady, setIsReady] = useState(false);
-    const isLoginPage = segments[0] === "login";
-    const colorScheme = useColorScheme();
-    const colors = Colors[colorScheme ?? 'light'];
+    const isLoginPage = segments[0] === 'login';
 
     // Determine background color based on current page
     const getBackgroundColor = () => {
         if (isLoginPage) {
-            return colors.secondary;
+            return Colors.login.background;
         }
-        return colors.background;
+        return Colors.accent;
     };
 
     useEffect(() => {
@@ -36,7 +33,7 @@ export default function RootLayout() {
             if (!isLoginPage) {
                 const token = await getToken();
                 if (!token) {
-                    router.replace("/login");
+                    router.replace('/login');
                     return;
                 }
             }
@@ -60,8 +57,9 @@ export default function RootLayout() {
         <SafeAreaView
             style={{
                 flex: 1,
-                backgroundColor: getBackgroundColor()
-            }}>
+                backgroundColor: getBackgroundColor(),
+            }}
+        >
             <UserProvider>
                 {!isLoginPage && <Navbar />}
                 <Slot />
