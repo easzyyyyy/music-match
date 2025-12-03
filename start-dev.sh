@@ -63,7 +63,7 @@ echo ""
 # Start Backend
 echo -e "${YELLOW}📦 Starting backend...${NC}"
 cd "$BACKEND_DIR"
-npm start > "$LOGS_DIR/backend.log" 2>&1 &
+npm run dev > "$LOGS_DIR/backend.log" 2>&1 &
 BACKEND_PID=$!
 
 echo ""

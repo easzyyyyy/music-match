@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
     spotifyId: { type: String, required: true, unique: true },
@@ -6,7 +6,8 @@ const userSchema = new mongoose.Schema({
     avatar: { type: String },
     spotifyAccessToken: { type: String, required: true },
     spotifyRefreshToken: { type: String },
-    lastLogin: { type: Date, default: Date.now }
+    lastLogin: { type: Date, default: Date.now },
+    isTestUser: { type: Boolean, default: false, index: true },
 });
 
-module.exports = mongoose.model("User", userSchema);
+module.exports = mongoose.model('User', userSchema);
