@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, Text, Image } from 'react-native';
+import { View, TouchableOpacity, Image } from 'react-native';
 import { useRouter, useSegments } from 'expo-router';
 import { useUser } from '@/context/UserContext';
 import { BackButton } from './BackButton';

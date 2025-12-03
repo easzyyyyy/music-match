@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Loading } from '@/components/Loading';
 import { UsernameDisplay } from '@/components/UsernameDisplay';
 import { EditableText } from '@/components/EditableText';
