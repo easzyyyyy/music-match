@@ -1,11 +1,12 @@
-import "@/global.css";
+import '@/global.css';
 
-import React, { useEffect, useState } from "react";
-import { View, Text, ActivityIndicator } from "react-native";
-import { getToken } from "@/lib/session";
-import { decodeJWT } from "@/lib/jwt";
-import { SwipeContainer } from "@/components/SwipeContainer";
-import { useMatchNotifications } from "@/hooks/useMatchNotifications";
+import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { getToken } from '@/lib/session';
+import { decodeJWT } from '@/lib/jwt';
+import { Loading } from '@/components/Loading';
+import { SwipeContainer } from '@/components/SwipeContainer';
+import { useMatchNotifications } from '@/hooks/useMatchNotifications';
 
 export default function HomePage() {
     const [token, setToken] = useState<string | null>(null);
@@ -36,28 +37,20 @@ export default function HomePage() {
     // Set up WebSocket notifications
     useMatchNotifications({
         userId,
-        token
+        token,
     });
 
     if (!isReady || !token || !userId) {
-        return (
-            <View className="flex-1 justify-center items-center bg-white">
-                <ActivityIndicator size="large" color="#2563eb" />
-            </View>
-        );
+        return <Loading />;
     }
 
     return (
-        <View className="flex-1 bg-white">
-            <View className="p-4 bg-blue-600">
-                <Text className="text-2xl font-bold text-white">Discover Profiles</Text>
-            </View>
-
+        <View className="flex-1">
             <SwipeContainer
                 authToken={token}
                 userId={userId}
                 onNoMoreCards={() => {
-                    console.log("No more profiles to swipe");
+                    console.log('No more profiles to swipe');
                 }}
             />
         </View>

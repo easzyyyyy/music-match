@@ -2,9 +2,10 @@ import '@/global.css';
 
 import React, { useEffect, useState } from 'react';
 import { Slot, useSegments, useRouter } from 'expo-router';
-import { View, ActivityIndicator } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Navbar from '@/components/Navbar';
+import { Loading } from '@/components/Loading';
 import { UserProvider } from '@/context/UserContext';
 import { setupAuthSession } from '@/lib/auth';
 import { getToken } from '@/lib/session';
@@ -47,8 +48,8 @@ export default function RootLayout() {
     // Show loading screen while initializing
     if (!isReady) {
         return (
-            <View className="flex-1 justify-center items-center bg-white">
-                <ActivityIndicator size="large" color="#2563eb" />
+            <View style={{ flex: 1, backgroundColor: Colors.accent }}>
+                <Loading />
             </View>
         );
     }
