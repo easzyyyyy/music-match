@@ -40,6 +40,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       setError(null);
 
       const token = await getToken();
+
       if (!token) {
         setUser(null);
         setTopTracks([]);
@@ -50,6 +51,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
       // Fetch user profile
       const userData = await fetchSpotifyUser();
+
       if (!userData) {
         throw new Error('Failed to fetch user profile');
       }

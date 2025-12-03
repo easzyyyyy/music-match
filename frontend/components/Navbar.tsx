@@ -2,6 +2,7 @@ import React from "react";
 import { View, TouchableOpacity, Text, Image } from "react-native";
 import { useRouter, useSegments } from "expo-router";
 import { useUser } from "@/context/UserContext";
+import { useLogout } from "@/hooks/useLogout";
 
 /* Utility: detect if we are on root */
 function isRoot(segments: string[]) {
@@ -13,9 +14,10 @@ export default function Navbar() {
     const segments = useSegments();
     const showBack = !isRoot(segments);
     const { user } = useUser();
+    const handleLogout = useLogout(true);
 
     return (
-        <View className="w-full flex-row items-center justify-between px-4 py-3 bg-white shadow-md">
+        <View className="w-full flex-row items-center justify-between px-4 py-6 bg-red-500 shadow-md min-h-16">
 
             {/* Back Button */}
             {showBack ? (
@@ -33,7 +35,7 @@ export default function Navbar() {
                 </TouchableOpacity>
             )}
 
-            {/* Profile Avatar */}
+            {/* Logout Button / Profile Avatar */}
             {user ? (
                 <TouchableOpacity onPress={() => router.push("/profile")}>
                     {user.avatar ? (
@@ -48,7 +50,9 @@ export default function Navbar() {
                     )}
                 </TouchableOpacity>
             ) : (
-                <View className="w-10" />
+                <TouchableOpacity onPress={handleLogout}>
+                    <Text className="text-xl">🚪</Text>
+                </TouchableOpacity>
             )}
         </View>
     );

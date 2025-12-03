@@ -1,17 +1,11 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
-import { useRouter } from "expo-router";
-import { clearToken } from "@/lib/session";
 import { useUser } from "@/context/UserContext";
+import { useLogout } from "@/hooks/useLogout";
 
 export default function ProfilePage() {
-    const router = useRouter();
     const { user, topTracks, topArtists, loading, error } = useUser();
-
-    const handleLogout = async () => {
-        await clearToken();
-        router.replace("/login");
-    };
+    const handleLogout = useLogout(false);
 
     // Loading screen
     if (loading) {

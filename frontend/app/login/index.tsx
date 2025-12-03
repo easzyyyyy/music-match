@@ -1,10 +1,13 @@
 import React from "react";
 import { View, TouchableOpacity, Text } from "react-native";
 import { useRouter } from "expo-router";
+
 import { loginWithSpotify } from '@/lib/auth';
+import { useResponsiveWidth } from '@/hooks/useResponsiveWidth';
 
 export default function LoginPage() {
   const router = useRouter();
+  const buttonContainerWidth = useResponsiveWidth();
 
   // Handle login button press for a specific music service
   const handleLogin = async () => {
@@ -20,8 +23,15 @@ export default function LoginPage() {
   ];
 
   return (
-      <View className="flex-1 justify-center items-center">
-        <View className="w-64">
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: "white",
+        }}
+      >
+        <View style={{ width: buttonContainerWidth }}>
           {services.map((svc, idx) => (
               <TouchableOpacity
                   key={idx}

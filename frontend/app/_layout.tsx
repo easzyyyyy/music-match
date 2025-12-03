@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Slot, useSegments, useRouter } from "expo-router";
 import { View, ActivityIndicator } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Navbar from "@/components/Navbar";
 import { UserProvider } from "@/context/UserContext";
 import { setupAuthSession } from "@/lib/auth";
@@ -42,9 +43,11 @@ export default function RootLayout() {
     }
 
     return (
-        <UserProvider>
-            <Navbar />
-            <Slot />
-        </UserProvider>
+        <SafeAreaView style={{ flex: 1 }}>
+            <UserProvider>
+                <Navbar />
+                <Slot />
+            </UserProvider>
+        </SafeAreaView>
     );
 }
