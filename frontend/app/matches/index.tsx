@@ -1,15 +1,10 @@
 import '@/global.css';
 
 import React, { useEffect, useState } from 'react';
-import {
-    View,
-    Text,
-    FlatList,
-    Image,
-    TouchableOpacity,
-    Alert,
-} from 'react-native';
+import { View, Text, FlatList, Image, TouchableOpacity } from 'react-native';
 import { Loading } from '@/components/Loading';
+import { ErrorScreen } from '@/components/ErrorScreen';
+import { useLogout } from '@/hooks/useLogout';
 import { requestBackend } from '@/lib/api/adapter';
 
 interface MatchedUser {
@@ -31,8 +26,10 @@ interface PaginationInfo {
 export default function MatchesPage() {
     const [matches, setMatches] = useState<MatchedUser[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(0);
     const [pagination, setPagination] = useState<PaginationInfo | null>(null);
+    const handleLogout = useLogout(false);
 
     useEffect(() => {
         fetchMatches(0);
@@ -41,6 +38,7 @@ export default function MatchesPage() {
     const fetchMatches = async (page: number) => {
         try {
             setLoading(true);
+            setError(null);
             const data = await requestBackend(
                 `/matches/confirmed?page=${page}&pageSize=10`
             );
@@ -52,9 +50,10 @@ export default function MatchesPage() {
             setMatches(data.matches || []);
             setPagination(data.pagination);
             setCurrentPage(page);
-        } catch (error) {
-            console.error('Error fetching matches:', error);
-            Alert.alert('Error', 'Failed to load matches');
+        } catch (err) {
+            const errorMessage =
+                err instanceof Error ? err.message : 'Failed to load matches';
+            setError(errorMessage);
         } finally {
             setLoading(false);
         }
@@ -103,6 +102,16 @@ export default function MatchesPage() {
 
     if (loading && matches.length === 0) {
         return <Loading />;
+    }
+
+    if (error) {
+        return (
+            <ErrorScreen
+                error={error}
+                onRetry={() => fetchMatches(0)}
+                onLogout={handleLogout}
+            />
+        );
     }
 
     return (
