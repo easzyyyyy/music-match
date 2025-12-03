@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Loading } from '@/components/Loading';
 import { UsernameDisplay } from '@/components/UsernameDisplay';
+import { EditableText } from '@/components/EditableText';
 import { EditableModal } from '@/components/EditableModal';
 import { useUser } from '@/context/UserContext';
 import { useLogout } from '@/hooks/useLogout';
@@ -45,35 +46,22 @@ export default function ProfilePage() {
                 <UsernameDisplay username={user?.username} />
 
                 {/* Editable User Description */}
-                <TouchableOpacity
-                    onPress={description.open}
+                <EditableText
+                    text={description.value}
+                    onEdit={description.open}
+                    align="center"
+                    size="base"
+                    color={Colors.white}
                     style={{
                         marginTop: 8,
-                        paddingHorizontal: 12,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 8,
+                        textShadowColor: 'rgba(0, 0, 0, 0.25)',
+                        textShadowOffset: { width: 2, height: 2 },
+                        textShadowRadius: 4,
+                        fontWeight: '400',
+                        fontStyle: 'italic',
+                        lineHeight: 18,
                     }}
-                >
-                    <Text
-                        style={{
-                            color: Colors.white,
-                            textShadowColor: 'rgba(0, 0, 0, 0.25)',
-                            textShadowOffset: { width: 2, height: 2 },
-                            textShadowRadius: 4,
-                            fontSize: 16,
-                            fontWeight: '400',
-                            fontStyle: 'italic',
-                            lineHeight: 18,
-                            textAlign: 'center',
-                            flex: 1,
-                        }}
-                    >
-                        {description.value}
-                    </Text>
-                    <Text style={{ fontSize: 18 }}>✏️</Text>
-                </TouchableOpacity>
+                />
             </View>
 
             <Text className="text-lg font-semibold mb-2 text-center">

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
+import { EditIcon } from '@/components/icons/EditIcon';
 import { Colors } from '@/constants/theme';
 
 interface EditableTextProps {
@@ -46,7 +47,7 @@ export function EditableText({
             >
                 {text}
             </Text>
-            <Text style={{ fontSize: 18 }}>✏️</Text>
+            <EditIcon size={20} color={color} />
         </TouchableOpacity>
     );
 }
