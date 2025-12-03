@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, ActivityIndicator, Text } from 'react-native';
 import { Colors, Fonts } from '@/constants/theme';
+import { createTextShadow } from '@/lib/textShadow';
 
 const loadingMessages = [
     '🎵 Matchmaking musical in progress...',
@@ -42,7 +43,12 @@ export function Loading({ size = 'large', message }: LoadingProps) {
                     textAlign: 'center',
                     fontFamily: Fonts.sans,
                     fontWeight: '600',
-                    textShadow: '2px 2px 4px rgba(0, 0, 0, 0.25)',
+                    ...createTextShadow({
+                        color: 'rgba(0, 0, 0, 0.25)',
+                        offsetWidth: 2,
+                        offsetHeight: 2,
+                        radius: 4,
+                    }),
                 }}
             >
                 {randomMessage}

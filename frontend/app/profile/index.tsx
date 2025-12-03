@@ -11,6 +11,7 @@ import { useUser } from '@/context/UserContext';
 import { useLogout } from '@/hooks/useLogout';
 import { useEditField } from '@/hooks/useEditField';
 import { Colors } from '@/constants/theme';
+import { createTextShadow } from '@/lib/textShadow';
 
 export default function ProfilePage() {
     const { user, topTracks, topArtists, loading, error } = useUser();
@@ -52,10 +53,15 @@ export default function ProfilePage() {
                         color={Colors.white}
                         style={{
                             marginTop: 8,
-                            textShadow: '2px 2px 4px rgba(0, 0, 0, 0.25)',
                             fontWeight: '400',
                             fontStyle: 'italic',
                             lineHeight: 18,
+                            ...createTextShadow({
+                                color: 'rgba(0, 0, 0, 0.25)',
+                                offsetWidth: 2,
+                                offsetHeight: 2,
+                                radius: 4,
+                            }),
                         }}
                     />
                 </View>

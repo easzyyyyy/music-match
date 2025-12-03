@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Colors } from '@/constants/theme';
+import { createTextShadow } from '@/lib/textShadow';
 
 export interface TopItem {
     id: string;
@@ -25,7 +26,12 @@ export function TopList({ title, items }: TopListProps) {
                     fontSize: 16,
                     marginBottom: 10,
                     color: Colors.white,
-                    textShadow: `0px 0px 2px ${Colors.primary}`,
+                    ...createTextShadow({
+                        color: Colors.primary,
+                        offsetWidth: 0,
+                        offsetHeight: 0,
+                        radius: 2,
+                    }),
                 }}
             >
                 {title}
