@@ -3,16 +3,16 @@ import { View, ActivityIndicator, Text } from 'react-native';
 import { Colors, Fonts } from '@/constants/theme';
 
 const loadingMessages = [
-    '🎵 Matchmaking musical en cours...',
-    '🎶 En train de trouver ton âme soeur musicale...',
+    '🎵 Matchmaking musical in progress...',
+    '🎶 Finding your musical soulmate...',
     '💿 Syncing your vibes...',
-    '🎤 En train de décrypter vos goûts musicaux...',
-    '🎧 Cherchons la harmonie parfaite...',
+    '🎤 Deciphering your music taste...',
+    '🎧 Seeking perfect harmony...',
     '🎼 Analyzing musical chemistry...',
-    '🔥 En train de créer de la magie...',
+    '🔥 Creating magic...',
     '✨ Finding your perfect match...',
     '🎯 Matching your music taste...',
-    '🎸 Préparation de la rencontre...',
+    '🎸 Preparing the encounter...',
 ];
 
 interface LoadingProps {
