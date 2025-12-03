@@ -17,7 +17,7 @@ export default function Navbar() {
     const handleLogout = useLogout(true);
 
     return (
-        <View className="w-full flex-row items-center justify-between px-4 py-6 bg-red-500 shadow-md min-h-16">
+        <View className="w-full flex-row items-center justify-between px-4 py-6 shadow-md">
 
             {/* Back Button */}
             {showBack ? (

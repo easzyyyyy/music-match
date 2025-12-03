@@ -1,3 +1,5 @@
+import "@/global.css";
+
 import React, { useEffect, useState } from "react";
 import { Slot, useSegments, useRouter } from "expo-router";
 import { View, ActivityIndicator } from "react-native";
@@ -6,12 +8,28 @@ import Navbar from "@/components/Navbar";
 import { UserProvider } from "@/context/UserContext";
 import { setupAuthSession } from "@/lib/auth";
 import { getToken } from "@/lib/session";
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useWebFonts } from "@/hooks/useWebFonts";
+import { Colors } from "@/constants/theme";
 
 export default function RootLayout() {
     const router = useRouter();
     const segments = useSegments();
     const [isReady, setIsReady] = useState(false);
     const isLoginPage = segments[0] === "login";
+    const colorScheme = useColorScheme();
+    const colors = Colors[colorScheme ?? 'light'];
+
+    // Load web fonts
+    useWebFonts();
+
+    // Determine background color based on current page
+    const getBackgroundColor = () => {
+        if (isLoginPage) {
+            return colors.secondary;
+        }
+        return colors.background;
+    };
 
     useEffect(() => {
         const initialize = async () => {
@@ -43,9 +61,9 @@ export default function RootLayout() {
     }
 
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: getBackgroundColor() }}>
             <UserProvider>
-                <Navbar />
+                {!isLoginPage && <Navbar />}
                 <Slot />
             </UserProvider>
         </SafeAreaView>
