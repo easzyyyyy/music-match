@@ -9,7 +9,6 @@ import { UserProvider } from "@/context/UserContext";
 import { setupAuthSession } from "@/lib/auth";
 import { getToken } from "@/lib/session";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { useWebFonts } from "@/hooks/useWebFonts";
 import { Colors } from "@/constants/theme";
 
 export default function RootLayout() {
@@ -19,9 +18,6 @@ export default function RootLayout() {
     const isLoginPage = segments[0] === "login";
     const colorScheme = useColorScheme();
     const colors = Colors[colorScheme ?? 'light'];
-
-    // Load web fonts
-    useWebFonts();
 
     // Determine background color based on current page
     const getBackgroundColor = () => {
@@ -61,7 +57,11 @@ export default function RootLayout() {
     }
 
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: getBackgroundColor() }}>
+        <SafeAreaView
+            style={{
+                flex: 1,
+                backgroundColor: getBackgroundColor()
+            }}>
             <UserProvider>
                 {!isLoginPage && <Navbar />}
                 <Slot />
