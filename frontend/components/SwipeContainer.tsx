@@ -1,20 +1,9 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, Image, Dimensions } from 'react-native';
-
-// TODO: Replace rn-swiper-list with a maintained alternative or custom implementation
-// rn-swiper-list is using deprecated pointerEvents prop. Consider migrating to react-native-gesture-handler
-// based swipe implementation or another actively maintained swipe library
 import { Swiper } from 'rn-swiper-list';
-
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Loading } from '@/components/Loading';
-import {
-    Match,
-    fetchMatches,
-    recordSwipe,
-    prefetchMatches,
-    MatchesResponse,
-} from '@/lib/matchesService';
+import { Match, fetchMatches, recordSwipe } from '@/lib/matchesService';
 
 interface SwipeContainerProps {
     authToken: string;
@@ -24,205 +13,168 @@ interface SwipeContainerProps {
 const { width, height } = Dimensions.get('window');
 const CARD_WIDTH = width * 0.9;
 const CARD_HEIGHT = height * 0.7;
+const PAGE_SIZE = 10;
+const PREFETCH_THRESHOLD = 3; // Start prefetch when 3 cards remaining
 
 export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     authToken,
     onNoMoreCards,
 }) => {
-    const [allCards, setAllCards] = useState<Match[]>([]);
+    // State management
+    const [cards, setCards] = useState<Match[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [currentPage, setCurrentPage] = useState(0);
-    const [totalProfiles, setTotalProfiles] = useState(0);
-    const [isLoadingMore, setIsLoadingMore] = useState(false);
-    const pageSize = 10;
-    const swiperRef = useRef(null);
+    const [hasMore, setHasMore] = useState(false);
 
-    // Initialize: prefetch scores and load first batch
+    // Refs to avoid stale closures in Swiper callbacks
+    // The rn-swiper-list library captures callbacks once and doesn't update them on re-renders
+    // Using refs ensures we always read the latest values
+    const prefetchInProgressRef = useRef(false); // Prevents concurrent fetch requests
+    const cardsRef = useRef<Match[]>(cards); // Always has current cards array
+    const hasMoreRef = useRef(hasMore); // Always has current hasMore flag
+    const authTokenRef = useRef(authToken); // Always has current auth token
+
+    // Sync refs with state changes
     useEffect(() => {
-        const initialize = async () => {
-            try {
-                setLoading(true);
-                // Prefetch all scores in background for optimal performance
-                await prefetchMatches(authToken);
-                // Load first batch
-                await loadBatch(0);
-            } catch (err) {
-                console.error('Error initializing matches:', err);
-                setError('Failed to load matches');
-            } finally {
-                setLoading(false);
-            }
-        };
+        cardsRef.current = cards;
+    }, [cards]);
 
-        initialize();
+    useEffect(() => {
+        hasMoreRef.current = hasMore;
+    }, [hasMore]);
+
+    useEffect(() => {
+        authTokenRef.current = authToken;
     }, [authToken]);
 
-    // Load a batch of matches from a specific page
-    const loadBatch = async (page: number) => {
-        try {
-            const response: MatchesResponse = await fetchMatches(
-                authToken,
-                page,
-                pageSize
-            );
-            setTotalProfiles(response.pagination.totalProfiles);
-
-            if (page === 0) {
-                // First load: replace all cards
-                setAllCards(response.matches);
-                setCurrentPage(0);
-            } else {
-                // Append new cards
-                setAllCards((prev) => [...prev, ...response.matches]);
-            }
-
-            setCurrentPage(page);
-            setError(null);
-        } catch (err) {
-            console.error('Error loading matches:', err);
-            if (page === 0) {
-                setError('Failed to load matches');
-            }
-        }
-    };
-
-    // Load more cards when user approaches the end of the stack
-    const loadMoreCardsIfNeeded = useCallback(
-        async (currentIndex: number) => {
-            // Load more when user has 3 cards left
-            const threshold = 3;
-            const cardsRemaining = allCards.length - currentIndex;
-
-            if (
-                cardsRemaining <= threshold &&
-                !isLoadingMore &&
-                currentPage * pageSize + allCards.length < totalProfiles
-            ) {
-                setIsLoadingMore(true);
-                try {
-                    const nextPage = currentPage + 1;
-                    const response: MatchesResponse = await fetchMatches(
-                        authToken,
-                        nextPage,
-                        pageSize
-                    );
-                    setAllCards((prev) => [...prev, ...response.matches]);
-                    setCurrentPage(nextPage);
-                } catch (err) {
-                    console.error('Error loading more cards:', err);
-                } finally {
-                    setIsLoadingMore(false);
+    /**
+     * Fetches matches from the backend API
+     * @param isInitial - If true, replaces all cards. If false, appends to existing cards.
+     */
+    const loadMatches = useCallback(
+        async (isInitial: boolean) => {
+            try {
+                if (isInitial) {
+                    setLoading(true);
                 }
+                setError(null);
+
+                const response = await fetchMatches(authToken, PAGE_SIZE);
+                const newCards = response.matches;
+
+                if (isInitial) {
+                    setCards(newCards);
+                } else {
+                    // Append new cards, filtering out duplicates
+                    setCards((prev) => {
+                        const existingIds = new Set(prev.map((c) => c.userId));
+                        const uniqueNewCards = newCards.filter(
+                            (card) => !existingIds.has(card.userId)
+                        );
+                        return [...prev, ...uniqueNewCards];
+                    });
+                }
+
+                setHasMore(response.pagination.hasMore);
+                setLoading(false);
+                prefetchInProgressRef.current = false;
+            } catch (err) {
+                const errorMessage =
+                    err instanceof Error
+                        ? err.message
+                        : 'Failed to load matches';
+                setError(errorMessage);
+                setLoading(false);
+                prefetchInProgressRef.current = false;
             }
         },
-        [
-            allCards.length,
-            authToken,
-            currentPage,
-            isLoadingMore,
-            pageSize,
-            totalProfiles,
-        ]
+        [authToken]
     );
 
-    // Handle swipe right (match)
+    // Load initial matches on mount
+    useEffect(() => {
+        loadMatches(true);
+    }, [loadMatches]);
+    /**
+     * Handles right swipe (like) - records the match decision to backend
+     */
     const handleSwipeRight = async (cardIndex: number) => {
-        const card = allCards[cardIndex];
+        const currentCards = cardsRef.current;
+        const card = currentCards[cardIndex];
+        if (!card) return;
+
         try {
-            await recordSwipe(card.userId, 'right', authToken);
+            await recordSwipe(card.userId, 'right', authTokenRef.current);
         } catch (err) {
-            console.error('Error recording swipe:', err);
+            console.error('Error recording swipe right:', err);
         }
     };
 
-    // Handle swipe left (refuse)
+    /**
+     * Handles left swipe (pass) - records the match decision to backend
+     */
     const handleSwipeLeft = async (cardIndex: number) => {
-        const card = allCards[cardIndex];
+        const currentCards = cardsRef.current;
+        const card = currentCards[cardIndex];
+        if (!card) return;
+
         try {
-            await recordSwipe(card.userId, 'left', authToken);
+            await recordSwipe(card.userId, 'left', authTokenRef.current);
         } catch (err) {
-            console.error('Error recording swipe:', err);
+            console.error('Error recording swipe left:', err);
         }
     };
 
-    // Handle index change to trigger prefetch
+    /**
+     * Called by Swiper when the visible card index changes
+     * Triggers prefetch when user is within PREFETCH_THRESHOLD cards of the end
+     */
     const handleIndexChange = (index: number) => {
-        loadMoreCardsIfNeeded(index);
+        const currentCards = cardsRef.current;
+        const currentHasMore = hasMoreRef.current;
+
+        // Prefetch more cards when approaching the end
+        if (
+            index >= currentCards.length - PREFETCH_THRESHOLD &&
+            currentHasMore &&
+            !prefetchInProgressRef.current
+        ) {
+            prefetchInProgressRef.current = true; // Set flag synchronously to prevent race condition
+            loadMatches(false);
+        }
     };
 
-    // Render a single card
-    const renderCard = useCallback((card: Match) => {
-        return (
-            <View
-                className="flex-1 rounded-3xl overflow-hidden"
-                style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
-            >
-                {/* Card Image */}
-                <View className="flex-1 bg-gray-200">
-                    {card.avatar ? (
-                        <Image
-                            source={{ uri: card.avatar }}
-                            className="w-full h-full"
-                            resizeMode="cover"
-                        />
-                    ) : (
-                        <View className="flex-1 bg-gray-300 justify-center items-center">
-                            <Text className="text-gray-500 text-lg">
-                                No photo
-                            </Text>
-                        </View>
-                    )}
-                </View>
+    /**
+     * Called by Swiper when all cards have been swiped
+     * Either loads more cards or notifies parent component
+     */
+    const handleSwipedAll = () => {
+        const currentHasMore = hasMoreRef.current;
 
-                {/* Card Info Overlay */}
-                <View className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
-                    <View className="flex-row items-center justify-between">
-                        <View className="flex-1">
-                            <Text className="text-3xl font-bold text-white">
-                                {card.username}
-                            </Text>
-                            <Text className="text-xl text-blue-300 font-semibold mt-1">
-                                {(card.score * 100).toFixed(0)}% Match
-                            </Text>
-                        </View>
-                    </View>
-                </View>
-            </View>
-        );
-    }, []);
+        if (currentHasMore && !prefetchInProgressRef.current) {
+            prefetchInProgressRef.current = true; // Set flag synchronously to prevent race condition
+            loadMatches(false);
+        } else if (onNoMoreCards) {
+            onNoMoreCards();
+        }
+    };
 
-    // Overlay label for right swipe
-    const OverlayLabelRight = useCallback(() => {
-        return (
-            <View className="flex-1 justify-center items-center">
-                <Text className="text-4xl font-bold text-green-500">♥</Text>
-            </View>
-        );
-    }, []);
+    // Loading state
+    if (loading) return <Loading />;
 
-    // Overlay label for left swipe
-    const OverlayLabelLeft = useCallback(() => {
-        return (
-            <View className="flex-1 justify-center items-center">
-                <Text className="text-4xl font-bold text-red-500">✕</Text>
-            </View>
-        );
-    }, []);
-
-    if (loading) {
-        return <Loading />;
-    }
-
+    // Error state
     if (error) {
         return (
             <View className="flex-1 justify-center items-center">
-                <Text className="text-red-500 text-lg">{error}</Text>
+                <Text className="text-red-500 text-lg text-center px-4">
+                    {error}
+                </Text>
             </View>
         );
     }
 
-    if (allCards.length === 0) {
+    // Empty state
+    if (cards.length === 0) {
         return (
             <View className="flex-1 justify-center items-center">
                 <Text className="text-gray-500 text-lg">No more profiles</Text>
@@ -230,17 +182,67 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
         );
     }
 
+    /**
+     * Renders a single match card with user info and compatibility score
+     */
+    const renderCard = (card: Match) => (
+        <View
+            className="flex-1 rounded-3xl overflow-hidden"
+            style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
+        >
+            <View className="flex-1 bg-gray-200">
+                {card.avatar ? (
+                    <Image
+                        source={{ uri: card.avatar }}
+                        className="w-full h-full"
+                        resizeMode="cover"
+                    />
+                ) : (
+                    <View className="flex-1 bg-gray-300 justify-center items-center">
+                        <Text className="text-gray-500 text-lg">No photo</Text>
+                    </View>
+                )}
+            </View>
+
+            <View className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+                <View className="flex-row items-center justify-between">
+                    <View className="flex-1">
+                        <Text className="text-3xl font-bold text-white">
+                            {card.username}
+                        </Text>
+                        <Text className="text-xl text-blue-300 font-semibold mt-1">
+                            {(card.score * 100).toFixed(1)}% Match
+                        </Text>
+                    </View>
+                </View>
+            </View>
+        </View>
+    );
+
+    // Overlay shown when swiping right (like)
+    const OverlayLabelRight = () => (
+        <View className="flex-1 justify-center items-center">
+            <Text className="text-4xl font-bold text-green-500">♥</Text>
+        </View>
+    );
+
+    // Overlay shown when swiping left (pass)
+    const OverlayLabelLeft = () => (
+        <View className="flex-1 justify-center items-center">
+            <Text className="text-4xl font-bold text-red-500">✕</Text>
+        </View>
+    );
+
     return (
         <GestureHandlerRootView className="flex-1">
             <View className="flex-1 justify-center items-center">
                 <Swiper
-                    ref={swiperRef}
-                    data={allCards}
+                    data={cards}
                     renderCard={renderCard}
                     onSwipeRight={handleSwipeRight}
                     onSwipeLeft={handleSwipeLeft}
                     onIndexChange={handleIndexChange}
-                    onSwipedAll={onNoMoreCards}
+                    onSwipedAll={handleSwipedAll}
                     cardStyle={{
                         width: CARD_WIDTH,
                         height: CARD_HEIGHT,
@@ -251,16 +253,6 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
                     outputOverlayLabelRightOpacityRange={[0, 1]}
                     outputOverlayLabelLeftOpacityRange={[0, 1]}
                 />
-
-                {/* Loading indicator for more cards */}
-                {isLoadingMore && (
-                    <View className="absolute bottom-8 left-0 right-0 flex-row justify-center">
-                        <Loading
-                            size="small"
-                            message="Chargement des profils..."
-                        />
-                    </View>
-                )}
             </View>
         </GestureHandlerRootView>
     );

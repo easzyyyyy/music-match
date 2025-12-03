@@ -1,7 +1,10 @@
 const axios = require('axios');
-const { getMockSpotifyData } = require('./mocks/spotifyMock');
+const { getMockSpotifyData } = require('@/lib/mocks/spotifyMock');
 
 const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
+
+// Track ongoing token refreshes to prevent parallel saves
+const refreshLocks = new Map();
 
 // Refresh expired Spotify token using refresh token
 async function refreshSpotifyAccessToken(user) {
@@ -60,8 +63,7 @@ async function spotifyRequest(user, path, params = {}) {
         // TODO: Remove this check once we have real users with valid Spotify tokens
         // For test users, return mock data instead of calling Spotify API
         if (user.isTestUser) {
-            console.log(`🎭 Returning mock data for test user ${user._id}`);
-            return getMockSpotifyData(path);
+            return getMockSpotifyData(path, params, user._id.toString());
         }
 
         const res = await makeSpotifyApiCall(
@@ -74,14 +76,29 @@ async function spotifyRequest(user, path, params = {}) {
         // If token is expired (401), try to refresh
         if (err.response?.status === 401) {
             try {
-                console.log(
-                    `Spotify token expired for user ${user._id}, refreshing...`
-                );
-                const newAccessToken = await refreshSpotifyAccessToken(user);
+                const userId = user._id.toString();
+
+                // Check if a refresh is already in progress for this user
+                if (refreshLocks.has(userId)) {
+                    // Wait for the ongoing refresh to complete
+                    await refreshLocks.get(userId);
+                    // Reload user to get updated token
+                    await user.reload();
+                } else {
+                    // Start a new refresh and store the promise
+                    const refreshPromise = refreshSpotifyAccessToken(
+                        user
+                    ).finally(() => {
+                        // Remove lock when done
+                        refreshLocks.delete(userId);
+                    });
+                    refreshLocks.set(userId, refreshPromise);
+                    await refreshPromise;
+                }
 
                 // Retry request with refreshed token
                 const res = await makeSpotifyApiCall(
-                    newAccessToken,
+                    user.spotifyAccessToken,
                     path,
                     params
                 );

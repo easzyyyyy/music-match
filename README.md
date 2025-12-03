@@ -1,30 +1,63 @@
 # Music Match App
 
-App de rencontre musicale avec Expo (frontend) et Express (backend) + Spotify.
+Music dating app built with Expo (frontend) and Express (backend) + Spotify integration.
 
 ## Structure
 
-frontend/ - Expo app
-backend/ - Express server
+-   `frontend/` - Expo/React Native app with file-based routing
+-   `backend/` - Express.js server with MongoDB
 
-## Lancer le projet
+## Quick Start
 
 ### Backend
 
+```bash
 cd backend
 npm install
-Créer un `.env` avec vos clés Spotify et MongoDB
+# Create a `.env` file with your Spotify and MongoDB credentials
 npm start
+```
 
 ### Frontend
 
+```bash
 cd frontend
 npm install
 npm start
-Scanner le QR code avec Expo Go ou utiliser un émulateur
+# Scan the QR code with Expo Go or use an emulator
+```
+
+### Development Workflow
+
+```bash
+# From project root
+./start-dev.sh  # Sets up ngrok tunnel, updates credentials, starts backend + frontend
+```
+
+## Compatibility Algorithm
+
+The matching algorithm compares users' music tastes using **Jaccard similarity** across three dimensions:
+
+-   **Top Artists**: Compares favorite artists from listening history
+-   **Top Tracks**: Compares most-played songs
+-   **Genres**: Compares music genres (highest weight as best compatibility indicator)
+
+Scores are computed on-demand from Spotify API using stored user credentials.
+
+## Test Data
+
+```bash
+cd backend
+npm run seed              # Create 20 test users with realistic music profiles
+npm run seed:reset        # Reset database and reseed
+```
+
+Test users are distributed across 4 music profiles (rap-fr-mainstream, rap-us-drill, french-variety, mixed-eclectic) to ensure realistic compatibility scores.
 
 ## Notes
 
--   Backend gère login Spotify et stocke les goûts musicaux
--   Frontend récupère les données via le backend
--   Ne jamais partager vos clés ou credentials
+-   Backend handles Spotify OAuth and stores user music credentials
+-   Frontend fetches user data directly from Spotify API client-side
+-   Compatibility scores computed on-demand via backend
+-   Socket.io enables real-time match notifications
+-   Never share your credentials or commit `.env` files

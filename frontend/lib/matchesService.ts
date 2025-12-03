@@ -12,12 +12,9 @@ export interface Match {
 export type StatusType = 'notAnswered' | 'pending' | 'match' | 'refused' | null;
 
 export interface PaginationMetadata {
-    currentPage: number;
     pageSize: number;
     totalProfiles: number;
-    totalPages: number;
     hasMore: boolean;
-    nextPage: number | null;
 }
 
 export interface MatchesResponse {
@@ -25,15 +22,13 @@ export interface MatchesResponse {
     pagination: PaginationMetadata;
 }
 
-// Fetch paginated matches with cached scores
+// Fetch next batch of matches with cached scores
 export async function fetchMatches(
     authToken: string,
-    page: number = 0,
     pageSize: number = 10
 ): Promise<MatchesResponse> {
     const res = await axios.get(`${backendUrl}/matches`, {
         params: {
-            page,
             pageSize,
         },
         headers: {

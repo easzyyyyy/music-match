@@ -19,8 +19,9 @@ require('dotenv').config();
 
 const mongoose = require('mongoose');
 
-const { seedUsers } = require('./seeders/users');
-const { seedMatches } = require('./seeders/matches');
+const { seedUsers } = require('@/scripts/seeders/users');
+const { seedMatches } = require('@/scripts/seeders/matches');
+const { resetTestData } = require('@/scripts/reset-db');
 
 // Parse command line arguments
 const args = process.argv.slice(2);
@@ -40,23 +41,7 @@ async function seedTestData() {
         // Reset test data if requested
         if (shouldReset) {
             console.log('\n🔄 Resetting test data (--reset flag detected)...');
-            const User = require('@/models/User');
-            const Match = require('@/models/Match');
-            const testUsers = await User.deleteMany({ isTestUser: true });
-            const matches = await Match.deleteMany({
-                $or: [
-                    {
-                        user1: {
-                            $in: await User.find({ isTestUser: true }).select(
-                                '_id'
-                            ),
-                        },
-                    },
-                ],
-            });
-            console.log(
-                `✅ Reset ${testUsers.deletedCount} test users and ${matches.deletedCount} matches`
-            );
+            await resetTestData();
         }
 
         // Seed users

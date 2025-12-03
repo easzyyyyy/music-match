@@ -2,6 +2,9 @@
  * User Factory - Creates test users with realistic data
  */
 
+const { getProfileForUserIndex } = require('@/lib/mocks/musicProfiles');
+const { setUserProfile } = require('@/lib/mocks/spotifyMock');
+
 const testUsernames = [
     'luna_vibes',
     'alex_beats',
@@ -39,11 +42,12 @@ function getRandomAvatar(username) {
 }
 
 /**
- * Create a test user object
- * @param {number} index - Index for generating unique users
+ * Create a test user object with assigned music profile
+ * @param {number} index - Index for generating unique users (determines profile)
+ * @param {number} totalUsers - Total number of users being created
  * @returns {Object} User data
  */
-function createTestUser(index = 0) {
+function createTestUser(index = 0, totalUsers = 20) {
     const uniqueIndex = index % testUsernames.length;
     const baseUsername = testUsernames[uniqueIndex];
     const spotifyId = `test_user_${index}_${Date.now()}`;
@@ -54,6 +58,12 @@ function createTestUser(index = 0) {
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' ');
 
+    // Assign music profile based on index
+    const profileKey = getProfileForUserIndex(index, totalUsers);
+
+    // Register profile in mock system (will be used when generating Spotify data)
+    setUserProfile(spotifyId, profileKey);
+
     return {
         spotifyId,
         username: formattedUsername,
@@ -61,6 +71,7 @@ function createTestUser(index = 0) {
         spotifyAccessToken: `test_token_${spotifyId}`,
         spotifyRefreshToken: `test_refresh_${spotifyId}`,
         isTestUser: true,
+        musicProfile: profileKey,
     };
 }
 

@@ -7,20 +7,22 @@ const User = require('@/models/User');
 const { createTestUser } = require('../factories/userFactory');
 
 /**
- * Seed test users
+ * Seed test users with music profiles
  * @param {number} count - Number of users to create
  * @returns {Array} Created user documents
  */
 async function seedUsers(count) {
-    console.log(`\n👥 Creating ${count} test users...`);
+    console.log(`\n👥 Creating ${count} test users with music profiles...`);
     const users = [];
 
     for (let i = 0; i < count; i++) {
-        const userData = createTestUser(i);
+        const userData = createTestUser(i, count);
         const user = new User(userData);
         await user.save();
         users.push(user);
-        console.log(`  ✅ Created: ${user.username}`);
+        console.log(
+            `  ✅ Created: ${user.username} (${userData.musicProfile})`
+        );
     }
 
     return users;
