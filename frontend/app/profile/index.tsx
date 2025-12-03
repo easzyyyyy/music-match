@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Loading } from '@/components/Loading';
 import { UsernameDisplay } from '@/components/UsernameDisplay';
 import { EditableText } from '@/components/EditableText';
 import { EditableModal } from '@/components/EditableModal';
+import { TopList } from '@/components/TopList';
 import { useUser } from '@/context/UserContext';
 import { useLogout } from '@/hooks/useLogout';
 import { useEditField } from '@/hooks/useEditField';
@@ -64,25 +65,14 @@ export default function ProfilePage() {
                 />
             </View>
 
-            <Text className="text-lg font-semibold mb-2 text-center">
-                Top 5 Tracks
-            </Text>
-            {topTracks.map((track, index) => (
-                <Text key={index} className="text-center text-base mb-1">
-                    {index + 1}. {track.name} – {track.artists}
-                </Text>
-            ))}
-
-            <View className="h-6" />
-
-            <Text className="text-lg font-semibold mb-2 text-center">
-                Top 5 Artists
-            </Text>
-            {topArtists.map((artist, index) => (
-                <Text key={index} className="text-center text-base mb-1">
-                    {index + 1}. {artist.name}
-                </Text>
-            ))}
+            <View className="flex-row gap-4 my-4">
+                <View className="flex-1">
+                    <TopList title="Top Tracks" items={topTracks} />
+                </View>
+                <View className="flex-1">
+                    <TopList title="Top Artists" items={topArtists} />
+                </View>
+            </View>
 
             <View className="mt-10 items-center">
                 <TouchableOpacity
