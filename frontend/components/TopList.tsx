@@ -25,9 +25,7 @@ export function TopList({ title, items }: TopListProps) {
                     fontSize: 16,
                     marginBottom: 10,
                     color: Colors.white,
-                    textShadowColor: Colors.primary,
-                    textShadowOffset: { width: 0, height: 0 },
-                    textShadowRadius: 2,
+                    textShadow: `0px 0px 2px ${Colors.primary}`,
                 }}
             >
                 {title}

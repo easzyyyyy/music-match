@@ -52,9 +52,7 @@ export default function ProfilePage() {
                         color={Colors.white}
                         style={{
                             marginTop: 8,
-                            textShadowColor: 'rgba(0, 0, 0, 0.25)',
-                            textShadowOffset: { width: 2, height: 2 },
-                            textShadowRadius: 4,
+                            textShadow: '2px 2px 4px rgba(0, 0, 0, 0.25)',
                             fontWeight: '400',
                             fontStyle: 'italic',
                             lineHeight: 18,
