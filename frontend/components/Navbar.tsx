@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Text, Image } from 'react-native';
 import { useRouter, useSegments } from 'expo-router';
 import { useUser } from '@/context/UserContext';
 import { BackButton } from './BackButton';
+import { ProfileImage } from './ProfileImage';
 import { Colors } from '@/constants/theme';
 
 /* Utility: detect if we are on root */
@@ -17,6 +18,7 @@ export default function Navbar() {
     const { user } = useUser();
 
     const isProfilePage = segments[0] === 'profile';
+    const isMatchesPage = segments[0] === 'matches';
 
     return (
         <View
@@ -41,41 +43,24 @@ export default function Navbar() {
 
                 {!showBack && user && (
                     <TouchableOpacity onPress={() => router.push('/profile')}>
-                        {user.avatar ? (
-                            <Image
-                                source={{ uri: user.avatar }}
-                                style={{
-                                    width: 40,
-                                    height: 40,
-                                    borderRadius: 20,
-                                }}
-                            />
-                        ) : (
-                            <View
-                                style={{
-                                    width: 40,
-                                    height: 40,
-                                    borderRadius: 20,
-                                    backgroundColor: Colors.avatar,
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                }}
-                            >
-                                <Text style={{ fontSize: 20 }}>👤</Text>
-                            </View>
-                        )}
+                        <ProfileImage uri={user.avatar} size={40} />
                     </TouchableOpacity>
                 )}
             </View>
 
             {/* Right side */}
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {!isProfilePage && user && (
+                {!isProfilePage && !isMatchesPage && user && (
                     <TouchableOpacity onPress={() => router.push('/matches')}>
                         <Image
                             source={require('@/assets/images/icons/chat.png')}
                             style={{ width: 32, height: 32 }}
                         />
+                    </TouchableOpacity>
+                )}
+                {isMatchesPage && user && (
+                    <TouchableOpacity onPress={() => router.push('/profile')}>
+                        <ProfileImage uri={user.avatar} size={40} />
                     </TouchableOpacity>
                 )}
             </View>

@@ -1,10 +1,19 @@
 import '@/global.css';
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, Image, TouchableOpacity } from 'react-native';
+import {
+    View,
+    Text,
+    FlatList,
+    Image,
+    TouchableOpacity,
+    TextInput,
+} from 'react-native';
 import { Loading } from '@/components/Loading';
 import { ErrorScreen } from '@/components/ErrorScreen';
+import { ProfileImage } from '@/components/ProfileImage';
 import { useLogout } from '@/hooks/useLogout';
+import { Colors, Fonts } from '@/constants/theme';
 import { requestBackend } from '@/lib/api/adapter';
 
 interface MatchedUser {
@@ -25,15 +34,30 @@ interface PaginationInfo {
 
 export default function MatchesPage() {
     const [matches, setMatches] = useState<MatchedUser[]>([]);
+    const [filteredMatches, setFilteredMatches] = useState<MatchedUser[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(0);
     const [pagination, setPagination] = useState<PaginationInfo | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
     const handleLogout = useLogout(false);
 
     useEffect(() => {
         fetchMatches(0);
     }, []);
+
+    useEffect(() => {
+        if (searchQuery.trim() === '') {
+            setFilteredMatches(matches);
+        } else {
+            const query = searchQuery.toLowerCase();
+            setFilteredMatches(
+                matches.filter((match) =>
+                    match.username.toLowerCase().includes(query)
+                )
+            );
+        }
+    }, [searchQuery, matches]);
 
     const fetchMatches = async (page: number) => {
         try {
@@ -68,34 +92,83 @@ export default function MatchesPage() {
     const renderMatchCard = ({ item }: { item: MatchedUser }) => (
         <TouchableOpacity
             activeOpacity={0.7}
-            className="mx-4 my-2 p-4 bg-white rounded-lg shadow-md flex-row items-center border border-gray-200"
+            style={{
+                marginHorizontal: 16,
+                marginVertical: 2,
+                paddingHorizontal: 12,
+                paddingVertical: 12,
+                backgroundColor: Colors.accent,
+                borderRadius: 12,
+                flexDirection: 'row',
+                alignItems: 'center',
+            }}
         >
-            {item.avatar && (
-                <Image
-                    source={{ uri: item.avatar }}
-                    className="w-16 h-16 rounded-full mr-4"
-                />
-            )}
-            <View className="flex-1">
-                <Text className="text-lg font-semibold text-gray-800">
+            <ProfileImage uri={item.avatar} size={48} />
+            <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text
+                    style={{
+                        fontSize: 16,
+                        fontWeight: '600',
+                        color: Colors.darkGray,
+                        fontFamily: Fonts.sans,
+                    }}
+                >
                     {item.username}
                 </Text>
-                <Text className="text-sm text-gray-500">
-                    {new Date(item.matchedAt).toLocaleDateString('fr-FR')}
+                <Text
+                    style={{
+                        fontSize: 12,
+                        color: Colors.lightGray,
+                        fontFamily: Fonts.sans,
+                        marginTop: 4,
+                    }}
+                >
+                    {new Date(item.matchedAt).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                    })}
+                    {/* TODO: Display last message date and last message preview */}
                 </Text>
             </View>
-            <Text className="text-xl">💬</Text>
+            <Image
+                source={require('@/assets/images/icons/chat.png')}
+                style={{ width: 24, height: 24 }}
+            />
         </TouchableOpacity>
     );
 
     const renderEmptyState = () => (
-        <View className="flex-1 justify-center items-center px-4">
-            <Text className="text-2xl mb-4">❤️</Text>
-            <Text className="text-xl font-semibold text-gray-800 text-center">
-                Aucun match pour le moment
+        <View
+            style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingHorizontal: 24,
+            }}
+        >
+            <Text style={{ fontSize: 48, marginBottom: 16 }}>❤️</Text>
+            <Text
+                style={{
+                    fontSize: 20,
+                    fontWeight: '600',
+                    color: Colors.white,
+                    textAlign: 'center',
+                    fontFamily: Fonts.sans,
+                }}
+            >
+                No matches yet
             </Text>
-            <Text className="text-gray-500 text-center mt-2">
-                Swipez pour trouver vos matches !
+            <Text
+                style={{
+                    color: Colors.white,
+                    textAlign: 'center',
+                    marginTop: 8,
+                    opacity: 0.7,
+                    fontFamily: Fonts.sans,
+                }}
+            >
+                Swipe through profiles to find your perfect match!
             </Text>
         </View>
     );
@@ -115,35 +188,52 @@ export default function MatchesPage() {
     }
 
     return (
-        <View className="flex-1 bg-gray-50">
-            <View className="p-4 bg-blue-600">
-                <Text className="text-2xl font-bold text-white">
-                    Mes Matches
-                </Text>
-                {pagination && (
-                    <Text className="text-blue-100 text-sm mt-1">
-                        {pagination.totalMatches} match
-                        {pagination.totalMatches !== 1 ? 'es' : ''}
-                    </Text>
-                )}
+        <View style={{ flex: 1 }}>
+            <View
+                style={{
+                    paddingHorizontal: 16,
+                    paddingVertical: 12,
+                }}
+            >
+                <TextInput
+                    placeholder="Search matches..."
+                    placeholderTextColor={Colors.lightGray}
+                    value={searchQuery}
+                    onChangeText={setSearchQuery}
+                    style={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.35)',
+                        paddingHorizontal: 12,
+                        paddingVertical: 10,
+                        borderRadius: 20,
+                        color: Colors.white,
+                        fontFamily: Fonts.sans,
+                        fontSize: 14,
+                    }}
+                />
             </View>
 
-            {matches.length === 0 ? (
+            {filteredMatches.length === 0 && !loading ? (
                 renderEmptyState()
             ) : (
                 <FlatList
-                    data={matches}
+                    data={filteredMatches}
                     renderItem={renderMatchCard}
                     keyExtractor={(item) => item.userId}
                     onEndReached={handleLoadMore}
                     onEndReachedThreshold={0.5}
                     ListFooterComponent={
                         pagination?.hasMore ? (
-                            <View className="py-4">
-                                <Loading size="small" message="Chargement..." />
+                            <View style={{ paddingVertical: 16 }}>
+                                <Loading
+                                    size="small"
+                                    message="Loading more..."
+                                />
                             </View>
                         ) : null
                     }
+                    contentContainerStyle={{
+                        paddingBottom: 24,
+                    }}
                 />
             )}
         </View>
