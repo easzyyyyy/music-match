@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { View, Text, Image, Dimensions } from 'react-native';
+
+// TODO: Replace rn-swiper-list with a maintained alternative or custom implementation
+// rn-swiper-list is using deprecated pointerEvents prop. Consider migrating to react-native-gesture-handler
+// based swipe implementation or another actively maintained swipe library
 import { Swiper } from 'rn-swiper-list';
+
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Loading } from '@/components/Loading';
 import {
@@ -13,7 +18,6 @@ import {
 
 interface SwipeContainerProps {
     authToken: string;
-    userId: string;
     onNoMoreCards?: () => void;
 }
 
@@ -23,7 +27,6 @@ const CARD_HEIGHT = height * 0.7;
 
 export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     authToken,
-    userId,
     onNoMoreCards,
 }) => {
     const [allCards, setAllCards] = useState<Match[]>([]);
