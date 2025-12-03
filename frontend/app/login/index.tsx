@@ -1,5 +1,5 @@
 import React from "react";
-import { View, TouchableOpacity, Text } from "react-native";
+import { View, TouchableOpacity, Text, Image } from "react-native";
 import { useRouter } from "expo-router";
 
 import { loginWithSpotify } from '@/lib/auth';
@@ -19,11 +19,11 @@ export default function LoginPage() {
         if (token) router.replace("/"); // Redirect to home after successful login
     };
 
-    const services: { label: string }[] = [
-        { label: "Spotify" },
-        { label: "YouTube Music" },
-        { label: "Apple Music" },
-        { label: "SoundCloud" },
+    const services: { label: string; logo: any }[] = [
+        { label: "Spotify", logo: require('@/assets/images/music_app_logos/spotify.png') },
+        { label: "YouTube Music", logo: require('@/assets/images/music_app_logos/youtube_music.png') },
+        { label: "Apple Music", logo: require('@/assets/images/music_app_logos/apple_music.png') },
+        { label: "SoundCloud", logo: require('@/assets/images/music_app_logos/soundcloud.png') },
     ];
 
     return (
@@ -35,30 +35,69 @@ export default function LoginPage() {
                 backgroundColor: colors.secondary,
             }}
             >
-            <View style={{ width: buttonContainerWidth }}>
+            {/* App Logo Container */}
+            <View style={{ width: buttonContainerWidth, paddingHorizontal: 20, marginBottom: 30 }}>
+                <Image
+                    source={require('@/assets/images/music-match-logo.png')}
+                    style={{
+                        width: "100%",
+                        height: undefined,
+                        aspectRatio: 1,
+                        resizeMode: "contain",
+                    }}
+                />
+            </View>
+
+            <View style={{ width: buttonContainerWidth, gap: 35, paddingHorizontal: 20 }}>
                 {services.map((svc, idx) => (
                     <TouchableOpacity
                         key={idx}
                         onPress={() => handleLogin()}
                         style={{
                             height: 56,
-                            backgroundColor: colors.primary,
+                            backgroundColor: colors.primary + "BF",
                             borderRadius: 25,
-                            marginBottom: idx === services.length - 1 ? 0 : 12,
                             justifyContent: "center",
                             alignItems: "center",
+                            flexDirection: "row",
+                            paddingHorizontal: 2,
                         }}
                     >
-                        <Text style={{
-                            color: "white",
-                            textAlign: "center",
-                            fontWeight: "900",
-                            fontFamily: "Roboto-Black",
-                            fontSize: 30,
-                            textTransform: "uppercase",
+                        {/* Logo area (h x h) */}
+                        <View style={{
+                            width: 56,
+                            height: 56,
+                            justifyContent: "center",
+                            alignItems: "center",
+                            marginRight: 12,
                         }}>
-                            {svc.label}
-                        </Text>
+                            <Image
+                                source={svc.logo}
+                                style={{
+                                    width: 40,
+                                    height: 40,
+                                    resizeMode: "contain",
+                                }}
+                            />
+                        </View>
+
+                        {/* Text centered in remaining space */}
+                        <View style={{
+                            flex: 1,
+                            justifyContent: "center",
+                            alignItems: "center",
+                        }}>
+                            <Text style={{
+                                color: "white",
+                                textAlign: "center",
+                                fontWeight: "900",
+                                fontFamily: "Roboto-Black",
+                                fontSize: 30,
+                                textTransform: "uppercase",
+                            }}>
+                                {svc.label}
+                            </Text>
+                        </View>
                     </TouchableOpacity>
                 ))}
             </View>
