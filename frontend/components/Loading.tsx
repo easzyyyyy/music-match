@@ -42,6 +42,9 @@ export function Loading({ size = 'large', message }: LoadingProps) {
                     textAlign: 'center',
                     fontFamily: Fonts.sans,
                     fontWeight: '600',
+                    textShadowColor: 'rgba(0, 0, 0, 0.25)',
+                    textShadowOffset: { width: 2, height: 2 },
+                    textShadowRadius: 4,
                 }}
             >
                 {randomMessage}

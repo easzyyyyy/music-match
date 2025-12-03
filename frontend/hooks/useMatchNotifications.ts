@@ -1,12 +1,12 @@
-import { useEffect } from "react";
-import { io, Socket } from "socket.io-client";
-import { backendUrl } from "@/lib/config";
+import { useEffect } from 'react';
+import { io, Socket } from 'socket.io-client';
+import { backendUrl } from '@/constants/config';
 
 export interface MatchNotification {
     userId: string;
     username?: string;
     avatar?: string;
-    status: "match" | "refused" | "pending";
+    status: 'match' | 'refused' | 'pending';
 }
 
 interface UseMatchNotificationsProps {
@@ -26,7 +26,7 @@ export function useMatchNotifications({
     userId,
     token,
     onMatchAccepted,
-    onMatchRefused
+    onMatchRefused,
 }: UseMatchNotificationsProps) {
     useEffect(() => {
         // Only connect if we have both userId and token
@@ -41,29 +41,29 @@ export function useMatchNotifications({
             reconnectionDelayMax: 5000,
             reconnectionAttempts: 5,
             auth: {
-                token: token
+                token: token,
             },
             extraHeaders: {
-                "ngrok-skip-browser-warning": "true"
+                'ngrok-skip-browser-warning': 'true',
             },
-            transports: ["websocket", "polling"]
+            transports: ['websocket', 'polling'],
         });
 
         // Listen for connection
-        socket.on("connect", () => {
+        socket.on('connect', () => {
             // Tell server which user this socket belongs to
-            socket.emit("joinRoom", userId);
+            socket.emit('joinRoom', userId);
         });
 
         // Listen for match accepted
-        socket.on("matchAccepted", (notification: MatchNotification) => {
+        socket.on('matchAccepted', (notification: MatchNotification) => {
             if (onMatchAccepted) {
                 onMatchAccepted(notification);
             }
         });
 
         // Listen for match refused
-        socket.on("matchRefused", (notification: MatchNotification) => {
+        socket.on('matchRefused', (notification: MatchNotification) => {
             if (onMatchRefused) {
                 onMatchRefused(notification);
             }

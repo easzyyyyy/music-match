@@ -1,6 +1,6 @@
-import axios, { AxiosRequestConfig } from "axios";
-import { getToken, clearToken } from "../session";
-import { backendUrl } from "@/lib/config";
+import axios, { AxiosRequestConfig } from 'axios';
+import { getToken, clearToken } from '../session';
+import { backendUrl } from '@/constants/config';
 
 /**
  * Generic request adapter for backend API calls
@@ -15,15 +15,15 @@ export async function requestBackend<T = any>(
 
     try {
         const res = await axios({
-            method: "GET",
+            method: 'GET',
             baseURL: backendUrl,
             url: path,
             headers: {
-                "Authorization": `Bearer ${token}`,
-                "ngrok-skip-browser-warning": "true",
-                "Content-Type": "application/json"
+                Authorization: `Bearer ${token}`,
+                'ngrok-skip-browser-warning': 'true',
+                'Content-Type': 'application/json',
             },
-            ...options
+            ...options,
         });
 
         return res.data;

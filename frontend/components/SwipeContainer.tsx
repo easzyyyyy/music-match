@@ -229,7 +229,7 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
 
     return (
         <GestureHandlerRootView className="flex-1">
-            <View className="flex-1 bg-white justify-center items-center">
+            <View className="flex-1 justify-center items-center">
                 <Swiper
                     ref={swiperRef}
                     data={allCards}
