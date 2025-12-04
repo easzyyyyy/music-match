@@ -172,38 +172,37 @@ async function recordSwipeDecision(userId, targetUserId, status, io) {
  */
 
 // GET /matches - Get next batch of matches
+// TODO: Monitor performance with large user base (>1000 unseen profiles). Consider implementing:
+//       - Score caching in SwipeSession model
+//       - Background job to pre-calculate scores
+//       - Lazy loading with approximate sorting
 router.get('/', authMiddleware, async (req, res) => {
     try {
         const userId = req.user.userId;
 
-        // Validate and sanitize pageSize (no page/skip needed - frontend filters duplicates)
+        // Validate and sanitize pageSize and page
         const pageSize = Math.min(
             Math.max(1, parseInt(req.query.pageSize) || 10),
             100
         ); // Max 100
+        const page = Math.max(0, parseInt(req.query.page) || 0);
 
-        // Get viewable profiles (always returns fresh unseen profiles)
-        const viewableProfiles = await getViewableProfiles(userId, pageSize);
-
-        // Check if there are more profiles (we fetched pageSize + 1)
-        const hasMore = viewableProfiles.length > pageSize;
-        const paginatedProfiles = hasMore
-            ? viewableProfiles.slice(0, pageSize)
-            : viewableProfiles;
+        // Get ALL viewable profiles (no limit for proper sorting)
+        const allViewableProfiles = await getViewableProfiles(userId);
 
         // Batch fetch all matches in one query
-        const profileIds = paginatedProfiles.map((p) => p._id);
-        const matchMap = await batchFetchMatches(userId, profileIds);
+        const allProfileIds = allViewableProfiles.map((p) => p._id);
+        const matchMap = await batchFetchMatches(userId, allProfileIds);
 
         // Calculate all compatibility scores in parallel
         const scores = await Promise.all(
-            paginatedProfiles.map((profile) =>
+            allViewableProfiles.map((profile) =>
                 calculateScore(userId, profile._id, profile.username)
             )
         );
 
-        // Enrich profiles with status and calculated scores
-        const matches = paginatedProfiles.map((profile, index) => {
+        // Enrich ALL profiles with status and calculated scores
+        const allMatches = allViewableProfiles.map((profile, index) => {
             return enrichMatchWithStatus(
                 profile,
                 userId,
@@ -212,10 +211,21 @@ router.get('/', authMiddleware, async (req, res) => {
             );
         });
 
+        // Sort ALL matches by descending score
+        allMatches.sort((a, b) => b.score - a.score);
+
+        // Paginate after sorting
+        const startIndex = page * pageSize;
+        const endIndex = startIndex + pageSize;
+        const paginatedMatches = allMatches.slice(startIndex, endIndex);
+        const hasMore = endIndex < allMatches.length;
+
         const response = {
-            matches,
+            matches: paginatedMatches,
             pagination: {
+                page,
                 pageSize,
+                totalProfiles: allMatches.length,
                 hasMore,
             },
         };

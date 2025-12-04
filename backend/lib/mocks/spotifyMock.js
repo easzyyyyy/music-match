@@ -12,18 +12,13 @@ const { getArtistNamesForProfile } = require('@/lib/mocks/musicProfiles');
 
 /**
  * Generate artists for a user based on their music profile
- * @param {string} userId - User ID
  * @param {string} profileKey - Music profile key (from musicProfiles.js)
  * @returns {Array} Array of 20 artist objects
  */
-function generateUserArtists(userId, profileKey = null) {
-    if (!profileKey) {
-        // Fallback to random if no profile specified
-        return generateRandomArtists(20);
-    }
-
+function generateUserArtists(profileKey) {
     const { coreArtistNames, secondaryArtistNames } =
         getArtistNamesForProfile(profileKey);
+
     const allArtists = realArtistsData.items;
 
     // Find core artists in the dataset
@@ -66,22 +61,6 @@ function generateUserArtists(userId, profileKey = null) {
 }
 
 /**
- * Generate random artists (fallback)
- */
-function generateRandomArtists(count) {
-    const totalArtists = realArtistsData.items.length;
-    const indices = Array.from({ length: totalArtists }, (_, i) => i);
-
-    // Fisher-Yates shuffle
-    for (let i = indices.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [indices[i], indices[j]] = [indices[j], indices[i]];
-    }
-
-    return indices.slice(0, count).map((idx) => realArtistsData.items[idx]);
-}
-
-/**
  * Fisher-Yates shuffle helper
  */
 function shuffleArray(array) {
@@ -94,7 +73,7 @@ function shuffleArray(array) {
 }
 
 // Generate unique tracks for a specific user by randomly selecting from real Spotify data
-function generateUserTracks(userId) {
+function generateUserTracks() {
     const totalTracks = realTracksData.items.length;
     const indices = Array.from({ length: totalTracks }, (_, i) => i);
 
@@ -126,13 +105,23 @@ function setUserProfile(userId, profileKey) {
  * @param {string} path - Spotify API path (e.g., '/me/top/artists')
  * @param {object} params - Query parameters (limit, offset, etc.)
  * @param {string} userId - User ID for generating unique data
+ * @param {string} profileKey - Music profile key (optional, will use cached if not provided)
  * @returns {object} Mock data matching Spotify API response format
  */
-function getMockSpotifyData(path, params = {}, userId = 'default') {
+function getMockSpotifyData(
+    path,
+    params = {},
+    userId = 'default',
+    profileKey = null
+) {
     if (path.includes('/me/top/artists')) {
         if (!artistCache.has(userId)) {
-            const profileKey = userProfileCache.get(userId);
-            artistCache.set(userId, generateUserArtists(userId, profileKey));
+            // Use provided profileKey or fall back to cached one
+            const userProfileKey = profileKey || userProfileCache.get(userId);
+            if (!userProfileKey) {
+                throw new Error(`No music profile found for user ${userId}`);
+            }
+            artistCache.set(userId, generateUserArtists(userProfileKey));
         }
         const userArtists = artistCache.get(userId);
 
@@ -148,7 +137,7 @@ function getMockSpotifyData(path, params = {}, userId = 'default') {
 
     if (path.includes('/me/top/tracks')) {
         if (!trackCache.has(userId)) {
-            trackCache.set(userId, generateUserTracks(userId));
+            trackCache.set(userId, generateUserTracks());
         }
         const userTracks = trackCache.get(userId);
 

@@ -63,7 +63,12 @@ async function spotifyRequest(user, path, params = {}) {
         // TODO: Remove this check once we have real users with valid Spotify tokens
         // For test users, return mock data instead of calling Spotify API
         if (user.isTestUser) {
-            return getMockSpotifyData(path, params, user._id.toString());
+            return getMockSpotifyData(
+                path,
+                params,
+                user._id.toString(),
+                user.musicProfile
+            );
         }
 
         const res = await makeSpotifyApiCall(
