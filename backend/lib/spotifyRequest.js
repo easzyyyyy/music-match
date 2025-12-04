@@ -79,6 +79,16 @@ async function spotifyRequest(user, path, params = {}) {
         return res.data;
     } catch (err) {
         // If token is expired (401), try to refresh
+        // TODO: BUG - No retry mechanism if refresh token fails
+        //       If refresh token is expired (after ~90 days), the error is just logged
+        //       User will see "Spotify API error" but can't recover without re-login
+        //       Potential solutions:
+        //       1. Detect refresh token expiry and return specific error code
+        //       2. Frontend catches this and redirects to /login automatically
+        //       3. Implement token refresh background job before expiry
+        //       4. Store token expiry timestamp and proactively refresh
+        //       Impact: Medium - users with expired refresh tokens stuck
+        //       Priority: Medium - affects returning users after 90 days
         if (err.response?.status === 401) {
             try {
                 const userId = user._id.toString();

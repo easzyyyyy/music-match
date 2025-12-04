@@ -4,6 +4,16 @@ const spotifyRequest = require('@/lib/spotifyRequest');
 /**
  * Fetch user's music data from Spotify API
  * Fetches top 20 artists, top 50 tracks, and extracts 5 most frequent genres
+ *
+ * TODO: PERFORMANCE - Optimize Spotify API calls
+ *       Currently makes 2 API calls per user for each compatibility calculation
+ *       With 100 users, this results in 200 Spotify API calls per match page
+ *       Potential solutions:
+ *       1. Cache user music data in User model or separate collection
+ *       2. Implement background job to refresh music data periodically (weekly)
+ *       3. Use SwipeSession scoreCache to avoid recalculating compatibility
+ *       Impact: High - affects every /matches request performance
+ *
  * @param {string} userId - User's MongoDB ID
  * @returns {Object} Object containing artists (20), tracks (50), and genres (top 5) arrays
  */
