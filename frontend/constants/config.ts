@@ -1,1 +1,1 @@
-export const backendUrl = 'https://66b576e7de41.ngrok-free.app';
+export const backendUrl = 'https://b7c6ba192d89.ngrok-free.app';

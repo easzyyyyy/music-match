@@ -16,6 +16,36 @@ LOGS_DIR="$PROJECT_ROOT/.logs"
 # Create logs directory
 mkdir -p "$LOGS_DIR"
 
+# Cleanup function
+cleanup() {
+    echo ""
+    echo -e "${YELLOW}🛑 Shutting down services...${NC}"
+
+    # Kill backend
+    if [ ! -z "$BACKEND_PID" ] && kill -0 $BACKEND_PID 2>/dev/null; then
+        echo -e "${YELLOW}   Stopping backend (PID: $BACKEND_PID)...${NC}"
+        kill $BACKEND_PID 2>/dev/null
+        wait $BACKEND_PID 2>/dev/null
+    fi
+
+    # Kill ngrok
+    if [ ! -z "$NGROK_PID" ] && kill -0 $NGROK_PID 2>/dev/null; then
+        echo -e "${YELLOW}   Stopping ngrok (PID: $NGROK_PID)...${NC}"
+        kill $NGROK_PID 2>/dev/null
+        wait $NGROK_PID 2>/dev/null
+    fi
+
+    # Kill any remaining processes
+    pkill -f "npm start" 2>/dev/null || true
+    pkill -f ngrok 2>/dev/null || true
+
+    echo -e "${GREEN}✅ All services stopped${NC}"
+    exit 0
+}
+
+# Register cleanup on script exit
+trap cleanup EXIT INT TERM
+
 echo -e "${BLUE}🚀 Starting Music Match project${NC}"
 
 # Kill existing processes
