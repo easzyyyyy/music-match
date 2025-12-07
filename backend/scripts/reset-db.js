@@ -110,8 +110,7 @@ async function resetTestData() {
 async function resetTestDataStandalone() {
     try {
         // Connect to MongoDB
-        const mongoUrl =
-            process.env.MONGODB_URI || 'mongodb://localhost:27017/music-match';
+        const mongoUrl = process.env.MONGO_URL;
         console.log(`🔗 Connecting to MongoDB: ${mongoUrl}`);
 
         await mongoose.connect(mongoUrl);
