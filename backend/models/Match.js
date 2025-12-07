@@ -23,7 +23,7 @@ const matchSchema = new mongoose.Schema({
     },
     overallStatus: {
         type: String,
-        enum: ['pending', 'match', 'refused'],
+        enum: ['notAnswered', 'pending', 'match', 'refused'],
         default: 'pending',
     },
     createdAt: { type: Date, default: Date.now },
@@ -40,10 +40,6 @@ const matchSchema = new mongoose.Schema({
 //       2. Use virtual field: matchSchema.virtual('overallStatus').get(...)
 //       3. Keep hook but add comprehensive unit tests
 //       Priority: Low - works correctly, just needs better testing
-// TODO: BUG - Missing 'notAnswered' in overallStatus enum
-//       The enum allows ["pending", "match", "refused"] but this hook sets "notAnswered"
-//       This will cause validation error if manually assigned
-//       Fix: Add "notAnswered" to enum or change default logic
 matchSchema.pre('save', async function () {
     // If either user refuses, overall is refused
     if (this.user1Status === 'refused' || this.user2Status === 'refused') {

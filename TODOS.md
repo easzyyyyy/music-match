@@ -110,19 +110,6 @@
 
 ---
 
-### ✅ [P3] D. overallStatus enum incomplet
-
-**Fichier**: `backend/models/Match.js` (ligne ~35)
-**Description**: Enum permet ["pending", "match", "refused"] mais hook assigne "notAnswered"
-
--   Causera erreur de validation si assigné manuellement
--   **Fix**: Ajouter "notAnswered" à l'enum
--   **Effort**: 5min
--   **Impact**: 🟢 Faible - N'arrive jamais actuellement
--   **Recommandation**: ✅ Fix simple
-
----
-
 ## 🗑️ CODE MORT
 
 ### ✅ [P2] SwipeSession model inutilisé
@@ -147,11 +134,10 @@
 | 🟡 P1    | compatibilityScore.js | Optimiser API calls      | 2h     | Moyen    |
 | 🟡 P2    | spotifyRequest.js     | Token refresh fallback   | 1h     | Moyen    |
 | 🟡 P2    | matches.js            | Fix ObjectId comparison  | 5min   | Faible   |
-| 🟢 P3    | Match.js              | Fix enum overallStatus   | 5min   | Faible   |
 | 🟢 P3    | Match.js              | Tests pour pre-save hook | 2h     | Faible   |
 
 **Total effort critique (P0)**: ~4h
-**Total effort recommandé (P0-P2)**: ~9h10
+**Total effort recommandé (P0-P2)**: ~9h05
 
 ---
 
