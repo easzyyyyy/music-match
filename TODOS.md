@@ -97,19 +97,6 @@
 
 ---
 
-### ✅ [P2] B. Comparaison ObjectId inconsistante
-
-**Fichier**: `backend/routes/matches.js` (ligne ~274)
-**Description**: Utilise `===` au lieu de `.equals()` pour comparer ObjectIds
-
--   Peut causer faux négatifs si mix ObjectId/String
--   **Fix**: Utiliser `.equals()` ou `.toString()` des deux côtés
--   **Effort**: 5min
--   **Impact**: 🟡 Faible - Fonctionne actuellement
--   **Recommandation**: ⚠️ Fix simple, faire maintenant
-
----
-
 ## 🗑️ CODE MORT
 
 ### ✅ [P2] SwipeSession model inutilisé
@@ -133,7 +120,6 @@
 | 🟡 P1    | SwipeContainer.tsx    | Race condition           | 2h     | Moyen    |
 | 🟡 P1    | compatibilityScore.js | Optimiser API calls      | 2h     | Moyen    |
 | 🟡 P2    | spotifyRequest.js     | Token refresh fallback   | 1h     | Moyen    |
-| 🟡 P2    | matches.js            | Fix ObjectId comparison  | 5min   | Faible   |
 | 🟢 P3    | Match.js              | Tests pour pre-save hook | 2h     | Faible   |
 
 **Total effort critique (P0)**: ~4h
