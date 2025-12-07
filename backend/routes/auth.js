@@ -1,5 +1,6 @@
 const express = require('express');
 const axios = require('axios');
+const { makeSpotifyApiCall } = require('@/lib/spotifyRequest');
 const User = require('@/models/User');
 const jwt = require('jsonwebtoken');
 
@@ -36,10 +37,7 @@ async function getSpotifyToken(code) {
 
 // Fetch Spotify profile
 async function getSpotifyProfile(token) {
-    const res = await axios.get('https://api.spotify.com/v1/me', {
-        headers: { Authorization: `Bearer ${token}` },
-    });
-
+    const res = await makeSpotifyApiCall(token, '/me', {});
     return {
         spotifyId: res.data.id,
         username: res.data.display_name,

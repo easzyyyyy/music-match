@@ -129,4 +129,7 @@ async function spotifyRequest(user, path, params = {}) {
     }
 }
 
-module.exports = spotifyRequest;
+module.exports = {
+    spotifyRequest,
+    makeSpotifyApiCall,
+};
