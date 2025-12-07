@@ -1,83 +1,63 @@
-# Music Match 🎵
+# Music Match App
 
-An Expo-based React Native app for music matching and collaboration.
+Music dating app built with Expo (frontend) and Express (backend) + Spotify integration.
 
-## 🚀 Get started
+## Structure
 
-1.  **Install dependencies**
+-   `frontend/` - Expo/React Native app with file-based routing
+-   `backend/` - Express.js server with MongoDB
 
-    ```bash
-    npm install
-    ```
+## Quick Start
 
-    *Note: This automatically initializes Husky git hooks.*
-
-2.  **Start the app**
-
-    ```bash
-    npx expo start
-    ```
-
-In the output, you'll find options to open the app in a:
-
-  - [Development build](https://docs.expo.dev/develop/development-builds/introduction/)
-  - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-  - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-  - [Expo Go](https://expo.dev/go)
-
-## 🛠️ Code Quality & Git Hooks
-
-This project maintains high code quality using a combination of **ESLint**, **Prettier**, **Husky**, and **Lint-Staged**.
-
-### The Pre-Commit Workflow
-
-We use **Husky** to intercept commits. When you run `git commit`, the following happens automatically via **Lint-Staged**:
-
-1.  **Prettier** formats your code (indentation, quotes, semicolons).
-2.  **ESLint** checks for logical errors and best practices.
-3.  **Strict Mode:** The commit will **fail** if there are *any* ESLint warnings (e.g., unused variables).
-
-> **Note:** If your commit fails, check the terminal output. You likely need to remove an unused variable or fix a logic error before committing again. Formatting issues are fixed automatically.
-
-### Manual Commands
-
-You can run checks manually at any time:
+### Backend
 
 ```bash
-# Run ESLint on the whole project (Strict mode)
-npm run lint
+cd backend
+npm install
+# Create a `.env` file with your Spotify and MongoDB credentials
+npm start
 ```
 
-### Configuration Details
-
-  - **ESLint:** configured via `eslint.config.js` (extends Expo config).
-  - **Prettier:** configured via `.prettierrc`.
-  - **Conflict Resolution:** `eslint-config-prettier` is used to ensure ESLint doesn't conflict with Prettier's formatting rules.
-
-## 📂 Project Structure
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-### Get a fresh project
-
-When you're ready to remove the demo code, run:
+### Frontend
 
 ```bash
-npm run reset-project
+cd frontend
+npm install
+npm start
+# Scan the QR code with Expo Go or use an emulator
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Development Workflow
 
-## 📚 Learn more
+```bash
+# From project root
+./start-dev.sh  # Sets up ngrok tunnel, updates credentials, starts backend + frontend
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Compatibility Algorithm
 
-  - [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-  - [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The matching algorithm compares users' music tastes using **Jaccard similarity** across three dimensions:
 
-## 🌍 Join the community
+-   **Top Artists**: Compares favorite artists from listening history
+-   **Top Tracks**: Compares most-played songs
+-   **Genres**: Compares music genres (highest weight as best compatibility indicator)
 
-Join our community of developers creating universal apps.
+Scores are computed on-demand from Spotify API using stored user credentials.
 
-  - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-  - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Test Data
+
+```bash
+cd backend
+npm run seed              # Create 20 test users with realistic music profiles
+npm run seed:reset        # Reset database and reseed
+```
+
+Test users are distributed across 4 music profiles (rap-fr-mainstream, rap-us-drill, french-variety, mixed-eclectic) to ensure realistic compatibility scores.
+
+## Notes
+
+-   Backend handles Spotify OAuth and stores user music credentials
+-   Frontend fetches user data directly from Spotify API client-side
+-   Compatibility scores computed on-demand via backend
+-   Socket.io enables real-time match notifications
+-   Never share your credentials or commit `.env` files

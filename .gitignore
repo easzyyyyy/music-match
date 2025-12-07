@@ -49,4 +49,5 @@ app-example
 .env
 .idea
 .vscode
-
+.logs
+.github
