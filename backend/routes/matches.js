@@ -232,7 +232,6 @@ router.get('/', authMiddleware, async (req, res) => {
             pagination: {
                 page,
                 pageSize,
-                totalProfiles: allMatches.length,
                 hasMore,
             },
         };

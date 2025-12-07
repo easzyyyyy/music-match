@@ -13,7 +13,6 @@ export type StatusType = 'notAnswered' | 'pending' | 'match' | 'refused' | null;
 
 export interface PaginationMetadata {
     pageSize: number;
-    totalProfiles: number;
     hasMore: boolean;
 }
 
