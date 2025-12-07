@@ -63,23 +63,6 @@
 
 ## 🐛 BUGS POTENTIELS
 
-### ✅ [P0] F. Index MongoDB manquants sur Match
-
-**Fichier**: `backend/models/Match.js` (ligne ~3)
-**Description**: Queries utilisent $or sans index → full table scan
-
--   **Index à ajouter**:
-    ```javascript
-    matchSchema.index({ user1: 1, overallStatus: 1 });
-    matchSchema.index({ user2: 1, overallStatus: 1 });
-    matchSchema.index({ user1: 1, user2: 1 });
-    ```
--   **Effort**: 30min
--   **Impact**: 🔴 Critique avec 10k+ matches
--   **Recommandation**: 🚨 Implémenter avant production
-
----
-
 ### ✅ [P1] A. Race condition sur pagination
 
 **Fichier**: `frontend/components/SwipeContainer.tsx` (ligne ~128)
@@ -159,7 +142,6 @@
 
 | Priorité | Fichier               | TODO                     | Effort | Impact   |
 | -------- | --------------------- | ------------------------ | ------ | -------- |
-| 🔴 P0    | Match.js              | Index MongoDB            | 30min  | Critique |
 | 🔴 P0    | matches.js            | Cache SwipeSession       | 4h     | Critique |
 | 🟡 P1    | SwipeContainer.tsx    | Race condition           | 2h     | Moyen    |
 | 🟡 P1    | compatibilityScore.js | Optimiser API calls      | 2h     | Moyen    |
@@ -168,8 +150,8 @@
 | 🟢 P3    | Match.js              | Fix enum overallStatus   | 5min   | Faible   |
 | 🟢 P3    | Match.js              | Tests pour pre-save hook | 2h     | Faible   |
 
-**Total effort critique (P0)**: ~4h30
-**Total effort recommandé (P0-P2)**: ~9h40
+**Total effort critique (P0)**: ~4h
+**Total effort recommandé (P0-P2)**: ~9h10
 
 ---
 
