@@ -1,117 +1,131 @@
 # 📋 TODOs - Music Match Project
 
-## 🔥 COMPLEXITÉ CRITIQUE
+## 🔥 CRITICAL COMPLEXITY
 
-### ✅ [P0] A. Cache SwipeSession pour performances /matches
+### ✅ [P0] A. Cache SwipeSession for /matches performance
 
-**Fichier**: `backend/routes/matches.js` (ligne ~175)
-**Description**: Implémenter le système de cache SwipeSession
+**File**: `backend/routes/matches.js` (line ~175)
+**Description**: Implement the SwipeSession cache system
 
--   Le modèle existe déjà avec scoreCache, isCacheValid(), getUnviewedProfilesByScore()
--   Réduira le temps de réponse de ~1200ms à ~50ms après premier chargement
+-   The model already exists with scoreCache, isCacheValid(), getUnviewedProfilesByScore()
+-   Will reduce response time from ~1200ms to ~50ms after first load
 -   **Effort**: 4h
--   **Impact**: 🔴 Critique - Performance
+-   **Impact**: 🔴 Critical - Performance
 
 ---
 
-### ✅ [P1] B. Optimiser les appels Spotify API multiples
+### ✅ [P1] B. Optimize multiple Spotify API calls
 
-**Fichier**: `backend/lib/compatibilityScore.js` (ligne ~8)
-**Description**: Actuellement 2 API calls par utilisateur pour chaque calcul de compatibilité
+**File**: `backend/lib/compatibilityScore.js` (line ~8)
+**Description**: Currently 2 API calls per user for each compatibility calculation
 
--   Avec 100 users → 200 appels Spotify par page de matches
--   **Solutions possibles**:
-    1. Cacher les données musicales dans User model
-    2. Background job pour refresh périodique (hebdomadaire)
-    3. Utiliser SwipeSession scoreCache (lié au TODO A)
--   **Effort**: 2-3h (après implémentation du cache)
--   **Impact**: 🟡 Moyen - Performance en production
+-   With 100 users → 200 Spotify calls per matches page
+-   **Possible solutions**:
+    1. Cache music data in User model
+    2. Background job for periodic refresh (weekly)
+    3. Use SwipeSession scoreCache (linked to TODO A)
+-   **Effort**: 2-3h (after cache implementation)
+-   **Impact**: 🟡 Medium - Production performance
 
 ---
 
-### ✅ [P3] C. Multiple useEffect pour sync refs
+### ✅ [P3] C. Multiple useEffect for sync refs
 
-**Fichier**: `frontend/components/SwipeContainer.tsx` (ligne ~37)
-**Description**: 3 useEffect séparés pour synchroniser refs avec state
+**File**: `frontend/components/SwipeContainer.tsx` (line ~37)
+**Description**: 3 separate useEffect to synchronize refs with state
 
--   Nécessaire pour éviter stale closures avec rn-swiper-list
+-   Necessary to avoid stale closures with rn-swiper-list
 -   **Alternatives**:
-    1. useReducer pour gérer tout le state
-    2. Changer de librairie swiper
-    3. Garder tel quel - solution stable et bien documentée
--   **Effort**: 4h (si refactoring)
--   **Impact**: 🟢 Faible - Fonctionne correctement
--   **Recommandation**: ⏸️ Garder tel quel
+    1. useReducer to manage all state
+    2. Change swiper library
+    3. Keep as is - stable and well-documented solution
+-   **Effort**: 4h (if refactoring)
+-   **Impact**: 🟢 Low - Works correctly
+-   **Recommendation**: ⏸️ Keep as is
 
 ---
 
-### ✅ [P3] D. Logique métier cachée dans hook pre-save
+### ✅ [P3] D. Business logic hidden in pre-save hook
 
-**Fichier**: `backend/models/Match.js` (ligne ~35)
-**Description**: Le calcul de overallStatus est fait automatiquement en pre-save hook
+**File**: `backend/models/Match.js` (line ~35)
+**Description**: The overallStatus calculation is done automatically in pre-save hook
 
--   Difficile à tester, pas évident en lisant le code des routes
+-   Hard to test, not obvious when reading route code
 -   **Alternatives**:
-    1. Méthode explicite: `match.calculateOverallStatus()`
-    2. Virtual field Mongoose
-    3. Garder le hook mais ajouter tests unitaires
+    1. Explicit method: `match.calculateOverallStatus()`
+    2. Mongoose virtual field
+    3. Keep the hook but add unit tests
 -   **Effort**: 2h
--   **Impact**: 🟢 Faible - Fonctionne correctement
--   **Recommandation**: ⏸️ Ajouter tests uniquement
+-   **Impact**: 🟢 Low - Works correctly
+-   **Recommendation**: ⏸️ Add tests only
 
 ---
 
-## 🐛 BUGS POTENTIELS
+### ✅ [P3] E. Chat nomenclature consistency for /matches/confirmed
 
-### ✅ [P1] A. Race condition sur pagination
+**File**: `backend/routes/matches.js` (line ~293)
+**Description**: The `/matches/confirmed` endpoint is used to retrieve validated matches for chat
 
-**Fichier**: `frontend/components/SwipeContainer.tsx` (ligne ~128)
-**Description**: 2 swipes rapides peuvent bypasser le flag prefetchInProgressRef
+-   Frontend uses `fetchMatchesChats()` which calls this endpoint
+-   **Proposal**: Rename to `/matches/chats` for semantic consistency
+-   **Impact**: 🟢 Low - Developer UX improvement
+-   **Effort**: 1h (endpoint change + frontend update)
+-   **Recommendation**: ⏸️ Optional - nomenclature consistency
 
--   Flag set synchrone mais loadMatches() async
+---
+
+## 🐛 POTENTIAL BUGS
+
+### ✅ [P1] A. Race condition on pagination
+
+**File**: `frontend/components/SwipeContainer.tsx` (line ~128)
+**Description**: 2 rapid swipes can bypass the prefetchInProgressRef flag
+
+-   Flag set synchronously but loadMatches() async
 -   **Solutions**:
-    1. Debounce sur handleIndexChange (200-300ms)
-    2. Mutex/semaphore async
-    3. State React au lieu de ref
-    4. Déduplication dans loadMatches()
+    1. Debounce on handleIndexChange (200-300ms)
+    2. Async mutex/semaphore
+    3. React state instead of ref
+    4. Deduplication in loadMatches()
 -   **Effort**: 2h
--   **Impact**: 🟡 Moyen - Rare mais possible
--   **Recommandation**: ⚠️ Implémenter debounce
+-   **Impact**: 🟡 Medium - Rare but possible
+-   **Recommendation**: ⚠️ Implement debounce
 
 ---
 
-## 🗑️ CODE MORT
+## 🗑️ DEAD CODE
 
-### ✅ [P2] SwipeSession model inutilisé
+### ✅ [P2] Unused SwipeSession model
 
-**Fichier**: `backend/models/SwipeSession.js`
-**Description**: Modèle complet avec méthodes, utilisé uniquement dans reset-db.js
+**File**: `backend/models/SwipeSession.js`
+**Description**: Complete model with methods, used only in reset-db.js
 
 -   **Options**:
-    1. ✅ Implémenter pour cache (TODO A ci-dessus)
-    2. ❌ Supprimer complètement
--   **Décision**: ⏳ Dépend de l'implémentation du cache
--   **Effort**: 30min (suppression) ou 4h (implémentation)
+    1. ✅ Implement for cache (TODO A above)
+    2. ❌ Delete completely
+-   **Decision**: ⏳ Depends on cache implementation
+-   **Effort**: 30min (deletion) or 4h (implementation)
 
 ---
 
-## 📊 RÉCAPITULATIF PRIORITÉS
+## 📊 PRIORITIES SUMMARY
 
-| Priorité | Fichier               | TODO                     | Effort | Impact   |
-| -------- | --------------------- | ------------------------ | ------ | -------- |
-| 🔴 P0    | matches.js            | Cache SwipeSession       | 4h     | Critique |
-| 🟡 P1    | SwipeContainer.tsx    | Race condition           | 2h     | Moyen    |
-| 🟡 P1    | compatibilityScore.js | Optimiser API calls      | 2h     | Moyen    |
-| 🟢 P3    | Match.js              | Tests pour pre-save hook | 2h     | Faible   |
+| Priority | File                  | TODO                          | Effort | Impact   |
+| -------- | --------------------- | ----------------------------- | ------ | -------- |
+| 🔴 P0    | matches.js            | Cache SwipeSession            | 4h     | Critical |
+| 🟡 P1    | SwipeContainer.tsx    | Race condition                | 2h     | Medium   |
+| 🟡 P1    | compatibilityScore.js | Optimize API calls            | 2h     | Medium   |
+| 🟢 P3    | matches.js            | Chat nomenclature consistency | 1h     | Low      |
+| 🟢 P3    | Match.js              | Tests for pre-save hook       | 2h     | Low      |
 
-**Total effort critique (P0)**: ~4h
-**Total effort recommandé (P0-P2)**: ~8h
+**Total critical effort (P0)**: ~4h
+**Total recommended effort (P0-P3)**: ~9h
 
 ---
 
 ## 📝 Notes
 
--   Tous les TODOs ont été ajoutés dans le code source avec explications détaillées
--   Chercher `TODO:` dans le projet pour les retrouver
--   Les priorités sont basées sur impact utilisateur et scalabilité
--   Recommandation: Commencer par les P0 avant mise en production
+-   All TODOs have been added in the source code with detailed explanations
+-   Search for `TODO:` in the project to find them
+-   Priorities are based on user impact and scalability
+-   Recommendation: Start with P0 before production deployment

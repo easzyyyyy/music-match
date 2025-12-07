@@ -292,6 +292,7 @@ router.post('/swipe', authMiddleware, async (req, res, next) => {
 
 // GET /matches/confirmed - Get all confirmed/validated matches
 // TODO: Optimize - currently loads all matches in memory. Consider adding pagination or limit if users have many matches
+// TODO: Rename to /matches/chats for consistency with frontend fetchMatchesChats function and common chat nomenclature
 router.get('/confirmed', authMiddleware, async (req, res, next) => {
     try {
         const userId = req.user.userId;
