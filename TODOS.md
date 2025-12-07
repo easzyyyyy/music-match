@@ -80,23 +80,6 @@
 
 ---
 
-### ✅ [P2] C. Token refresh sans fallback
-
-**Fichier**: `backend/lib/spotifyRequest.js` (ligne ~62)
-**Description**: Si refresh token expiré (90 jours), pas de récupération
-
--   Utilisateur voit "Spotify API error" sans moyen de se reconnecter
--   **Solutions**:
-    1. Détecter expiration et retourner code erreur spécifique
-    2. Frontend redirige vers /login automatiquement
-    3. Background job pour refresh proactif
-    4. Stocker expiry timestamp
--   **Effort**: 1h
--   **Impact**: 🟡 Moyen - Utilisateurs après 90 jours
--   **Recommandation**: ⚠️ Implémenter détection + redirect
-
----
-
 ## 🗑️ CODE MORT
 
 ### ✅ [P2] SwipeSession model inutilisé
@@ -119,11 +102,10 @@
 | 🔴 P0    | matches.js            | Cache SwipeSession       | 4h     | Critique |
 | 🟡 P1    | SwipeContainer.tsx    | Race condition           | 2h     | Moyen    |
 | 🟡 P1    | compatibilityScore.js | Optimiser API calls      | 2h     | Moyen    |
-| 🟡 P2    | spotifyRequest.js     | Token refresh fallback   | 1h     | Moyen    |
 | 🟢 P3    | Match.js              | Tests pour pre-save hook | 2h     | Faible   |
 
 **Total effort critique (P0)**: ~4h
-**Total effort recommandé (P0-P2)**: ~9h05
+**Total effort recommandé (P0-P2)**: ~8h
 
 ---
 

@@ -68,7 +68,7 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
                 }
                 setError(null);
 
-                const response = await fetchMatches(authToken, PAGE_SIZE);
+                const response = await fetchMatches(PAGE_SIZE);
                 const newCards = response.matches;
 
                 if (isInitial) {
@@ -113,7 +113,7 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
         if (!card) return;
 
         try {
-            await recordSwipe(card.userId, 'right', authTokenRef.current);
+            await recordSwipe(card.userId, 'right');
         } catch (err) {
             console.error('Error recording swipe right:', err);
         }
@@ -128,7 +128,7 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
         if (!card) return;
 
         try {
-            await recordSwipe(card.userId, 'left', authTokenRef.current);
+            await recordSwipe(card.userId, 'left');
         } catch (err) {
             console.error('Error recording swipe left:', err);
         }

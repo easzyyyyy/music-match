@@ -1,5 +1,4 @@
-import axios from 'axios';
-import { backendUrl } from '@/constants/config';
+import { requestBackend } from '@/lib/api/adapter';
 
 export interface Match {
     userId: string;
@@ -23,40 +22,27 @@ export interface MatchesResponse {
 
 // Fetch next batch of matches with cached scores
 export async function fetchMatches(
-    authToken: string,
     pageSize: number = 10
 ): Promise<MatchesResponse> {
-    const res = await axios.get(`${backendUrl}/matches`, {
-        params: {
-            pageSize,
-        },
-        headers: {
-            authorization: `Bearer ${authToken}`,
-            'ngrok-skip-browser-warning': 'true',
-        },
+    const res = await requestBackend('/matches', {
+        method: 'GET',
+        params: { pageSize },
     });
-    return res.data;
+    return res;
 }
 
 // Record a swipe decision (left/right)
 export async function recordSwipe(
     userId: string,
-    direction: 'left' | 'right',
-    authToken: string
+    direction: 'left' | 'right'
 ): Promise<void> {
-    await axios.post(
-        `${backendUrl}/matches/swipe`,
-        {
+    await requestBackend('/matches/swipe', {
+        method: 'POST',
+        data: {
             targetUserId: userId,
             direction,
         },
-        {
-            headers: {
-                authorization: `Bearer ${authToken}`,
-                'ngrok-skip-browser-warning': 'true',
-            },
-        }
-    );
+    });
 }
 
 // Get status display information (icon and label)

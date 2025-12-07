@@ -1,58 +1,51 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const authMiddleware = require("@/middleware/auth");
-const User = require("@/models/User");
-const spotifyRequest = require("@/lib/spotifyRequest");
+const authMiddleware = require('@/middleware/auth');
+const User = require('@/models/User');
+const { spotifyRequest } = require('@/lib/spotifyRequest');
 
 // GET /me - user profile
-router.get("/", authMiddleware, async (req, res) => {
+router.get('/', authMiddleware, async (req, res, next) => {
     try {
         const user = await User.findById(req.user.userId);
-        if (!user) return res.status(404).json({ message: "User not found" });
+        if (!user) return res.status(404).json({ message: 'User not found' });
 
         res.json({
             username: user.username,
-            avatar: user.avatar
+            avatar: user.avatar,
         });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server error" });
+        next(err);
     }
 });
 
 // GET /me/top-tracks - user's top tracks from Spotify
-router.get("/top-tracks", authMiddleware, async (req, res) => {
+router.get('/top-tracks', authMiddleware, async (req, res, next) => {
     try {
         const user = await User.findById(req.user.userId);
-        if (!user) return res.status(404).json({ message: "User not found" });
+        if (!user) return res.status(404).json({ message: 'User not found' });
 
         const limit = parseInt(req.query.limit) || 5;
-        const data = await spotifyRequest(user, "/me/top/tracks", { limit });
+        const data = await spotifyRequest(user, '/me/top/tracks', { limit });
 
         res.json(data);
     } catch (err) {
-        if (err.response?.status === 401) {
-            return res.status(401).json({ message: "Invalid or expired Spotify token" });
-        }
-        res.status(500).json({ message: "Server error" });
+        next(err);
     }
 });
 
 // GET /me/top-artists - user's top artists from Spotify
-router.get("/top-artists", authMiddleware, async (req, res) => {
+router.get('/top-artists', authMiddleware, async (req, res, next) => {
     try {
         const user = await User.findById(req.user.userId);
-        if (!user) return res.status(404).json({ message: "User not found" });
+        if (!user) return res.status(404).json({ message: 'User not found' });
 
         const limit = parseInt(req.query.limit) || 5;
-        const data = await spotifyRequest(user, "/me/top/artists", { limit });
+        const data = await spotifyRequest(user, '/me/top/artists', { limit });
 
         res.json(data);
     } catch (err) {
-        if (err.response?.status === 401) {
-            return res.status(401).json({ message: "Invalid or expired Spotify token" });
-        }
-        res.status(500).json({ message: "Server error" });
+        next(err);
     }
 });
 

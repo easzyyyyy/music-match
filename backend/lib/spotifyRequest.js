@@ -9,15 +9,16 @@ const refreshLocks = new Map();
 // Refresh expired Spotify token using refresh token
 async function refreshSpotifyAccessToken(user) {
     try {
-        // TODO: Remove this check once we have real users with valid Spotify tokens
-        // For test users, skip token refresh since test tokens are not valid with Spotify
+        // For test users, skip token refresh
         if (user.isTestUser) {
             console.log(`⏭️  Skipping token refresh for test user ${user._id}`);
             return user.spotifyAccessToken;
         }
 
         if (!user.spotifyRefreshToken) {
-            throw new Error('Refresh token not available for user');
+            const error = new Error('Refresh token not available for user');
+            error.code = 'SPOTIFY_REFRESH_NOT_AVAILABLE';
+            throw error;
         }
 
         const response = await axios.post(
@@ -44,6 +45,17 @@ async function refreshSpotifyAccessToken(user) {
 
         return response.data.access_token;
     } catch (err) {
+        // Detect refresh token expiration (Spotify returns 400 with 'invalid_grant')
+        if (
+            err.response &&
+            err.response.status === 400 &&
+            err.response.data?.error === 'invalid_grant'
+        ) {
+            console.error('Spotify refresh token expired for user', user._id);
+            const error = new Error('Spotify refresh token expired');
+            error.code = 'SPOTIFY_REFRESH_EXPIRED';
+            throw error;
+        }
         console.error('Error refreshing Spotify token:', err);
         throw err;
     }
@@ -60,8 +72,7 @@ async function makeSpotifyApiCall(token, path, params) {
 // Call Spotify API with automatic token refresh if expired
 async function spotifyRequest(user, path, params = {}) {
     try {
-        // TODO: Remove this check once we have real users with valid Spotify tokens
-        // For test users, return mock data instead of calling Spotify API
+        // For test users, return mock data
         if (user.isTestUser) {
             return getMockSpotifyData(
                 path,
@@ -79,32 +90,18 @@ async function spotifyRequest(user, path, params = {}) {
         return res.data;
     } catch (err) {
         // If token is expired (401), try to refresh
-        // TODO: BUG - No retry mechanism if refresh token fails
-        //       If refresh token is expired (after ~90 days), the error is just logged
-        //       User will see "Spotify API error" but can't recover without re-login
-        //       Potential solutions:
-        //       1. Detect refresh token expiry and return specific error code
-        //       2. Frontend catches this and redirects to /login automatically
-        //       3. Implement token refresh background job before expiry
-        //       4. Store token expiry timestamp and proactively refresh
-        //       Impact: Medium - users with expired refresh tokens stuck
-        //       Priority: Medium - affects returning users after 90 days
         if (err.response?.status === 401) {
             try {
                 const userId = user._id.toString();
 
                 // Check if a refresh is already in progress for this user
                 if (refreshLocks.has(userId)) {
-                    // Wait for the ongoing refresh to complete
                     await refreshLocks.get(userId);
-                    // Reload user to get updated token
                     await user.reload();
                 } else {
-                    // Start a new refresh and store the promise
                     const refreshPromise = refreshSpotifyAccessToken(
                         user
                     ).finally(() => {
-                        // Remove lock when done
                         refreshLocks.delete(userId);
                     });
                     refreshLocks.set(userId, refreshPromise);
@@ -119,6 +116,14 @@ async function spotifyRequest(user, path, params = {}) {
                 );
                 return res.data;
             } catch (refreshErr) {
+                // Detect refresh token expiration and propagate structured error
+                if (refreshErr.code === 'SPOTIFY_REFRESH_EXPIRED') {
+                    return Promise.reject({
+                        code: 'SPOTIFY_REFRESH_EXPIRED',
+                        message:
+                            'Spotify refresh token expired, user must re-login.',
+                    });
+                }
                 console.error('Token refresh failed:', refreshErr.message);
                 throw refreshErr;
             }

@@ -76,20 +76,6 @@ async function batchFetchMatches(currentUserId, userIds) {
     return matchMap;
 }
 
-// Calculate compatibility score with fallback
-async function calculateScore(currentUserId, targetUserId, targetUsername) {
-    try {
-        const score = await getCompatibilityScore(currentUserId, targetUserId);
-        return score;
-    } catch (err) {
-        console.error(
-            `Failed to calculate score for ${targetUsername}:`,
-            err.message
-        );
-        return 0.5; // Default fallback
-    }
-}
-
 // Enrich match with status information (no DB query, uses matchMap)
 function enrichMatchWithStatus(user, currentUserId, matchMap, score) {
     const existingMatch = matchMap.get(user._id.toString());
@@ -183,7 +169,7 @@ async function recordSwipeDecision(userId, targetUserId, status, io) {
 //       3. If invalid/missing: calculate scores and store in new/updated SwipeSession
 //       4. This will reduce /matches response time from ~1200ms to ~50ms after first load
 //       5. Consider invalidating cache when user's Spotify data updates
-router.get('/', authMiddleware, async (req, res) => {
+router.get('/', authMiddleware, async (req, res, next) => {
     try {
         const userId = req.user.userId;
 
@@ -204,7 +190,7 @@ router.get('/', authMiddleware, async (req, res) => {
         // Calculate all compatibility scores in parallel
         const scores = await Promise.all(
             allViewableProfiles.map((profile) =>
-                calculateScore(userId, profile._id, profile.username)
+                getCompatibilityScore(userId, profile._id)
             )
         );
 
@@ -238,13 +224,12 @@ router.get('/', authMiddleware, async (req, res) => {
 
         res.json(response);
     } catch (err) {
-        console.error('❌ Error in GET /matches:', err);
-        res.status(500).json({ message: 'Server error' });
+        next(err); // Pass to global error handler
     }
 });
 
 // POST /matches/swipe - Record a swipe decision
-router.post('/swipe', authMiddleware, async (req, res) => {
+router.post('/swipe', authMiddleware, async (req, res, next) => {
     try {
         const { targetUserId, direction } = req.body;
         const userId = req.user.userId;
@@ -301,14 +286,13 @@ router.post('/swipe', authMiddleware, async (req, res) => {
             overallStatus: match.overallStatus,
         });
     } catch (err) {
-        console.error('Error in POST /matches/swipe:', err);
-        res.status(500).json({ message: 'Server error' });
+        next(err); // Pass to global error handler
     }
 });
 
 // GET /matches/confirmed - Get all confirmed/validated matches
 // TODO: Optimize - currently loads all matches in memory. Consider adding pagination or limit if users have many matches
-router.get('/confirmed', authMiddleware, async (req, res) => {
+router.get('/confirmed', authMiddleware, async (req, res, next) => {
     try {
         const userId = req.user.userId;
 
@@ -341,8 +325,7 @@ router.get('/confirmed', authMiddleware, async (req, res) => {
             totalMatches: matchedUsers.length,
         });
     } catch (err) {
-        console.error('❌ Error in GET /matches/confirmed:', err);
-        res.status(500).json({ message: 'Server error' });
+        next(err); // Pass to global error handler
     }
 });
 

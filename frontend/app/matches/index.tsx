@@ -43,7 +43,7 @@ export default function MatchesPage() {
     const handleLogout = useLogout(false);
 
     useEffect(() => {
-        fetchMatches(0);
+        fetchMatchesChats(0);
     }, []);
 
     useEffect(() => {
@@ -59,7 +59,7 @@ export default function MatchesPage() {
         }
     }, [searchQuery, matches]);
 
-    const fetchMatches = async (page: number) => {
+    const fetchMatchesChats = async (page: number) => {
         try {
             setLoading(true);
             setError(null);
@@ -85,7 +85,7 @@ export default function MatchesPage() {
 
     const handleLoadMore = () => {
         if (pagination?.hasMore) {
-            fetchMatches(currentPage + 1);
+            fetchMatchesChats(currentPage + 1);
         }
     };
 
@@ -181,7 +181,7 @@ export default function MatchesPage() {
         return (
             <ErrorScreen
                 error={error}
-                onRetry={() => fetchMatches(0)}
+                onRetry={() => fetchMatchesChats(0)}
                 onLogout={handleLogout}
             />
         );

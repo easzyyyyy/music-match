@@ -1,5 +1,5 @@
 const User = require('@/models/User');
-const spotifyRequest = require('@/lib/spotifyRequest');
+const { spotifyRequest } = require('@/lib/spotifyRequest');
 
 /**
  * Fetch user's music data from Spotify API
