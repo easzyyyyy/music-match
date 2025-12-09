@@ -73,4 +73,60 @@ async function updateSpotifyData(userId) {
     return user.spotifyData;
 }
 
-module.exports = { updateSpotifyData };
+/**
+ * Refreshes Spotify data for all users whose data is older than 7 days
+ * Includes delays between updates to respect Spotify API rate limits
+ * @returns {Object} Summary of the refresh operation
+ */
+async function refreshOldSpotifyData() {
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+    // Find users with outdated Spotify data or no data at all
+    const usersToUpdate = await User.find({
+        spotifyAccessToken: { $exists: true, $ne: null },
+        $or: [
+            { spotifyData: { $exists: false } },
+            { spotifyData: null },
+            { 'spotifyData.lastUpdated': { $lt: sevenDaysAgo } }
+        ]
+    }).select('_id username');
+
+    console.log(`Found ${usersToUpdate.length} users with outdated Spotify data`);
+
+    const results = {
+        total: usersToUpdate.length,
+        successful: 0,
+        failed: 0,
+        errors: []
+    };
+
+    // Process users with delays to respect rate limits
+    for (let i = 0; i < usersToUpdate.length; i++) {
+        const user = usersToUpdate[i];
+
+        try {
+            console.log(`Updating Spotify data for ${user.username} (${i + 1}/${usersToUpdate.length})`);
+            await updateSpotifyData(user._id);
+            results.successful++;
+            console.log(`✅ Updated ${user.username}`);
+        } catch (error) {
+            console.error(`❌ Failed to update ${user.username}:`, error.message);
+            results.failed++;
+            results.errors.push({
+                userId: user._id,
+                username: user.username,
+                error: error.message
+            });
+        }
+
+        // Add delay between requests (2 seconds to be safe with Spotify rate limits)
+        if (i < usersToUpdate.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+    }
+
+    console.log(`Refresh complete: ${results.successful} successful, ${results.failed} failed`);
+    return results;
+}
+
+module.exports = { updateSpotifyData, refreshOldSpotifyData };

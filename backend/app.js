@@ -3,6 +3,7 @@ const express = require('express');
 const path = require('path');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
+const cron = require('node-cron');
 
 const cors = require('cors');
 const mongoose = require('mongoose');
@@ -19,6 +20,7 @@ const matchesRouter = require('@/routes/matches');
 
 const { initializeSocket } = require('@/lib/socketSetup');
 const errorHandler = require('@/middleware/errorHandler');
+const { refreshOldSpotifyData } = require('@/lib/spotifyDataManager');
 
 const app = express();
 
@@ -44,7 +46,16 @@ app.use(errorHandler);
 // Connect to database
 mongoose
     .connect(process.env.MONGO_URL)
-    .then(() => console.log('📊 MongoDB connected'))
+    .then(() => {
+        console.log('📊 MongoDB connected');
+        refreshOldSpotifyData();
+
+        // Schedule weekly Spotify data refresh every Sunday at 3 AM
+        cron.schedule('0 3 * * 0', () => {
+            console.log('🕒 Running weekly Spotify data refresh...');
+            refreshOldSpotifyData();
+        });
+    })
     .catch((err) => console.error(`❌ MongoDB error: ${err.message}`));
 
 /**
