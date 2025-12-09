@@ -46,7 +46,29 @@ cleanup() {
 # Register cleanup on script exit
 trap cleanup EXIT INT TERM
 
+# Function to check and handle port 3000
+check_port_3000() {
+    if lsof -i :3000 > /dev/null 2>&1; then
+        echo -e "${YELLOW}⚠️  Port 3000 is already in use by the following processes:${NC}"
+        lsof -i :3000
+        echo ""
+        read -p "Do you want to kill these processes? (y/N): " -n 1 -r
+        echo
+        if [[ $REPLY =~ ^[Yy]$ ]]; then
+            echo -e "${YELLOW}Killing processes on port 3000...${NC}"
+            lsof -ti :3000 | xargs kill -9
+            echo -e "${GREEN}✓ Processes killed${NC}"
+        else
+            echo -e "${RED}❌ Port 3000 is in use. Exiting.${NC}"
+            exit 1
+        fi
+    fi
+}
+
 echo -e "${BLUE}🚀 Starting Music Match project${NC}"
+
+# Check port 3000
+check_port_3000
 
 # Kill existing processes
 pkill -f "npm start" || true
