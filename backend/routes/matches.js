@@ -10,14 +10,14 @@ const {
     notifyMatchRefused,
 } = require('@/lib/socketManager');
 
-/**
- * HELPERS
- */
-
 // Get all viewed users (users the current user has already swiped on)
+// Only includes users where current user has made a decision (status !== 'notAnswered')
 async function getViewedUserIds(userId) {
     const matches = await Match.find({
-        $or: [{ user1: userId }, { user2: userId }],
+        $or: [
+            { user1: userId, user1Status: { $ne: 'notAnswered' } },
+            { user2: userId, user2Status: { $ne: 'notAnswered' } },
+        ],
     }).select('user1 user2');
 
     const viewedIds = matches.map((m) => {

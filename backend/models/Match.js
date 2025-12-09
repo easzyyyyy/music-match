@@ -13,17 +13,17 @@ const matchSchema = new mongoose.Schema({
     },
     user1Status: {
         type: String,
-        enum: ['notAnswered', 'pending', 'match', 'refused'],
+        enum: ['notAnswered', 'match', 'refused'],
         default: 'notAnswered',
     },
     user2Status: {
         type: String,
-        enum: ['notAnswered', 'pending', 'match', 'refused'],
+        enum: ['notAnswered', 'match', 'refused'],
         default: 'notAnswered',
     },
     overallStatus: {
         type: String,
-        enum: ['notAnswered', 'pending', 'match', 'refused'],
+        enum: ['pending', 'match', 'refused'],
         default: 'pending',
     },
     createdAt: { type: Date, default: Date.now },
