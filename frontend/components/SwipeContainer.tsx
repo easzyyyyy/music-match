@@ -67,8 +67,8 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
                 setLoading(true);
             }
 
-            const response = await fetchMatches(PAGE_SIZE);
-            const newCards = response.matches;
+            const res = await fetchMatches(PAGE_SIZE);
+            const newCards = res.matches;
 
             if (isInitial) {
                 setCards(newCards);
@@ -83,7 +83,7 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
                 });
             }
 
-            setHasMore(response.pagination.hasMore);
+            setHasMore(res.pagination.hasMore);
             setLoading(false);
             prefetchInProgressRef.current = false;
         } catch (err) {
@@ -107,13 +107,20 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     const handleSwipeRight = async (cardIndex: number) => {
         const currentCards = cardsRef.current;
         const card = currentCards[cardIndex];
-        if (!card) return;
+        console.log('Swiping right on card:', card); // Debug log
+        if (!card || !card.userId) {
+            console.error('Invalid card or userId for right swipe:', card);
+            return;
+        }
 
         try {
             await recordSwipe(card.userId, 'right');
         } catch (err) {
             console.error('Error recording swipe right:', err);
         }
+
+        // Remove the swiped card
+        setCards(prev => prev.filter((_, i) => i !== cardIndex));
     };
 
     /**
@@ -122,13 +129,20 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     const handleSwipeLeft = async (cardIndex: number) => {
         const currentCards = cardsRef.current;
         const card = currentCards[cardIndex];
-        if (!card) return;
+        console.log('Swiping left on card:', card); // Debug log
+        if (!card || !card.userId) {
+            console.error('Invalid card or userId for left swipe:', card);
+            return;
+        }
 
         try {
             await recordSwipe(card.userId, 'left');
         } catch (err) {
             console.error('Error recording swipe left:', err);
         }
+
+        // Remove the swiped card
+        setCards(prev => prev.filter((_, i) => i !== cardIndex));
     };
 
     /**
@@ -169,7 +183,7 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     if (loading) return <Loading />;
 
     // Empty state
-    if (cardsRef.current.length === 0) {
+    if (cards.length === 0) {
         return (
             <View className="flex-1 justify-center items-center">
                 <Text className="text-gray-500 text-lg">No more profiles</Text>

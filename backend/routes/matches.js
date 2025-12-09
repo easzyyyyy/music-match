@@ -91,6 +91,11 @@ function getPersonalizedMatchStatus(user, currentUserId, matchMap) {
 
 // Record a match/refusal decision
 async function recordSwipeDecision(userId, targetUserId, status, io) {
+    // Validate inputs
+    if (!userId || !targetUserId) {
+        throw new Error('Invalid user IDs: userId or targetUserId is null');
+    }
+
     // Normalize user order: always put smaller ID first to prevent duplicates
     const [user1Id, user2Id] =
         userId < targetUserId ? [userId, targetUserId] : [targetUserId, userId];
