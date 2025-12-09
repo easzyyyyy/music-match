@@ -24,39 +24,30 @@ async function getViewedUserIds(userId) {
         return m.user1.equals(userId) ? m.user2 : m.user1;
     });
 
-    const viewedSet = new Set(viewedIds.map((id) => id.toString()));
-
-    return viewedSet;
+    // Return the array of IDs as strings directly (no more duplicates possible)
+    return viewedIds.map((id) => id.toString());
 }
 
 // Get viewable profiles: all users except self and those already swiped
 // Returns fresh unseen profiles each time (frontend handles duplicate filtering)
-async function getViewableProfiles(userId, limit = null) {
+async function getViewableProfiles(userId) {
     // Get users already viewed
     const viewedUserIds = await getViewedUserIds(userId);
 
-    // Build query: exclude current user and viewed users
-    const query = {
+    // Exclude current user and viewed users
+    const viewableUsers = await User.find({
         _id: {
             $ne: userId,
-            $nin: Array.from(viewedUserIds),
+            $nin: viewedUserIds,
         },
-    };
-
-    // Fetch limit + 1 to determine if there are more profiles
-    let viewableUsersQuery = User.find(query);
-
-    if (limit) {
-        viewableUsersQuery = viewableUsersQuery.limit(limit + 1); // +1 to check hasMore
-    }
-
-    const viewableUsers = await viewableUsersQuery;
+    });
 
     return viewableUsers;
 }
 
 // Batch fetch matches for multiple users to avoid N+1 queries
 async function batchFetchMatches(currentUserId, userIds) {
+    // Since user order is normalized, we need to check both possible orders
     const matches = await Match.find({
         $or: [
             { user1: currentUserId, user2: { $in: userIds } },
@@ -106,15 +97,19 @@ function enrichMatchWithStatus(user, currentUserId, matchMap, score) {
 
 // Record a match/refusal decision
 async function recordSwipeDecision(userId, targetUserId, status, io) {
+    // Normalize user order: always put smaller ID first to prevent duplicates
+    const [user1Id, user2Id] =
+        userId < targetUserId ? [userId, targetUserId] : [targetUserId, userId];
+    const isUser1 = user1Id === userId;
+
     let existingMatch = await Match.findOne({
-        $or: [
-            { user1: userId, user2: targetUserId },
-            { user1: targetUserId, user2: userId },
-        ],
+        user1: user1Id,
+        user2: user2Id,
     });
 
     if (existingMatch) {
-        if (existingMatch.user1.equals(userId)) {
+        // Update the appropriate status based on normalized order
+        if (isUser1) {
             existingMatch.user1Status = status;
         } else {
             existingMatch.user2Status = status;
@@ -122,10 +117,10 @@ async function recordSwipeDecision(userId, targetUserId, status, io) {
         await existingMatch.save();
     } else {
         existingMatch = new Match({
-            user1: userId,
-            user2: targetUserId,
-            user1Status: status,
-            user2Status: 'notAnswered',
+            user1: user1Id,
+            user2: user2Id,
+            user1Status: isUser1 ? status : 'notAnswered',
+            user2Status: isUser1 ? 'notAnswered' : status,
         });
         await existingMatch.save();
     }

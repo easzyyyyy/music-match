@@ -62,8 +62,8 @@ matchSchema.pre('save', async function () {
 
 // Database indexes for query optimization
 // These indexes dramatically improve query performance on large datasets
+matchSchema.index({ user1: 1, user2: 1 }, { unique: true }); // Unique constraint: only one match between any two users (normalized order)
 matchSchema.index({ user1: 1, overallStatus: 1 }); // For confirmed matches queries (user as user1)
 matchSchema.index({ user2: 1, overallStatus: 1 }); // For confirmed matches queries (user as user2)
-matchSchema.index({ user1: 1, user2: 1 }); // For swipe decision lookups (find existing match between 2 users)
 
 module.exports = mongoose.model('Match', matchSchema);
