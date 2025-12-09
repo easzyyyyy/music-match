@@ -30,37 +30,33 @@ const matchSchema = new mongoose.Schema({
     updatedAt: { type: Date, default: Date.now },
 });
 
-// Update overall status before saving
-// TODO: COMPLEXITY - Business logic hidden in pre-save hook
-//       The overallStatus calculation is done automatically in a Mongoose hook
-//       Pros: DRY - logic in one place, automatically updated
-//       Cons: Hard to test, not obvious when reading route code
-//       Consider alternatives:
-//       1. Create explicit method: match.calculateOverallStatus()
-//       2. Use virtual field: matchSchema.virtual('overallStatus').get(...)
-//       3. Keep hook but add comprehensive unit tests
-//       Priority: Low - works correctly, just needs better testing
-matchSchema.pre('save', async function () {
+// Calculate overall status based on user statuses
+// This replaces the pre-save hook for better testability and clarity
+matchSchema.methods.calculateOverallStatus = function () {
     // If either user refuses, overall is refused
     if (this.user1Status === 'refused' || this.user2Status === 'refused') {
-        this.overallStatus = 'refused';
+        return 'refused';
     }
     // If both match, overall is match
     else if (this.user1Status === 'match' && this.user2Status === 'match') {
-        this.overallStatus = 'match';
+        return 'match';
     }
     // If at least one has answered but not both matched, overall is pending
     else if (
         this.user1Status !== 'notAnswered' ||
         this.user2Status !== 'notAnswered'
     ) {
-        this.overallStatus = 'pending';
+        return 'pending';
     }
     // Otherwise not answered
     else {
-        this.overallStatus = 'notAnswered';
+        return 'notAnswered';
     }
+};
 
+// Update overall status before saving
+matchSchema.pre('save', async function () {
+    this.overallStatus = this.calculateOverallStatus();
     this.updatedAt = new Date();
 });
 

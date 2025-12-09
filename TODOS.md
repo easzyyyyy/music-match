@@ -45,22 +45,6 @@
 
 ---
 
-### ✅ [P3] D. Business logic hidden in pre-save hook
-
-**File**: `backend/models/Match.js` (line ~35)
-**Description**: The overallStatus calculation is done automatically in pre-save hook
-
--   Hard to test, not obvious when reading route code
--   **Alternatives**:
-    1. Explicit method: `match.calculateOverallStatus()`
-    2. Mongoose virtual field
-    3. Keep the hook but add unit tests
--   **Effort**: 2h
--   **Impact**: 🟢 Low - Works correctly
--   **Recommendation**: ⏸️ Add tests only
-
----
-
 ## 🐛 POTENTIAL BUGS
 
 ### ✅ [P1] A. Race condition on pagination
@@ -97,15 +81,14 @@
 
 ## 📊 PRIORITIES SUMMARY
 
-| Priority | File                  | TODO                    | Effort | Impact   |
-| -------- | --------------------- | ----------------------- | ------ | -------- |
-| 🔴 P0    | matches.js            | Cache SwipeSession      | 4h     | Critical |
-| 🟡 P1    | SwipeContainer.tsx    | Race condition          | 2h     | Medium   |
-| 🟡 P1    | compatibilityScore.js | Optimize API calls      | 2h     | Medium   |
-| 🟢 P3    | Match.js              | Tests for pre-save hook | 2h     | Low      |
+| Priority | File                  | TODO               | Effort | Impact   |
+| -------- | --------------------- | ------------------ | ------ | -------- |
+| 🔴 P0    | matches.js            | Cache SwipeSession | 4h     | Critical |
+| 🟡 P1    | SwipeContainer.tsx    | Race condition     | 2h     | Medium   |
+| 🟡 P1    | compatibilityScore.js | Optimize API calls | 2h     | Medium   |
 
 **Total critical effort (P0)**: ~4h
-**Total recommended effort (P0-P3)**: ~8h
+**Total recommended effort (P0-P3)**: ~6h
 
 ---
 
