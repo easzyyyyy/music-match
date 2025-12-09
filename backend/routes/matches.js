@@ -47,7 +47,7 @@ async function getViewableProfiles(userId) {
 
 // Batch fetch matches for multiple users to avoid N+1 queries
 async function batchFetchMatches(currentUserId, userIds) {
-    // Since user order is normalized, we need to check both possible orders
+    // We need to check both possible orders
     const matches = await Match.find({
         $or: [
             { user1: currentUserId, user2: { $in: userIds } },
@@ -67,8 +67,8 @@ async function batchFetchMatches(currentUserId, userIds) {
     return matchMap;
 }
 
-// Enrich match with status information (no DB query, uses matchMap)
-function enrichMatchWithStatus(user, currentUserId, matchMap, score) {
+// Get personalized match status for the current user (for display)
+function getPersonalizedMatchStatus(user, currentUserId, matchMap) {
     const existingMatch = matchMap.get(user._id.toString());
 
     let status = null;
@@ -86,13 +86,7 @@ function enrichMatchWithStatus(user, currentUserId, matchMap, score) {
         }
     }
 
-    return {
-        userId: user._id.toString(),
-        username: user.username,
-        avatar: user.avatar,
-        score,
-        status,
-    };
+    return status;
 }
 
 // Record a match/refusal decision
@@ -190,12 +184,13 @@ router.get('/', authMiddleware, async (req, res, next) => {
 
         // Enrich ALL profiles with status and calculated scores
         const allCandidates = allViewableProfiles.map((profile, index) => {
-            return enrichMatchWithStatus(
-                profile,
-                userId,
-                matchMap,
-                scores[index]
-            );
+            return {
+                userId: profile._id.toString(),
+                username: profile.username,
+                avatar: profile.avatar,
+                score: scores[index],
+                status: getPersonalizedMatchStatus(profile, userId, matchMap),
+            };
         });
 
         // Sort ALL candidates by descending score
