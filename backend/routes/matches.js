@@ -173,12 +173,11 @@ router.get('/', authMiddleware, async (req, res, next) => {
     try {
         const userId = req.user.userId;
 
-        // Validate and sanitize pageSize and page
+        // Validate and sanitize pageSize
         const pageSize = Math.min(
             Math.max(1, parseInt(req.query.pageSize) || 10),
             100
         ); // Max 100
-        const page = Math.max(0, parseInt(req.query.page) || 0);
 
         // Get ALL viewable profiles (no limit for proper sorting)
         const allViewableProfiles = await getViewableProfiles(userId);
@@ -195,7 +194,7 @@ router.get('/', authMiddleware, async (req, res, next) => {
         );
 
         // Enrich ALL profiles with status and calculated scores
-        const allMatches = allViewableProfiles.map((profile, index) => {
+        const allCandidates = allViewableProfiles.map((profile, index) => {
             return enrichMatchWithStatus(
                 profile,
                 userId,
@@ -204,19 +203,16 @@ router.get('/', authMiddleware, async (req, res, next) => {
             );
         });
 
-        // Sort ALL matches by descending score
-        allMatches.sort((a, b) => b.score - a.score);
+        // Sort ALL candidates by descending score
+        allCandidates.sort((a, b) => b.score - a.score);
 
-        // Paginate after sorting
-        const startIndex = page * pageSize;
-        const endIndex = startIndex + pageSize;
-        const paginatedMatches = allMatches.slice(startIndex, endIndex);
-        const hasMore = endIndex < allMatches.length;
+        // Return first pageSize results (0 to pageSize)
+        const paginatedMatches = allCandidates.slice(0, pageSize);
+        const hasMore = allCandidates.length > pageSize;
 
         const response = {
             matches: paginatedMatches,
             pagination: {
-                page,
                 pageSize,
                 hasMore,
             },

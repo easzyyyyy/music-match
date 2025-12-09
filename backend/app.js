@@ -16,6 +16,7 @@ require('dotenv').config();
 const authRouter = require('@/routes/auth');
 const meRouter = require('@/routes/me');
 const matchesRouter = require('@/routes/matches');
+
 const { initializeSocket } = require('@/lib/socketSetup');
 const errorHandler = require('@/middleware/errorHandler');
 

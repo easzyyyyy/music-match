@@ -7,8 +7,10 @@ const userSchema = new mongoose.Schema({
     spotifyAccessToken: { type: String, required: true },
     spotifyRefreshToken: { type: String },
     lastLogin: { type: Date, default: Date.now },
+
+    // Only for test users
     isTestUser: { type: Boolean, default: false, index: true },
-    musicProfile: { type: String }, // Music profile key for test users
+    musicProfile: { type: String },
 });
 
 module.exports = mongoose.model('User', userSchema);
