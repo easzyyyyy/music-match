@@ -121,6 +121,7 @@ async function recordSwipeDecision(userId, targetUserId, status, io) {
             user1Status: isUser1 ? status : 'notAnswered',
             user2Status: isUser1 ? 'notAnswered' : status,
         });
+
         await existingMatch.save();
     }
 
