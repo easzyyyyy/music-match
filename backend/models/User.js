@@ -8,6 +8,14 @@ const userSchema = new mongoose.Schema({
     spotifyRefreshToken: { type: String },
     lastLogin: { type: Date, default: Date.now },
 
+    // Cached Spotify data for performance
+    spotifyData: {
+        topArtists: [{ type: Object }],
+        topTracks: [{ type: Object }],
+        topGenres: [{ type: String }],
+        lastUpdated: { type: Date },
+    },
+
     // Only for test users
     isTestUser: { type: Boolean, default: false, index: true },
     musicProfile: { type: String },
