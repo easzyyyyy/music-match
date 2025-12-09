@@ -60,45 +60,40 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
      * Fetches matches from the backend API
      * @param isInitial - If true, replaces all cards. If false, appends to existing cards.
      */
-    const loadMatches = useCallback(
-        async (isInitial: boolean) => {
-            try {
-                if (isInitial) {
-                    setLoading(true);
-                }
-                setError(null);
-
-                const response = await fetchMatches(PAGE_SIZE);
-                const newCards = response.matches;
-
-                if (isInitial) {
-                    setCards(newCards);
-                } else {
-                    // Append new cards, filtering out duplicates
-                    setCards((prev) => {
-                        const existingIds = new Set(prev.map((c) => c.userId));
-                        const uniqueNewCards = newCards.filter(
-                            (card) => !existingIds.has(card.userId)
-                        );
-                        return [...prev, ...uniqueNewCards];
-                    });
-                }
-
-                setHasMore(response.pagination.hasMore);
-                setLoading(false);
-                prefetchInProgressRef.current = false;
-            } catch (err) {
-                const errorMessage =
-                    err instanceof Error
-                        ? err.message
-                        : 'Failed to load matches';
-                setError(errorMessage);
-                setLoading(false);
-                prefetchInProgressRef.current = false;
+    const loadMatches = useCallback(async (isInitial: boolean) => {
+        try {
+            if (isInitial) {
+                setLoading(true);
             }
-        },
-        [authToken]
-    );
+            setError(null);
+
+            const response = await fetchMatches(PAGE_SIZE);
+            const newCards = response.matches;
+
+            if (isInitial) {
+                setCards(newCards);
+            } else {
+                // Append new cards, filtering out duplicates
+                setCards((prev) => {
+                    const existingIds = new Set(prev.map((c) => c.userId));
+                    const uniqueNewCards = newCards.filter(
+                        (card) => !existingIds.has(card.userId)
+                    );
+                    return [...prev, ...uniqueNewCards];
+                });
+            }
+
+            setHasMore(response.pagination.hasMore);
+            setLoading(false);
+            prefetchInProgressRef.current = false;
+        } catch (err) {
+            const errorMessage =
+                err instanceof Error ? err.message : 'Failed to load matches';
+            setError(errorMessage);
+            setLoading(false);
+            prefetchInProgressRef.current = false;
+        }
+    }, []);
 
     // Load initial matches on mount
     useEffect(() => {
