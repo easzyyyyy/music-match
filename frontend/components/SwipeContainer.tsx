@@ -107,20 +107,13 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     const handleSwipeRight = async (cardIndex: number) => {
         const currentCards = cardsRef.current;
         const card = currentCards[cardIndex];
-        console.log('Swiping right on card:', card); // Debug log
-        if (!card || !card.userId) {
-            console.error('Invalid card or userId for right swipe:', card);
-            return;
-        }
+        if (!card) return;
 
         try {
             await recordSwipe(card.userId, 'right');
         } catch (err) {
             console.error('Error recording swipe right:', err);
         }
-
-        // Remove the swiped card
-        setCards(prev => prev.filter((_, i) => i !== cardIndex));
     };
 
     /**
@@ -129,20 +122,13 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     const handleSwipeLeft = async (cardIndex: number) => {
         const currentCards = cardsRef.current;
         const card = currentCards[cardIndex];
-        console.log('Swiping left on card:', card); // Debug log
-        if (!card || !card.userId) {
-            console.error('Invalid card or userId for left swipe:', card);
-            return;
-        }
+        if (!card) return;
 
         try {
             await recordSwipe(card.userId, 'left');
         } catch (err) {
             console.error('Error recording swipe left:', err);
         }
-
-        // Remove the swiped card
-        setCards(prev => prev.filter((_, i) => i !== cardIndex));
     };
 
     /**
