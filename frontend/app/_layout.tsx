@@ -10,11 +10,13 @@ import { UserProvider } from '@/context/UserContext';
 import { setupAuthSession } from '@/lib/auth';
 import { getToken } from '@/lib/session';
 import { Colors } from '@/constants/theme';
+import { ErrorScreen } from '@/components/ErrorScreen';
 
 export default function RootLayout() {
     const router = useRouter();
     const segments = useSegments();
     const [isReady, setIsReady] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const isLoginPage = segments[0] === 'login';
 
     // Determine background color based on current page
@@ -25,25 +27,43 @@ export default function RootLayout() {
         return Colors.accent;
     };
 
-    useEffect(() => {
-        const initialize = async () => {
-            // Initialize auth session handling
-            await setupAuthSession();
+    const initialize = async () => {
+        // Initialize auth session handling
+        await setupAuthSession();
 
-            // Check token for protected routes
-            if (!isLoginPage) {
-                const token = await getToken();
-                if (!token) {
-                    router.replace('/login');
-                    return;
-                }
+        // Check token for protected routes (always)
+        if (!isLoginPage) {
+            const token = await getToken();
+            if (!token) {
+                router.replace('/login');
+                return;
             }
+        }
 
-            setIsReady(true);
-        };
+        setIsReady(true);
+    };
 
+    // Run initialization on mount
+    useEffect(() => {
         initialize();
     }, [isLoginPage]);
+
+    // Show error screen if error occurs
+    if (error) {
+        return (
+            <View style={{ flex: 1, backgroundColor: Colors.accent }}>
+                <ErrorScreen
+                    error={error}
+                    onRetry={() => {
+                        setError(null);
+                        setIsReady(false);
+                        // Re-run initialization
+                        initialize();
+                    }}
+                />
+            </View>
+        );
+    }
 
     // Show loading screen while initializing
     if (!isReady) {

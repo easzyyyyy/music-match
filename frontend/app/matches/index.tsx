@@ -179,11 +179,7 @@ export default function MatchesPage() {
 
     if (error) {
         return (
-            <ErrorScreen
-                error={error}
-                onRetry={() => fetchMatchesChats(0)}
-                onLogout={handleLogout}
-            />
+            <ErrorScreen error={error} onRetry={() => fetchMatchesChats(0)} />
         );
     }
 

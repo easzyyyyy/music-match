@@ -1,15 +1,22 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
+import { clearToken } from '@/lib/session';
 import { LogoutButton } from '@/components/LogoutButton';
 import { Colors } from '@/constants/theme';
 
 interface ErrorScreenProps {
     error: string;
     onRetry?: () => void;
-    onLogout: () => void;
 }
 
-export function ErrorScreen({ error, onRetry, onLogout }: ErrorScreenProps) {
+export function ErrorScreen({ error, onRetry }: ErrorScreenProps) {
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        await clearToken();
+        router.replace('/login');
+    };
     // Determine error type and messaging
     const getErrorUI = () => {
         if (error.includes('auth') || error.includes('token')) {
@@ -121,7 +128,7 @@ export function ErrorScreen({ error, onRetry, onLogout }: ErrorScreenProps) {
                     alignItems: 'center',
                 }}
             >
-                <LogoutButton onPress={onLogout} />
+                <LogoutButton onPress={handleLogout} />
             </View>
         </View>
     );

@@ -32,7 +32,6 @@ export default function ProfilePage() {
             <ErrorScreen
                 error={error}
                 onRetry={() => window.location.reload()}
-                onLogout={handleLogout}
             />
         );
     }
