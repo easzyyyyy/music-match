@@ -1,5 +1,6 @@
 const axios = require('axios');
 const { getMockSpotifyData } = require('@/lib/mocks/spotifyMock');
+const User = require('@/models/User');
 
 const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
 
@@ -102,7 +103,7 @@ async function spotifyRequest(user, path, params = {}) {
                 // Check if a refresh is already in progress for this user
                 if (refreshLocks.has(userId)) {
                     await refreshLocks.get(userId);
-                    await user.reload();
+                    user = await User.findById(user._id);
                 } else {
                     const refreshPromise = refreshSpotifyAccessToken(
                         user
