@@ -6,12 +6,14 @@ import { getToken } from '@/lib/session';
 import { decodeJWT } from '@/lib/jwt';
 import { Loading } from '@/components/Loading';
 import { SwipeContainer } from '@/components/SwipeContainer';
+import { ErrorScreen } from '@/components/ErrorScreen';
 import { useMatchNotifications } from '@/hooks/useMatchNotifications';
 
 export default function HomePage() {
     const [token, setToken] = useState<string | null>(null);
     const [userId, setUserId] = useState<string | null>(null);
     const [isReady, setIsReady] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     // Initialize: extract user ID from token for WebSocket notifications
     useEffect(() => {
@@ -44,10 +46,15 @@ export default function HomePage() {
         return <Loading />;
     }
 
+    if (error) {
+        return <ErrorScreen error={error} onRetry={() => setError(null)} />;
+    }
+
     return (
         <View className="flex-1">
             <SwipeContainer
                 authToken={token}
+                onError={setError}
                 onNoMoreCards={() => {
                     console.log('No more profiles to swipe');
                 }}

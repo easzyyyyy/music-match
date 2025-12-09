@@ -8,6 +8,7 @@ import { Match, fetchMatches, recordSwipe } from '@/lib/matchesService';
 interface SwipeContainerProps {
     authToken: string;
     onNoMoreCards?: () => void;
+    onError?: (error: string) => void;
 }
 
 const { width, height } = Dimensions.get('window');
@@ -19,11 +20,11 @@ const PREFETCH_THRESHOLD = 3; // Start prefetch when 3 cards remaining
 export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     authToken,
     onNoMoreCards,
+    onError,
 }) => {
     // State management
     const [cards, setCards] = useState<Match[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [hasMore, setHasMore] = useState(false);
 
     // Refs to avoid stale closures in Swiper callbacks
@@ -65,7 +66,6 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
             if (isInitial) {
                 setLoading(true);
             }
-            setError(null);
 
             const response = await fetchMatches(PAGE_SIZE);
             const newCards = response.matches;
@@ -89,11 +89,13 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
         } catch (err) {
             const errorMessage =
                 err instanceof Error ? err.message : 'Failed to load matches';
-            setError(errorMessage);
+            if (onError) {
+                onError(errorMessage);
+            }
             setLoading(false);
             prefetchInProgressRef.current = false;
         }
-    }, []);
+    }, [onError]);
 
     // Load initial matches on mount
     useEffect(() => {
@@ -166,19 +168,8 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     // Loading state
     if (loading) return <Loading />;
 
-    // Error state
-    if (error) {
-        return (
-            <View className="flex-1 justify-center items-center">
-                <Text className="text-red-500 text-lg text-center px-4">
-                    {error}
-                </Text>
-            </View>
-        );
-    }
-
     // Empty state
-    if (cards.length === 0) {
+    if (cardsRef.current.length === 0) {
         return (
             <View className="flex-1 justify-center items-center">
                 <Text className="text-gray-500 text-lg">No more profiles</Text>
