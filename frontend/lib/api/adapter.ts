@@ -29,8 +29,6 @@ export async function requestBackend<T = any>(
             ...options,
         });
 
-        console.log(res);
-
         // Handle Spotify refresh token expiration error from backend
         if (res.data?.code === 'SPOTIFY_REFRESH_EXPIRED') {
             await clearToken();

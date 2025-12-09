@@ -6,6 +6,11 @@ const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
 // Track ongoing token refreshes to prevent parallel saves
 const refreshLocks = new Map();
 
+// Helper function to delay execution
+function delay(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 // Refresh expired Spotify token using refresh token
 async function refreshSpotifyAccessToken(user) {
     try {
@@ -127,6 +132,21 @@ async function spotifyRequest(user, path, params = {}) {
                 console.error('Token refresh failed:', refreshErr.message);
                 throw refreshErr;
             }
+        }
+
+        // If rate limited (429), wait and retry
+        if (err.response?.status === 429) {
+            const retryAfter = err.response.headers['retry-after'];
+            const delayMs = retryAfter ? parseInt(retryAfter) * 1000 : 1000; // Default to 1 second if no header
+            console.log(`Rate limited, retrying after ${delayMs}ms`);
+            await delay(delayMs);
+            // Retry the request once
+            const res = await makeSpotifyApiCall(
+                user.spotifyAccessToken,
+                path,
+                params
+            );
+            return res.data;
         }
 
         console.error('Spotify API error:', err.response?.data || err.message);
