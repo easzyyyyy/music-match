@@ -45,25 +45,6 @@
 
 ---
 
-## 🐛 POTENTIAL BUGS
-
-### ✅ [P1] A. Race condition on pagination
-
-**File**: `frontend/components/SwipeContainer.tsx` (line ~128)
-**Description**: 2 rapid swipes can bypass the prefetchInProgressRef flag
-
--   Flag set synchronously but loadMatches() async
--   **Solutions**:
-    1. Debounce on handleIndexChange (200-300ms)
-    2. Async mutex/semaphore
-    3. React state instead of ref
-    4. Deduplication in loadMatches()
--   **Effort**: 2h
--   **Impact**: 🟡 Medium - Rare but possible
--   **Recommendation**: ⚠️ Implement debounce
-
----
-
 ## 🗑️ DEAD CODE
 
 ### ✅ [P2] Unused SwipeSession model
@@ -84,11 +65,10 @@
 | Priority | File                  | TODO               | Effort | Impact   |
 | -------- | --------------------- | ------------------ | ------ | -------- |
 | 🔴 P0    | matches.js            | Cache SwipeSession | 4h     | Critical |
-| 🟡 P1    | SwipeContainer.tsx    | Race condition     | 2h     | Medium   |
 | 🟡 P1    | compatibilityScore.js | Optimize API calls | 2h     | Medium   |
 
 **Total critical effort (P0)**: ~4h
-**Total recommended effort (P0-P3)**: ~6h
+**Total recommended effort (P0-P3)**: ~4h
 
 ---
 
