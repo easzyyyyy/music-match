@@ -253,12 +253,7 @@ router.post('/swipe', authMiddleware, async (req, res, next) => {
         }
 
         // Prevent self-swipe
-        // Fix: Always compare ObjectIds using .equals() for consistency
-        if (
-            mongoose.Types.ObjectId(userId).equals(
-                mongoose.Types.ObjectId(targetUserId)
-            )
-        ) {
+        if (userId === targetUserId) {
             return res
                 .status(400)
                 .json({ message: 'Cannot swipe on yourself' });
