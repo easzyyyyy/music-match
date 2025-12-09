@@ -64,7 +64,7 @@ export default function MatchesPage() {
             setLoading(true);
             setError(null);
             const data = await requestBackend(
-                `/matches/confirmed?page=${page}&pageSize=10`
+                `/matches/chats?page=${page}&pageSize=10`
             );
 
             if (!data) {

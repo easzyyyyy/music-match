@@ -61,19 +61,6 @@
 
 ---
 
-### ✅ [P3] E. Chat nomenclature consistency for /matches/confirmed
-
-**File**: `backend/routes/matches.js` (line ~293)
-**Description**: The `/matches/confirmed` endpoint is used to retrieve validated matches for chat
-
--   Frontend uses `fetchMatchesChats()` which calls this endpoint
--   **Proposal**: Rename to `/matches/chats` for semantic consistency
--   **Impact**: 🟢 Low - Developer UX improvement
--   **Effort**: 1h (endpoint change + frontend update)
--   **Recommendation**: ⏸️ Optional - nomenclature consistency
-
----
-
 ## 🐛 POTENTIAL BUGS
 
 ### ✅ [P1] A. Race condition on pagination
@@ -110,16 +97,15 @@
 
 ## 📊 PRIORITIES SUMMARY
 
-| Priority | File                  | TODO                          | Effort | Impact   |
-| -------- | --------------------- | ----------------------------- | ------ | -------- |
-| 🔴 P0    | matches.js            | Cache SwipeSession            | 4h     | Critical |
-| 🟡 P1    | SwipeContainer.tsx    | Race condition                | 2h     | Medium   |
-| 🟡 P1    | compatibilityScore.js | Optimize API calls            | 2h     | Medium   |
-| 🟢 P3    | matches.js            | Chat nomenclature consistency | 1h     | Low      |
-| 🟢 P3    | Match.js              | Tests for pre-save hook       | 2h     | Low      |
+| Priority | File                  | TODO                    | Effort | Impact   |
+| -------- | --------------------- | ----------------------- | ------ | -------- |
+| 🔴 P0    | matches.js            | Cache SwipeSession      | 4h     | Critical |
+| 🟡 P1    | SwipeContainer.tsx    | Race condition          | 2h     | Medium   |
+| 🟡 P1    | compatibilityScore.js | Optimize API calls      | 2h     | Medium   |
+| 🟢 P3    | Match.js              | Tests for pre-save hook | 2h     | Low      |
 
 **Total critical effort (P0)**: ~4h
-**Total recommended effort (P0-P3)**: ~9h
+**Total recommended effort (P0-P3)**: ~8h
 
 ---
 
