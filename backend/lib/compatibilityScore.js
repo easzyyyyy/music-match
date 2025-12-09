@@ -1,18 +1,9 @@
 const User = require('@/models/User');
-const { spotifyRequest } = require('@/lib/spotifyRequest');
 
 /**
- * Fetch user's music data from Spotify API
- * Fetches top 20 artists, top 50 tracks, and extracts 5 most frequent genres
- *
- * TODO: PERFORMANCE - Optimize Spotify API calls
- *       Currently makes 2 API calls per user for each compatibility calculation
- *       With 100 users, this results in 200 Spotify API calls per match page
- *       Potential solutions:
- *       1. Cache user music data in User model or separate collection
- *       2. Implement background job to refresh music data periodically (weekly)
- *       3. Use SwipeSession scoreCache to avoid recalculating compatibility
- *       Impact: High - affects every /matches request performance
+ * Fetch user's music data from cached Spotify data
+ * Uses stored top 20 artists, top 50 tracks, and top 5 genres
+ * Throws error if no cached data available
  *
  * @param {string} userId - User's MongoDB ID
  * @returns {Object} Object containing artists (20), tracks (50), and genres (top 5) arrays
@@ -20,41 +11,18 @@ const { spotifyRequest } = require('@/lib/spotifyRequest');
 async function fetchUserMusicData(userId) {
     const user = await User.findById(userId);
     if (!user) throw new Error(`User ${userId} not found`);
-    if (!user.spotifyAccessToken)
-        throw new Error(`User ${userId} missing Spotify access token`);
 
-    // Fetch top 20 artists and top 50 tracks (long_term period)
-    const [topArtistsRes, topTracksRes] = await Promise.all([
-        spotifyRequest(user, '/me/top/artists', {
-            limit: 20,
-            time_range: 'long_term',
-            offset: 0,
-        }),
-        spotifyRequest(user, '/me/top/tracks', {
-            limit: 50,
-            time_range: 'long_term',
-            offset: 0,
-        }),
-    ]);
+    // Use cached data if available
+    if (user.spotifyData) {
+        return {
+            artists: user.spotifyData.topArtists || [],
+            tracks: user.spotifyData.topTracks || [],
+            genres: user.spotifyData.topGenres || []
+        };
+    }
 
-    const artists = topArtistsRes.items;
-    const tracks = topTracksRes.items;
-
-    // Extract genres with frequency count from top artists
-    const genreFrequency = new Map();
-    artists.forEach((artist) => {
-        artist.genres?.forEach((genre) => {
-            genreFrequency.set(genre, (genreFrequency.get(genre) || 0) + 1);
-        });
-    });
-
-    // Get top 5 most frequent genres
-    const topGenres = Array.from(genreFrequency.entries())
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
-        .map(([genre]) => genre);
-
-    return { artists, tracks, genres: topGenres };
+    // No cached data available
+    throw new Error(`No cached Spotify data available for user ${userId}. Data refresh may be in progress.`);
 }
 
 /**

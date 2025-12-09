@@ -14,21 +14,6 @@
 
 ---
 
-### ✅ [P1] B. Optimize multiple Spotify API calls
-
-**File**: `backend/lib/compatibilityScore.js` (line ~8)
-**Description**: Currently 2 API calls per user for each compatibility calculation
-
--   With 100 users → 200 Spotify calls per matches page
--   **Possible solutions**:
-    1. Cache music data in User model
-    2. Background job for periodic refresh (weekly)
-    3. Use SwipeSession scoreCache (linked to TODO A)
--   **Effort**: 2-3h (after cache implementation)
--   **Impact**: 🟡 Medium - Production performance
-
----
-
 ### ✅ [P3] C. Multiple useEffect for sync refs
 
 **File**: `frontend/components/SwipeContainer.tsx` (line ~37)
