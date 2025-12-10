@@ -145,6 +145,7 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
             prefetchInProgressRef.current = true; // Set flag synchronously to prevent race condition
             loadMatches(false);
         } else if (onNoMoreCards) {
+            setCards([]); // Clear
             onNoMoreCards();
         }
     };
