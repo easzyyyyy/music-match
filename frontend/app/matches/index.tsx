@@ -12,7 +12,6 @@ import {
 import { Loading } from '@/components/Loading';
 import { ErrorScreen } from '@/components/ErrorScreen';
 import { ProfileImage } from '@/components/ProfileImage';
-import { useLogout } from '@/hooks/useLogout';
 import { Colors, Fonts } from '@/constants/theme';
 import { requestBackend } from '@/lib/api/adapter';
 
@@ -40,7 +39,6 @@ export default function MatchesPage() {
     const [currentPage, setCurrentPage] = useState(0);
     const [pagination, setPagination] = useState<PaginationInfo | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const handleLogout = useLogout(false);
 
     useEffect(() => {
         fetchMatchesChats(0);

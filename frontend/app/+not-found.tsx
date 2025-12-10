@@ -7,7 +7,7 @@ export default function NotFound() {
     useEffect(() => {
         // Redirect to home immediately
         router.replace("/");
-    }, []);
+    });
 
     return null;
 }

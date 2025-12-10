@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, Text, View } from 'react-native';
+import { TouchableOpacity, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Colors } from '@/constants/theme';
 

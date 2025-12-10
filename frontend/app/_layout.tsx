@@ -1,6 +1,6 @@
 import '@/global.css';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Slot, useSegments, useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,7 +27,7 @@ export default function RootLayout() {
         return Colors.accent;
     };
 
-    const initialize = async () => {
+    const initialize = useCallback(async () => {
         // Initialize auth session handling
         await setupAuthSession();
 
@@ -41,12 +41,12 @@ export default function RootLayout() {
         }
 
         setIsReady(true);
-    };
+    }, [isLoginPage, router]);
 
     // Run initialization on mount
     useEffect(() => {
         initialize();
-    }, [isLoginPage]);
+    }, [isLoginPage, initialize]);
 
     // Show error screen if error occurs
     if (error) {
