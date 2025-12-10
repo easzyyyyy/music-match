@@ -36,15 +36,6 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     const authTokenRef = useRef(authToken); // Always has current auth token
 
     // Sync refs with state changes
-    // TODO: COMPLEXITY - Multiple useEffect for ref syncing
-    //       Currently using 3 separate useEffect hooks to sync refs with state
-    //       This is necessary to avoid stale closures with rn-swiper-list callbacks
-    //       The library captures callbacks once and doesn't re-render them
-    //       Alternative approaches to consider:
-    //       1. Use useReducer to manage all state in one place
-    //       2. Find alternative swiper library with better callback handling
-    //       3. Keep as-is - well documented and working correctly
-    //       Priority: Low - current solution is stable
     useEffect(() => {
         cardsRef.current = cards;
     }, [cards]);
