@@ -25,17 +25,30 @@ async function getViewedUserIds(userId) {
     return viewedIds.map((id) => id.toString());
 }
 
-// Get viewable profiles: all users except self and those already swiped
+// Get viewable profiles: all users except self, those already swiped, and those who refused
 // Returns fresh unseen profiles each time (frontend handles duplicate filtering)
 async function getViewableProfiles(userId) {
-    // Get users already viewed
+    // Get users already viewed (where current user has made a decision)
     const viewedUserIds = await getViewedUserIds(userId);
 
-    // Exclude current user and viewed users
+    // Get users who have refused the current user
+    const refusedMatches = await Match.find({
+        $or: [
+            { user1: userId, overallStatus: 'refused' },
+            { user2: userId, overallStatus: 'refused' },
+        ],
+    }).select('user1 user2');
+
+    const refusedUserIds = refusedMatches.map((m) => {
+        return m.user1.equals(userId) ? m.user2.toString() : m.user1.toString();
+    });
+
+    // Exclude current user, viewed users, and refused users
+    const excludedIds = [userId, ...viewedUserIds, ...refusedUserIds];
+
     const viewableUsers = await User.find({
         _id: {
-            $ne: userId,
-            $nin: viewedUserIds,
+            $nin: excludedIds,
         },
     });
 
@@ -87,7 +100,7 @@ function getPersonalizedMatchStatus(user, currentUserId, matchMap) {
 }
 
 // Record a match/refusal decision
-async function recordSwipeDecision(userId, targetUserId, status, io) {
+async function recordSwipeDecision(userId, targetUserId, status) {
     // Validate inputs
     if (!userId || !targetUserId) {
         throw new Error('Invalid user IDs: userId or targetUserId is null');
@@ -121,8 +134,6 @@ async function recordSwipeDecision(userId, targetUserId, status, io) {
 
         await existingMatch.save();
     }
-
-    return existingMatch;
 }
 
 /**
@@ -204,6 +215,7 @@ router.post('/swipe', authMiddleware, validateUserId, async (req, res, next) => 
             return res.status(400).json({ message: 'Invalid user ID format' });
         }
 
+        // Validate direction
         if (!['left', 'right'].includes(direction)) {
             return res.status(400).json({
                 message: "Invalid direction. Must be 'left' or 'right'",
@@ -226,18 +238,14 @@ router.post('/swipe', authMiddleware, validateUserId, async (req, res, next) => 
         // Map swipe direction to match decision and record
         const status = direction === 'right' ? 'match' : 'refused';
 
-        const io = req.app.get('io');
-        const match = await recordSwipeDecision(
+        // Record the swipe decision
+        await recordSwipeDecision(
             userId,
             targetUserId,
             status,
-            io
         );
 
-        res.json({
-            message: 'Swipe recorded successfully',
-            overallStatus: match.overallStatus,
-        });
+        res.status(200).json({ message: 'Swipe recorded successfully' });
     } catch (err) {
         next(err); // Pass to global error handler
     }
