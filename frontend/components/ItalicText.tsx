@@ -12,7 +12,6 @@ export const ItalicText: React.FC<ItalicTextProps> = ({ children, style }) => (
     <Text
         style={[
             {
-                height: 30,
                 fontSize: 16,
                 color: Colors.white,
                 textAlign: 'center',
@@ -20,9 +19,9 @@ export const ItalicText: React.FC<ItalicTextProps> = ({ children, style }) => (
                 fontStyle: 'italic',
                 ...createTextShadow({
                     color: 'rgba(0, 0, 0, 0.25)',
-                    offsetWidth: 2,
-                    offsetHeight: 2,
-                    radius: 4,
+                    offsetWidth: 1,
+                    offsetHeight: 1,
+                    radius: 2,
                 }),
             },
             style,

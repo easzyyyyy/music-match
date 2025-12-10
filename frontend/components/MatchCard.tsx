@@ -32,7 +32,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({ card }) => (
             </View>
 
             {card.description ? (
-                <ItalicText style={{ marginTop: 8 }}>
+                <ItalicText style={{ marginVertical: 8 }}>
                     {card.description}
                 </ItalicText>
             ) : null}
