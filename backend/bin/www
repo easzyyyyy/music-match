@@ -22,11 +22,6 @@ app.set('port', port);
 var server = http.createServer(app);
 
 /**
- * Attach Socket.io to the server
- */
-app.attachSocket(server);
-
-/**
  * Listen on provided port, on all network interfaces.
  */
 

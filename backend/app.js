@@ -14,14 +14,10 @@ require('module-alias/register');
 // Load .env
 require('dotenv').config();
 
-// Initialize Redis
-const redisClient = require('@/lib/redisClient');
-
 const authRouter = require('@/routes/auth');
 const meRouter = require('@/routes/me');
 const matchesRouter = require('@/routes/matches');
 
-const { initializeSocket } = require('@/lib/socketSetup');
 const errorHandler = require('@/middleware/errorHandler');
 const { refreshOldSpotifyData } = require('@/lib/spotifyDataManager');
 
@@ -60,15 +56,5 @@ mongoose
         });
     })
     .catch((err) => console.error(`❌ MongoDB error: ${err.message}`));
-
-/**
- * Attach Socket.io to the HTTP server
- * This function should be called after creating the HTTP server in bin/www
- */
-app.attachSocket = function (server) {
-    const io = initializeSocket(server);
-    app.set('io', io);
-    return io;
-};
 
 module.exports = app;

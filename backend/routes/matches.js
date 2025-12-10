@@ -6,10 +6,6 @@ const validateUserId = require('@/middleware/validateUserId');
 const User = require('@/models/User');
 const Match = require('@/models/Match');
 const getCompatibilityScore = require('@/lib/compatibilityScore');
-const {
-    notifyMatchAccepted,
-    notifyMatchRefused,
-} = require('@/lib/socketManager');
 
 // Get all viewed users (users the current user has already swiped on)
 // Only includes users where current user has made a decision (status !== 'notAnswered')
@@ -124,26 +120,6 @@ async function recordSwipeDecision(userId, targetUserId, status, io) {
         });
 
         await existingMatch.save();
-    }
-
-    // Notify the other user if there's a match or refusal
-    const otherUserId = existingMatch.user1.equals(userId)
-        ? existingMatch.user2
-        : existingMatch.user1;
-
-    if (existingMatch.overallStatus === 'match') {
-        const currentUser = await User.findById(userId);
-        notifyMatchAccepted(io, otherUserId, {
-            userId: userId,
-            username: currentUser.username,
-            avatar: currentUser.avatar,
-            status: 'match',
-        });
-    } else if (existingMatch.overallStatus === 'refused') {
-        notifyMatchRefused(io, otherUserId, {
-            userId: userId,
-            status: 'refused',
-        });
     }
 
     return existingMatch;

@@ -6,7 +6,6 @@ import { Loading } from '@/components/Loading';
 import { Match, fetchMatches, recordSwipe } from '@/lib/matchesService';
 
 interface SwipeContainerProps {
-    authToken: string;
     onNoMoreCards?: () => void;
     onError?: (error: string) => void;
 }
@@ -18,7 +17,6 @@ const PAGE_SIZE = 10;
 const PREFETCH_THRESHOLD = 3; // Start prefetch when 3 cards remaining
 
 export const SwipeContainer: React.FC<SwipeContainerProps> = ({
-    authToken,
     onNoMoreCards,
     onError,
 }) => {
@@ -33,7 +31,6 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     const prefetchInProgressRef = useRef(false); // Prevents concurrent fetch requests
     const cardsRef = useRef<Match[]>(cards); // Always has current cards array
     const hasMoreRef = useRef(hasMore); // Always has current hasMore flag
-    const authTokenRef = useRef(authToken); // Always has current auth token
 
     // Sync refs with state changes
     useEffect(() => {
@@ -43,10 +40,6 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     useEffect(() => {
         hasMoreRef.current = hasMore;
     }, [hasMore]);
-
-    useEffect(() => {
-        authTokenRef.current = authToken;
-    }, [authToken]);
 
     /**
      * Fetches matches from the backend API
