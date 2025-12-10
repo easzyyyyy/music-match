@@ -12,8 +12,8 @@ npm start
 ## Test Data Commands
 
 ```bash
-npm run seed              # Create 8 test users with matches
-npm run seed:reset        # Reset and create new test data
+npm run seed              # Reset and create 20 test users with matches
+npm run seed:reset-only   # Reset only by removing users and matches
 ```
 
 All test users are isolated from real Spotify users.
@@ -27,5 +27,6 @@ backend/
 ├── routes/              # API endpoints
 ├── lib/                 # Business logic
 ├── middleware/          # Authentication
-└── scripts/             # Test data seeding
+├── scripts/             # Test data seeding
+└── tests/               # Tests
 ```
