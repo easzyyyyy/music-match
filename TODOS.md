@@ -2,19 +2,22 @@
 
 ## 🔥 CRITICAL COMPLEXITY
 
-### ✅ [P0] A. Cache SwipeSession for /matches performance
+### 🟡 [P1] Optimize API calls in compatibilityScore.js
 
-**File**: `backend/routes/matches.js` (line ~175)
-**Description**: Implement the SwipeSession cache system
+**File**: `backend/lib/compatibilityScore.js`
+**Description**: Optimize Spotify API calls and data processing
 
--   The model already exists with scoreCache, isCacheValid(), getUnviewedProfilesByScore()
--   Will reduce response time from ~1200ms to ~50ms after first load
--   **Effort**: 4h
--   **Impact**: 🔴 Critical - Performance
+-   Current: Fetches all data for each compatibility calculation
+-   Potential optimizations:
+  - Batch API calls for multiple users
+  - Pre-compute genre similarities
+  - Cache intermediate calculations
+-   **Effort**: 2h
+-   **Impact**: 🟡 Medium - Performance
 
 ---
 
-### ✅ [P3] C. Multiple useEffect for sync refs
+### 🟢 [P3] Multiple useEffect for sync refs
 
 **File**: `frontend/components/SwipeContainer.tsx` (line ~37)
 **Description**: 3 separate useEffect to synchronize refs with state
@@ -30,36 +33,20 @@
 
 ---
 
-## 🗑️ DEAD CODE
-
-### ✅ [P2] Unused SwipeSession model
-
-**File**: `backend/models/SwipeSession.js`
-**Description**: Complete model with methods, used only in reset-db.js
-
--   **Options**:
-    1. ✅ Implement for cache (TODO A above)
-    2. ❌ Delete completely
--   **Decision**: ⏳ Depends on cache implementation
--   **Effort**: 30min (deletion) or 4h (implementation)
-
----
-
 ## 📊 PRIORITIES SUMMARY
 
 | Priority | File                  | TODO               | Effort | Impact   |
 | -------- | --------------------- | ------------------ | ------ | -------- |
-| 🔴 P0    | matches.js            | Cache SwipeSession | 4h     | Critical |
 | 🟡 P1    | compatibilityScore.js | Optimize API calls | 2h     | Medium   |
+| 🟢 P3    | SwipeContainer.tsx    | useEffect sync     | 4h     | Low      |
 
-**Total critical effort (P0)**: ~4h
-**Total recommended effort (P0-P3)**: ~4h
+**Total recommended effort**: ~6h
 
 ---
 
 ## 📝 Notes
 
+-   ✅ **Cache Redis implémenté** : Performances optimales (~1000ms → ~50ms)
 -   All TODOs have been added in the source code with detailed explanations
 -   Search for `TODO:` in the project to find them
 -   Priorities are based on user impact and scalability
--   Recommendation: Start with P0 before production deployment

@@ -1,4 +1,5 @@
-const User = require('@/models/User');
+const redisClient = require('@/lib/redisClient');
+const { ensureSpotifyDataCached } = require('@/lib/spotifyDataCache');
 
 /**
  * Fetch user's music data from cached Spotify data
@@ -9,20 +10,16 @@ const User = require('@/models/User');
  * @returns {Object} Object containing artists (20), tracks (50), and genres (top 5) arrays
  */
 async function fetchUserMusicData(userId) {
-    const user = await User.findById(userId);
-    if (!user) throw new Error(`User ${userId} not found`);
-
-    // Use cached data if available
-    if (user.spotifyData) {
-        return {
-            artists: user.spotifyData.topArtists || [],
-            tracks: user.spotifyData.topTracks || [],
-            genres: user.spotifyData.topGenres || []
-        };
+    const spotifyData = await ensureSpotifyDataCached(userId);
+    if (!spotifyData) {
+        throw new Error(`No cached Spotify data available for user ${userId}. Data refresh may be in progress.`);
     }
 
-    // No cached data available
-    throw new Error(`No cached Spotify data available for user ${userId}. Data refresh may be in progress.`);
+    return {
+        artists: spotifyData.topArtists?.map(id => ({ id })) || [],
+        tracks: spotifyData.topTracks?.map(id => ({ id })) || [],
+        genres: spotifyData.topGenres || []
+    };
 }
 
 /**
@@ -133,6 +130,15 @@ function calculateGenreSimilarity(genres1, genres2) {
  * @returns {number} Final compatibility score between 0 and 1
  */
 async function getCompatibilityScore(userId1, userId2) {
+    // Ensure consistent key order
+    const key = userId1 < userId2 ? `${userId1}:${userId2}` : `${userId2}:${userId1}`;
+
+    // Check cache
+    const cachedScore = await redisClient.get(`compat:${key}`);
+    if (cachedScore) {
+        return parseFloat(cachedScore);
+    }
+
     // Fetch both users' music data in parallel
     const [user1Data, user2Data] = await Promise.all([
         fetchUserMusicData(userId1),
@@ -156,6 +162,9 @@ async function getCompatibilityScore(userId1, userId2) {
     // Weighted combination: 25% artists + 5% tracks + 70% genres
     const finalScore =
         0.25 * artistScore + 0.05 * trackScore + 0.7 * genreScore;
+
+    // Cache the score (expire in 1 hour)
+    await redisClient.setEx(`compat:${key}`, 3600, finalScore.toString());
 
     return finalScore;
 }

@@ -14,6 +14,9 @@ require('module-alias/register');
 // Load .env
 require('dotenv').config();
 
+// Initialize Redis
+const redisClient = require('@/lib/redisClient');
+
 const authRouter = require('@/routes/auth');
 const meRouter = require('@/routes/me');
 const matchesRouter = require('@/routes/matches');
