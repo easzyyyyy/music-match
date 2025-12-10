@@ -6,6 +6,7 @@ const validateUserId = require('@/middleware/validateUserId');
 const User = require('@/models/User');
 const Match = require('@/models/Match');
 const getCompatibilityScore = require('@/lib/compatibilityScore');
+const { ensureSpotifyDataCached } = require('@/lib/spotifyDataCache');
 
 // Get all viewed users (users the current user has already swiped on)
 // Only includes users where current user has made a decision (status !== 'notAnswered')
@@ -154,6 +155,13 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
         // Get ALL viewable profiles (no limit for proper sorting)
         const allViewableProfiles = await getViewableProfiles(userId);
 
+        // Fetch Spotify data for all profiles in parallel
+        const spotifyDatas = await Promise.all(
+            allViewableProfiles.map((profile) =>
+                ensureSpotifyDataCached(profile._id)
+            )
+        );
+
         // Batch fetch all matches in one query
         const allProfileIds = allViewableProfiles.map((p) => p._id);
         const matchMap = await batchFetchMatches(userId, allProfileIds);
@@ -171,6 +179,9 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
                 userId: profile._id.toString(),
                 username: profile.username,
                 avatar: profile.avatar,
+                description: profile.description || '',
+                topTracks: spotifyDatas[index]?.top5Tracks || [],
+                topArtists: spotifyDatas[index]?.top5Artists || [],
                 score: scores[index],
                 status: getPersonalizedMatchStatus(profile, userId, matchMap),
             };

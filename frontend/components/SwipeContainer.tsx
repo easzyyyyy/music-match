@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Image, Dimensions } from 'react-native';
+import { View, Text, Dimensions } from 'react-native';
 import { Swiper } from 'rn-swiper-list';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Loading } from '@/components/Loading';
 import { Match, fetchMatches, recordSwipe } from '@/lib/matchesService';
+import { MatchCard } from '@/components/MatchCard';
 
 interface SwipeContainerProps {
     onNoMoreCards?: () => void;
@@ -170,39 +171,7 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     /**
      * Renders a single match card with user info and compatibility score
      */
-    const renderCard = (card: Match) => (
-        <View
-            className="flex-1 rounded-3xl overflow-hidden"
-            style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
-        >
-            <View className="flex-1 bg-gray-200">
-                {card.avatar ? (
-                    <Image
-                        source={{ uri: card.avatar }}
-                        className="w-full h-full"
-                        resizeMode="cover"
-                    />
-                ) : (
-                    <View className="flex-1 bg-gray-300 justify-center items-center">
-                        <Text className="text-gray-500 text-lg">No photo</Text>
-                    </View>
-                )}
-            </View>
-
-            <View className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
-                <View className="flex-row items-center justify-between">
-                    <View className="flex-1">
-                        <Text className="text-3xl font-bold text-white">
-                            {card.username}
-                        </Text>
-                        <Text className="text-xl text-blue-300 font-semibold mt-1">
-                            {(card.score * 100).toFixed(1)}% Match
-                        </Text>
-                    </View>
-                </View>
-            </View>
-        </View>
-    );
+    const renderCard = (card: Match) => <MatchCard card={card} />;
 
     // Overlay shown when swiping right (like)
     const OverlayLabelRight = () => (

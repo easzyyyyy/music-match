@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, ActivityIndicator, Text } from 'react-native';
-import { Colors, Fonts } from '@/constants/theme';
-import { createTextShadow } from '@/lib/textShadow';
+import { View, ActivityIndicator } from 'react-native';
+import { Colors } from '@/constants/theme';
+import { ItalicText } from '@/components/ItalicText';
 
 const loadingMessages = [
     '🎵 Matchmaking musical in progress...',
@@ -35,24 +35,7 @@ export function Loading({ size = 'large', message }: LoadingProps) {
             }}
         >
             <ActivityIndicator size={size} color={Colors.white} />
-            <Text
-                style={{
-                    marginTop: 16,
-                    fontSize: 16,
-                    color: Colors.white,
-                    textAlign: 'center',
-                    fontFamily: Fonts.sans,
-                    fontWeight: '600',
-                    ...createTextShadow({
-                        color: 'rgba(0, 0, 0, 0.25)',
-                        offsetWidth: 2,
-                        offsetHeight: 2,
-                        radius: 4,
-                    }),
-                }}
-            >
-                {randomMessage}
-            </Text>
+            <ItalicText style={{ marginTop: 16 }}>{randomMessage}</ItalicText>
         </View>
     );
 }

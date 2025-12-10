@@ -4,6 +4,9 @@ export interface Match {
     userId: string;
     username: string;
     avatar: string;
+    description: string;
+    topTracks: any[];
+    topArtists: any[];
     score: number;
     status: 'notAnswered' | 'pending' | 'match' | 'refused' | null;
 }

@@ -1,18 +1,18 @@
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Loading } from '@/components/Loading';
 import { UsernameDisplay } from '@/components/UsernameDisplay';
-import { EditableText } from '@/components/EditableText';
 import { EditableModal } from '@/components/EditableModal';
 import { TopList } from '@/components/TopList';
 import { LogoutButton } from '@/components/LogoutButton';
 import { ErrorScreen } from '@/components/ErrorScreen';
+import { ItalicText } from '@/components/ItalicText';
+import { EditIcon } from '@/components/icons/EditIcon';
 import { useUser } from '@/context/UserContext';
 import { useLogout } from '@/hooks/useLogout';
 import { useEditField } from '@/hooks/useEditField';
 import { updateUserDescription } from '@/lib/matchesService';
 import { Colors } from '@/constants/theme';
-import { createTextShadow } from '@/lib/textShadow';
 
 export default function ProfilePage() {
     const { user, topTracks, topArtists, loading, error, updateUserContext } =
@@ -56,25 +56,17 @@ export default function ProfilePage() {
                     <UsernameDisplay username={user?.username} />
 
                     {/* Editable User Description */}
-                    <EditableText
-                        text={description.value}
-                        onEdit={description.open}
-                        align="center"
-                        size="base"
-                        color={Colors.white}
+                    <TouchableOpacity
+                        onPress={description.open}
                         style={{
-                            marginTop: 8,
-                            fontWeight: '400',
-                            fontStyle: 'italic',
-                            lineHeight: 18,
-                            ...createTextShadow({
-                                color: 'rgba(0, 0, 0, 0.25)',
-                                offsetWidth: 2,
-                                offsetHeight: 2,
-                                radius: 4,
-                            }),
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 8,
                         }}
-                    />
+                    >
+                        <ItalicText>{description.value}</ItalicText>
+                        <EditIcon size={20} color={Colors.primary} />
+                    </TouchableOpacity>
                 </View>
 
                 <View className="flex-row gap-4 my-4">
