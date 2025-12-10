@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Dimensions } from 'react-native';
+import { View, Text } from 'react-native';
 import { Swiper } from 'rn-swiper-list';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Loading } from '@/components/Loading';
@@ -11,9 +11,6 @@ interface SwipeContainerProps {
     onError?: (error: string) => void;
 }
 
-const { width, height } = Dimensions.get('window');
-const CARD_WIDTH = width * 0.9;
-const CARD_HEIGHT = height * 0.7;
 const PAGE_SIZE = 10;
 const PREFETCH_THRESHOLD = 3; // Start prefetch when 3 cards remaining
 
@@ -198,8 +195,10 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
                     onIndexChange={handleIndexChange}
                     onSwipedAll={handleSwipedAll}
                     cardStyle={{
-                        width: CARD_WIDTH,
-                        height: CARD_HEIGHT,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        width: '95%',
+                        height: '95%',
                         borderRadius: 24,
                     }}
                     OverlayLabelRight={OverlayLabelRight}
