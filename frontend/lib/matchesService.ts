@@ -61,7 +61,13 @@ export function getStatusDisplay(status: StatusType) {
     }
 }
 
-// Check if user has made a decision
-export function isDecided(status: StatusType): boolean {
-    return status !== null && status !== 'notAnswered';
+// Update user description
+export async function updateUserDescription(
+    description: string
+): Promise<string> {
+    const res = await requestBackend('/me/description', {
+        method: 'PUT',
+        data: { description },
+    });
+    return res.description;
 }

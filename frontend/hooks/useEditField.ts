@@ -1,14 +1,59 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-export function useEditField(initialValue: string = '') {
-    const [value, setValue] = useState(initialValue);
+export function useEditField(
+    defaultValue: string = '',
+    fetchFn?: () => Promise<string>,
+    saveFn?: (value: string) => Promise<void>
+) {
+    const [value, setValue] = useState(defaultValue);
+    const [editValue, setEditValue] = useState('');
     const [isModalVisible, setIsModalVisible] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    // Update value when defaultValue changes
+    useEffect(() => {
+        setValue(defaultValue);
+    }, [defaultValue]);
+
+    // Fetch initial value if fetchFn provided
+    useEffect(() => {
+        if (fetchFn) {
+            fetchFn().then(setValue).catch(console.error);
+        }
+    }, [fetchFn]);
+
+    const open = () => {
+        setEditValue(value);
+        setIsModalVisible(true);
+    };
+
+    const close = () => {
+        setIsModalVisible(false);
+    };
+
+    const save = async () => {
+        if (saveFn) {
+            setLoading(true);
+            try {
+                await saveFn(editValue);
+                setValue(editValue);
+                setIsModalVisible(false);
+            } finally {
+                setLoading(false);
+            }
+        } else {
+            setIsModalVisible(false);
+        }
+    };
 
     return {
         value,
-        setValue,
+        editValue,
+        setEditValue,
         isModalVisible,
-        open: () => setIsModalVisible(true),
-        close: () => setIsModalVisible(false),
+        loading,
+        open,
+        close,
+        save,
     };
 }

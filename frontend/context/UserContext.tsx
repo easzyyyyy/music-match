@@ -6,15 +6,12 @@ import React, {
     ReactNode,
 } from 'react';
 import { getToken, addTokenListener } from '@/lib/session';
-import {
-    fetchSpotifyUser,
-    fetchSpotifyTopArtists,
-    fetchSpotifyTopTracks,
-} from '@/lib/api/spotify';
+import { fetchSpotifyUser } from '@/lib/api/spotify';
 
 export type SpotifyUser = {
-    display_name: string;
+    username: string;
     avatar?: string;
+    description?: string;
     [key: string]: any;
 };
 
@@ -37,6 +34,7 @@ type UserContextType = {
     topArtists: Artist[];
     loading: boolean;
     error: string | null;
+    updateUserContext: (updates: Partial<SpotifyUser>) => void;
 };
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -47,6 +45,10 @@ export function UserProvider({ children }: { children: ReactNode }) {
     const [topArtists, setTopArtists] = useState<Artist[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    const updateUserContext = (updates: Partial<SpotifyUser>) => {
+        setUser((prev) => (prev ? { ...prev, ...updates } : null));
+    };
 
     const loadUserData = async () => {
         try {
@@ -69,34 +71,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
             if (!userData) {
                 throw new Error('Failed to fetch user profile');
             }
-            setUser(userData);
 
-            // Fetch top tracks
-            const trackData = await fetchSpotifyTopTracks();
-            if (trackData) {
-                setTopTracks(
-                    trackData.items.map((item: any) => ({
-                        id: item.id,
-                        name: item.name,
-                        artists: item.artists
-                            .map((a: any) => a.name)
-                            .join(', '),
-                        image: item.image,
-                    }))
-                );
-            }
+            setUser({
+                username: userData.username,
+                avatar: userData.avatar,
+                description: userData.description,
+            });
 
-            // Fetch top artists
-            const artistData = await fetchSpotifyTopArtists();
-            if (artistData) {
-                setTopArtists(
-                    artistData.items.map((item: any) => ({
-                        id: item.id,
-                        name: item.name,
-                        image: item.image,
-                    }))
-                );
-            }
+            setTopTracks(userData.topTracks);
+            setTopArtists(userData.topArtists);
 
             setLoading(false);
         } catch (err) {
@@ -121,7 +104,14 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
     return (
         <UserContext.Provider
-            value={{ user, topTracks, topArtists, loading, error }}
+            value={{
+                user,
+                topTracks,
+                topArtists,
+                loading,
+                error,
+                updateUserContext,
+            }}
         >
             {children}
         </UserContext.Provider>

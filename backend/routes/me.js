@@ -9,56 +9,46 @@ const { ensureSpotifyDataCached } = require('@/lib/spotifyDataCache');
 // GET /me - user profile
 router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
     try {
-        const userId = req.user.userId;
-
         const user = await User.findById(req.user.userId);
         if (!user) return res.status(404).json({ message: 'User not found' });
+
+        const spotifyData = await ensureSpotifyDataCached(req.user.userId);
 
         res.json({
             username: user.username,
             avatar: user.avatar,
+            description: user.description || '',
+            topTracks: spotifyData?.top5Tracks || [],
+            topArtists: spotifyData?.top5Artists || [],
         });
     } catch (err) {
         next(err);
     }
 });
 
-// GET /me/top-tracks - user's top tracks from cached Spotify data
-router.get(
-    '/top-tracks',
+// PUT /me/description - update user's description
+router.put(
+    '/description',
     authMiddleware,
     validateUserId,
     async (req, res, next) => {
         try {
-            const userId = req.user.userId;
+            const { description } = req.body;
 
-            const spotifyData = await ensureSpotifyDataCached(req.user.userId);
-            if (!spotifyData || !spotifyData.top5Tracks) {
-                return res.json({ items: [] });
+            if (typeof description !== 'string' || description.length > 200) {
+                return res.status(400).json({ message: 'Invalid description' });
             }
 
-            res.json({ items: spotifyData.top5Tracks });
-        } catch (err) {
-            next(err);
-        }
-    }
-);
+            const user = await User.findByIdAndUpdate(
+                req.user.userId,
+                { description },
+                { new: true }
+            );
 
-// GET /me/top-artists - user's top artists from cached Spotify data
-router.get(
-    '/top-artists',
-    authMiddleware,
-    validateUserId,
-    async (req, res, next) => {
-        try {
-            const userId = req.user.userId;
+            if (!user)
+                return res.status(404).json({ message: 'User not found' });
 
-            const spotifyData = await ensureSpotifyDataCached(req.user.userId);
-            if (!spotifyData || !spotifyData.top5Artists) {
-                return res.json({ items: [] });
-            }
-
-            res.json({ items: spotifyData.top5Artists });
+            res.json({ description: user.description });
         } catch (err) {
             next(err);
         }

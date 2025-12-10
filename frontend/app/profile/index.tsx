@@ -10,15 +10,27 @@ import { ErrorScreen } from '@/components/ErrorScreen';
 import { useUser } from '@/context/UserContext';
 import { useLogout } from '@/hooks/useLogout';
 import { useEditField } from '@/hooks/useEditField';
+import { updateUserDescription } from '@/lib/matchesService';
 import { Colors } from '@/constants/theme';
 import { createTextShadow } from '@/lib/textShadow';
 
 export default function ProfilePage() {
-    const { user, topTracks, topArtists, loading, error } = useUser();
+    const { user, topTracks, topArtists, loading, error, updateUserContext } =
+        useUser();
     const handleLogout = useLogout(false);
     const description = useEditField(
         user?.description ||
-            'Discover your musical soulmate! Swipe through profiles, find your perfect harmony, and connect with people who share your passion for music.'
+            'Discover your musical soulmate! Swipe through profiles, find your perfect harmony, and connect with people who share your passion for music.',
+        undefined,
+        async (newDescription: string) => {
+            try {
+                await updateUserDescription(newDescription);
+                updateUserContext({ description: newDescription });
+            } catch (err) {
+                console.error('Failed to save description:', err);
+                throw err; // Re-throw to let the hook handle the error
+            }
+        }
     );
 
     // Loading screen
@@ -83,10 +95,10 @@ export default function ProfilePage() {
             <EditableModal
                 visible={description.isModalVisible}
                 title="Edit Description"
-                value={description.value}
-                onChange={description.setValue}
+                value={description.editValue}
+                onChange={description.setEditValue}
                 onClose={description.close}
-                onSave={description.close}
+                onSave={description.save}
                 placeholder="Enter your description..."
                 multiline
                 maxLength={200}
