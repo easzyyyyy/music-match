@@ -62,7 +62,7 @@ Summary:
 
 Next steps:
   1. Test users are marked with isTestUser: true
-  2. Use npm run seed:reset to reset before next test
+  2. Use npm run seed:reset-only to reset before next test
   3. All test data is isolated from real users
         `);
 

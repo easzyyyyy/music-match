@@ -107,8 +107,8 @@ Scores are computed on-demand from Spotify API using stored user credentials. Da
 
 ```bash
 cd backend
-npm run seed              # Create 20 test users with realistic music profiles
-npm run seed:reset        # Reset database and reseed
+npm run seed              # Reset and create 20 test users with matches
+npm run seed:reset-only   # Reset only by removing users and matches
 ```
 
 Test users are distributed across 4 music profiles (rap-fr-mainstream, rap-us-drill, french-variety, mixed-eclectic) to ensure realistic compatibility scores.
