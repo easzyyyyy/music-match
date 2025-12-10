@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const router = express.Router();
 const authMiddleware = require('@/middleware/auth');
+const validateUserId = require('@/middleware/validateUserId');
 const User = require('@/models/User');
 const Match = require('@/models/Match');
 const getCompatibilityScore = require('@/lib/compatibilityScore');
@@ -153,7 +154,7 @@ async function recordSwipeDecision(userId, targetUserId, status, io) {
  */
 
 // GET /matches - Get next batch of matches
-router.get('/', authMiddleware, async (req, res, next) => {
+router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
     try {
         const userId = req.user.userId;
 
@@ -210,7 +211,7 @@ router.get('/', authMiddleware, async (req, res, next) => {
 });
 
 // POST /matches/swipe - Record a swipe decision
-router.post('/swipe', authMiddleware, async (req, res, next) => {
+router.post('/swipe', authMiddleware, validateUserId, async (req, res, next) => {
     try {
         const { targetUserId, direction } = req.body;
         const userId = req.user.userId;
@@ -268,7 +269,7 @@ router.post('/swipe', authMiddleware, async (req, res, next) => {
 
 // GET /matches/chats - Get all confirmed/validated matches
 // TODO: Optimize - currently loads all matches in memory. Consider adding pagination or limit if users have many matches
-router.get('/chats', authMiddleware, async (req, res, next) => {
+router.get('/chats', authMiddleware, validateUserId, async (req, res, next) => {
     try {
         const userId = req.user.userId;
 
