@@ -24,8 +24,8 @@ router.get('/', authMiddleware, async (req, res, next) => {
 router.get('/top-tracks', authMiddleware, async (req, res, next) => {
     try {
         const spotifyData = await ensureSpotifyDataCached(req.user.userId);
-        if (!spotifyData || !spotifyData.top5Tracks || spotifyData.top5Tracks.length === 0) {
-            return res.status(404).json({ message: 'Spotify data not available' });
+        if (!spotifyData || !spotifyData.top5Tracks) {
+            return res.json({ items: [] });
         }
 
         res.json({ items: spotifyData.top5Tracks });
@@ -38,8 +38,8 @@ router.get('/top-tracks', authMiddleware, async (req, res, next) => {
 router.get('/top-artists', authMiddleware, async (req, res, next) => {
     try {
         const spotifyData = await ensureSpotifyDataCached(req.user.userId);
-        if (!spotifyData || !spotifyData.top5Artists || spotifyData.top5Artists.length === 0) {
-            return res.status(404).json({ message: 'Spotify data not available' });
+        if (!spotifyData || !spotifyData.top5Artists) {
+            return res.json({ items: [] });
         }
 
         res.json({ items: spotifyData.top5Artists });

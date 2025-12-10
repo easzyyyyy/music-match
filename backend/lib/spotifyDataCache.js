@@ -13,7 +13,6 @@ async function ensureSpotifyDataCached(userId) {
     // Try Redis first
     const cachedData = await redisClient.get(cacheKey);
     if (cachedData) {
-        console.log("used cache");
         return JSON.parse(cachedData);
     }
 
