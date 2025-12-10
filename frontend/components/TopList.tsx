@@ -51,7 +51,7 @@ export function TopList({ title, items }: TopListProps) {
                     paddingVertical: 8,
                 }}
             >
-                {items.map((item, index) => (
+                {items.map((item) => (
                     <View
                         key={item.id}
                         style={{

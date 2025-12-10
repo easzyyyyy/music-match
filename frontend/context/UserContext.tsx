@@ -72,7 +72,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
             setUser(userData);
 
             // Fetch top tracks
-            const trackData = await fetchSpotifyTopTracks(5);
+            const trackData = await fetchSpotifyTopTracks();
             if (trackData) {
                 setTopTracks(
                     trackData.items.map((item: any) => ({
@@ -81,19 +81,19 @@ export function UserProvider({ children }: { children: ReactNode }) {
                         artists: item.artists
                             .map((a: any) => a.name)
                             .join(', '),
-                        image: item.album?.images?.[0]?.url || '',
+                        image: item.image,
                     }))
                 );
             }
 
             // Fetch top artists
-            const artistData = await fetchSpotifyTopArtists(5);
+            const artistData = await fetchSpotifyTopArtists();
             if (artistData) {
                 setTopArtists(
-                    artistData.items.map((i: any) => ({
-                        id: i.id,
-                        name: i.name,
-                        image: i.images?.[0]?.url || '',
+                    artistData.items.map((item: any) => ({
+                        id: item.id,
+                        name: item.name,
+                        image: item.image,
                     }))
                 );
             }

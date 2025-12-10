@@ -6,11 +6,11 @@ export async function fetchSpotifyUser() {
 }
 
 // Fetch user top tracks from backend
-export async function fetchSpotifyTopTracks(limit = 5) {
-    return requestBackend(`/me/top-tracks?limit=${limit}`);
+export async function fetchSpotifyTopTracks() {
+    return requestBackend(`/me/top-tracks`);
 }
 
 // Fetch user top artists from backend
-export async function fetchSpotifyTopArtists(limit = 5) {
-    return requestBackend(`/me/top-artists?limit=${limit}`);
+export async function fetchSpotifyTopArtists() {
+    return requestBackend(`/me/top-artists`);
 }

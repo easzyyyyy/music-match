@@ -44,26 +44,21 @@ async function updateSpotifyData(userId) {
         .slice(0, 5)
         .map(([genre]) => genre);
 
-    // Filter topArtists to keep only fields used in frontend and compatibility
-    const filteredTopArtists = topArtists.map((artist) => ({
-        id: artist.id,
-        name: artist.name,
-        images: artist.images,
-        genres: artist.genres,
-    }));
-
-    // Filter topTracks to keep only fields used in frontend
-    const filteredTopTracks = topTracks.map((track) => ({
-        id: track.id,
-        name: track.name,
-        album: { images: track.album?.images },
-        artists: track.artists?.map((artist) => ({ name: artist.name })),
-    }));
-
     // Update user's spotifyData
     user.spotifyData = {
-        topArtists: filteredTopArtists,
-        topTracks: filteredTopTracks,
+        top5Artists: topArtists.slice(0, 5).map((artist) => ({
+            id: artist.id,
+            name: artist.name,
+            image: artist.images?.[0]?.url || '',
+        })),
+        top5Tracks: topTracks.slice(0, 5).map((track) => ({
+            id: track.id,
+            name: track.name,
+            artists: track.artists?.map((artist) => ({ name: artist.name })),
+            image: track.album?.images?.[0]?.url || '',
+        })),
+        topArtists: topArtists.map((artist) => artist.id),
+        topTracks: topTracks.map((track) => track.id),
         topGenres,
         lastUpdated: new Date(),
     };

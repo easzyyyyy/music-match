@@ -10,8 +10,19 @@ const userSchema = new mongoose.Schema({
 
     // Cached Spotify data for performance
     spotifyData: {
-        topArtists: [{ type: Object }],
-        topTracks: [{ type: Object }],
+        top5Artists: [{
+            id: { type: String },
+            name: { type: String },
+            image: { type: String },
+        }],
+        top5Tracks: [{
+            id: { type: String },
+            name: { type: String },
+            artists: [{ name: { type: String } }],
+            image: { type: String },
+        }],
+        topArtists: [{ type: String }],
+        topTracks: [{ type: String }],
         topGenres: [{ type: String }],
         lastUpdated: { type: Date },
     },

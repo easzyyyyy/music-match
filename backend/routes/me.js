@@ -24,14 +24,11 @@ router.get('/top-tracks', authMiddleware, async (req, res, next) => {
         const user = await User.findById(req.user.userId);
         if (!user) return res.status(404).json({ message: 'User not found' });
 
-        if (!user.spotifyData || !user.spotifyData.topTracks) {
+        if (!user.spotifyData || !user.spotifyData.top5Tracks) {
             return res.status(404).json({ message: 'Spotify data not available' });
         }
 
-        const limit = parseInt(req.query.limit) || 5;
-        const tracks = user.spotifyData.topTracks.slice(0, limit);
-
-        res.json({ items: tracks });
+        res.json({ items: user.spotifyData.top5Tracks });
     } catch (err) {
         next(err);
     }
@@ -43,14 +40,11 @@ router.get('/top-artists', authMiddleware, async (req, res, next) => {
         const user = await User.findById(req.user.userId);
         if (!user) return res.status(404).json({ message: 'User not found' });
 
-        if (!user.spotifyData || !user.spotifyData.topArtists) {
+        if (!user.spotifyData || !user.spotifyData.top5Artists) {
             return res.status(404).json({ message: 'Spotify data not available' });
         }
 
-        const limit = parseInt(req.query.limit) || 5;
-        const artists = user.spotifyData.topArtists.slice(0, limit);
-
-        res.json({ items: artists });
+        res.json({ items: user.spotifyData.top5Artists });
     } catch (err) {
         next(err);
     }
