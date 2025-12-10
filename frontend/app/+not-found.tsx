@@ -1,12 +1,12 @@
-import { useEffect } from "react";
-import { useRouter } from "expo-router";
+import { useEffect } from 'react';
+import { useRouter } from 'expo-router';
 
 export default function NotFound() {
     const router = useRouter();
 
     useEffect(() => {
         // Redirect to home immediately
-        router.replace("/");
+        router.replace('/');
     });
 
     return null;

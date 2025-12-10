@@ -1,4 +1,4 @@
-import { useWindowDimensions } from "react-native";
+import { useWindowDimensions } from 'react-native';
 
 /**
  * Hook pour obtenir une largeur responsive
@@ -8,15 +8,15 @@ import { useWindowDimensions } from "react-native";
  * @returns Largeur calculée
  */
 export function useResponsiveWidth(
-  mobilePercent: number = 90,
-  maxWidth: number = 400,
-  breakpoint: number = 600
+    mobilePercent: number = 90,
+    maxWidth: number = 400,
+    breakpoint: number = 600
 ): number {
-  const { width } = useWindowDimensions();
+    const { width } = useWindowDimensions();
 
-  if (width > breakpoint) {
-    return maxWidth;
-  }
+    if (width > breakpoint) {
+        return maxWidth;
+    }
 
-  return Math.min((width * mobilePercent) / 100, maxWidth);
+    return Math.min((width * mobilePercent) / 100, maxWidth);
 }

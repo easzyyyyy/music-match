@@ -45,41 +45,46 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
      * Fetches matches from the backend API
      * @param isInitial - If true, replaces all cards. If false, appends to existing cards.
      */
-    const loadMatches = useCallback(async (isInitial: boolean) => {
-        try {
-            if (isInitial) {
-                setLoading(true);
-            }
+    const loadMatches = useCallback(
+        async (isInitial: boolean) => {
+            try {
+                if (isInitial) {
+                    setLoading(true);
+                }
 
-            const res = await fetchMatches(PAGE_SIZE);
-            const newCards = res.matches;
+                const res = await fetchMatches(PAGE_SIZE);
+                const newCards = res.matches;
 
-            if (isInitial) {
-                setCards(newCards);
-            } else {
-                // Append new cards, filtering out duplicates
-                setCards((prev) => {
-                    const existingIds = new Set(prev.map((c) => c.userId));
-                    const uniqueNewCards = newCards.filter(
-                        (card) => !existingIds.has(card.userId)
-                    );
-                    return [...prev, ...uniqueNewCards];
-                });
-            }
+                if (isInitial) {
+                    setCards(newCards);
+                } else {
+                    // Append new cards, filtering out duplicates
+                    setCards((prev) => {
+                        const existingIds = new Set(prev.map((c) => c.userId));
+                        const uniqueNewCards = newCards.filter(
+                            (card) => !existingIds.has(card.userId)
+                        );
+                        return [...prev, ...uniqueNewCards];
+                    });
+                }
 
-            setHasMore(res.pagination.hasMore);
-            setLoading(false);
-            prefetchInProgressRef.current = false;
-        } catch (err) {
-            const errorMessage =
-                err instanceof Error ? err.message : 'Failed to load matches';
-            if (onError) {
-                onError(errorMessage);
+                setHasMore(res.pagination.hasMore);
+                setLoading(false);
+                prefetchInProgressRef.current = false;
+            } catch (err) {
+                const errorMessage =
+                    err instanceof Error
+                        ? err.message
+                        : 'Failed to load matches';
+                if (onError) {
+                    onError(errorMessage);
+                }
+                setLoading(false);
+                prefetchInProgressRef.current = false;
             }
-            setLoading(false);
-            prefetchInProgressRef.current = false;
-        }
-    }, [onError]);
+        },
+        [onError]
+    );
 
     // Load initial matches on mount
     useEffect(() => {

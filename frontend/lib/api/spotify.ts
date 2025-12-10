@@ -1,8 +1,8 @@
-import { requestBackend } from "./adapter";
+import { requestBackend } from './adapter';
 
 // Fetch user profile from backend
 export async function fetchSpotifyUser() {
-    return requestBackend("/me");
+    return requestBackend('/me');
 }
 
 // Fetch user top tracks from backend

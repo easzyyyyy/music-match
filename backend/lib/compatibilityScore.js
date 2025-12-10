@@ -12,13 +12,15 @@ const { ensureSpotifyDataCached } = require('@/lib/spotifyDataCache');
 async function fetchUserMusicData(userId) {
     const spotifyData = await ensureSpotifyDataCached(userId);
     if (!spotifyData) {
-        throw new Error(`No cached Spotify data available for user ${userId}. Data refresh may be in progress.`);
+        throw new Error(
+            `No cached Spotify data available for user ${userId}. Data refresh may be in progress.`
+        );
     }
 
     return {
-        artists: spotifyData.topArtists?.map(id => ({ id })) || [],
-        tracks: spotifyData.topTracks?.map(id => ({ id })) || [],
-        genres: spotifyData.topGenres || []
+        artists: spotifyData.topArtists?.map((id) => ({ id })) || [],
+        tracks: spotifyData.topTracks?.map((id) => ({ id })) || [],
+        genres: spotifyData.topGenres || [],
     };
 }
 
@@ -131,7 +133,8 @@ function calculateGenreSimilarity(genres1, genres2) {
  */
 async function getCompatibilityScore(userId1, userId2) {
     // Ensure consistent key order
-    const key = userId1 < userId2 ? `${userId1}:${userId2}` : `${userId2}:${userId1}`;
+    const key =
+        userId1 < userId2 ? `${userId1}:${userId2}` : `${userId2}:${userId1}`;
 
     // Check cache
     const cachedScore = await redisClient.get(`compat:${key}`);

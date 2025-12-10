@@ -24,35 +24,45 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
 });
 
 // GET /me/top-tracks - user's top tracks from cached Spotify data
-router.get('/top-tracks', authMiddleware, validateUserId, async (req, res, next) => {
-    try {
-        const userId = req.user.userId;
+router.get(
+    '/top-tracks',
+    authMiddleware,
+    validateUserId,
+    async (req, res, next) => {
+        try {
+            const userId = req.user.userId;
 
-        const spotifyData = await ensureSpotifyDataCached(req.user.userId);
-        if (!spotifyData || !spotifyData.top5Tracks) {
-            return res.json({ items: [] });
+            const spotifyData = await ensureSpotifyDataCached(req.user.userId);
+            if (!spotifyData || !spotifyData.top5Tracks) {
+                return res.json({ items: [] });
+            }
+
+            res.json({ items: spotifyData.top5Tracks });
+        } catch (err) {
+            next(err);
         }
-
-        res.json({ items: spotifyData.top5Tracks });
-    } catch (err) {
-        next(err);
     }
-});
+);
 
 // GET /me/top-artists - user's top artists from cached Spotify data
-router.get('/top-artists', authMiddleware, validateUserId, async (req, res, next) => {
-    try {
-        const userId = req.user.userId;
+router.get(
+    '/top-artists',
+    authMiddleware,
+    validateUserId,
+    async (req, res, next) => {
+        try {
+            const userId = req.user.userId;
 
-        const spotifyData = await ensureSpotifyDataCached(req.user.userId);
-        if (!spotifyData || !spotifyData.top5Artists) {
-            return res.json({ items: [] });
+            const spotifyData = await ensureSpotifyDataCached(req.user.userId);
+            if (!spotifyData || !spotifyData.top5Artists) {
+                return res.json({ items: [] });
+            }
+
+            res.json({ items: spotifyData.top5Artists });
+        } catch (err) {
+            next(err);
         }
-
-        res.json({ items: spotifyData.top5Artists });
-    } catch (err) {
-        next(err);
     }
-});
+);
 
 module.exports = router;

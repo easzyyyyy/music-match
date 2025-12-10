@@ -1,6 +1,6 @@
-import { useRouter } from "expo-router";
-import { Alert } from "react-native";
-import { clearToken } from "@/lib/session";
+import { useRouter } from 'expo-router';
+import { Alert } from 'react-native';
+import { clearToken } from '@/lib/session';
 
 /**
  * Hook to manage logout functionality
@@ -12,23 +12,19 @@ export function useLogout(showConfirmation: boolean = true) {
 
     const logout = async () => {
         await clearToken();
-        router.replace("/login");
+        router.replace('/login');
     };
 
     const handleLogout = () => {
         if (showConfirmation) {
-            Alert.alert(
-                "Logout",
-                "Are you sure you want to logout?",
-                [
-                    { text: "Cancel", onPress: () => {} },
-                    {
-                        text: "Logout",
-                        onPress: logout,
-                        style: "destructive"
-                    }
-                ]
-            );
+            Alert.alert('Logout', 'Are you sure you want to logout?', [
+                { text: 'Cancel', onPress: () => {} },
+                {
+                    text: 'Logout',
+                    onPress: logout,
+                    style: 'destructive',
+                },
+            ]);
         } else {
             logout();
         }

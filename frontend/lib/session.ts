@@ -16,7 +16,7 @@ export function addTokenListener(listener: TokenListener) {
 }
 
 function notifyListeners(token: string | null) {
-    listeners.forEach(listener => listener(token));
+    listeners.forEach((listener) => listener(token));
 }
 
 export async function saveToken(token: string) {

@@ -73,7 +73,11 @@ async function updateSpotifyData(userId) {
     const ttlSeconds = Math.floor((expiresAt - Date.now()) / 1000);
 
     if (ttlSeconds > 0) {
-        await redisClient.setEx(`spotifyData:${userId}`, ttlSeconds, JSON.stringify(user.spotifyData));
+        await redisClient.setEx(
+            `spotifyData:${userId}`,
+            ttlSeconds,
+            JSON.stringify(user.spotifyData)
+        );
     }
 
     return user.spotifyData;
@@ -94,17 +98,19 @@ async function refreshOldSpotifyData() {
         $or: [
             { spotifyData: { $exists: false } },
             { spotifyData: null },
-            { 'spotifyData.lastUpdated': { $lt: sevenDaysAgo } }
-        ]
+            { 'spotifyData.lastUpdated': { $lt: sevenDaysAgo } },
+        ],
     }).select('_id username');
 
-    console.log(`Found ${usersToUpdate.length} users with outdated Spotify data`);
+    console.log(
+        `Found ${usersToUpdate.length} users with outdated Spotify data`
+    );
 
     const results = {
         total: usersToUpdate.length,
         successful: 0,
         failed: 0,
-        errors: []
+        errors: [],
     };
 
     // Process users with delays to respect rate limits
@@ -112,27 +118,34 @@ async function refreshOldSpotifyData() {
         const user = usersToUpdate[i];
 
         try {
-            console.log(`Updating Spotify data for ${user.username} (${i + 1}/${usersToUpdate.length})`);
+            console.log(
+                `Updating Spotify data for ${user.username} (${i + 1}/${usersToUpdate.length})`
+            );
             await updateSpotifyData(user._id);
             results.successful++;
             console.log(`✅ Updated ${user.username}`);
         } catch (error) {
-            console.error(`❌ Failed to update ${user.username}:`, error.message);
+            console.error(
+                `❌ Failed to update ${user.username}:`,
+                error.message
+            );
             results.failed++;
             results.errors.push({
                 userId: user._id,
                 username: user.username,
-                error: error.message
+                error: error.message,
             });
         }
 
         // Add delay between requests (2 seconds to be safe with Spotify rate limits)
         if (i < usersToUpdate.length - 1) {
-            await new Promise(resolve => setTimeout(resolve, 2000));
+            await new Promise((resolve) => setTimeout(resolve, 2000));
         }
     }
 
-    console.log(`Refresh complete: ${results.successful} successful, ${results.failed} failed`);
+    console.log(
+        `Refresh complete: ${results.successful} successful, ${results.failed} failed`
+    );
     return results;
 }
 

@@ -29,12 +29,16 @@ async function ensureSpotifyDataCached(userId) {
     const ttlSeconds = Math.floor((expiresAt - Date.now()) / 1000);
 
     if (ttlSeconds > 0) {
-        await redisClient.setEx(cacheKey, ttlSeconds, JSON.stringify(user.spotifyData));
+        await redisClient.setEx(
+            cacheKey,
+            ttlSeconds,
+            JSON.stringify(user.spotifyData)
+        );
     }
 
     return user.spotifyData;
 }
 
 module.exports = {
-    ensureSpotifyDataCached
+    ensureSpotifyDataCached,
 };

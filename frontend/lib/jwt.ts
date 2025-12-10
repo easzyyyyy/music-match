@@ -10,12 +10,14 @@ export function decodeJWT(token: string): any {
         const jsonPayload = decodeURIComponent(
             atob(base64)
                 .split('')
-                .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+                .map(
+                    (c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+                )
                 .join('')
         );
         return JSON.parse(jsonPayload);
     } catch (err) {
-        console.error("Error decoding JWT:", err);
+        console.error('Error decoding JWT:', err);
         return null;
     }
 }

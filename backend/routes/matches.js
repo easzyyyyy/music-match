@@ -198,58 +198,63 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
 });
 
 // POST /matches/swipe - Record a swipe decision
-router.post('/swipe', authMiddleware, validateUserId, async (req, res, next) => {
-    try {
-        const { targetUserId, direction } = req.body;
-        const userId = req.user.userId;
+router.post(
+    '/swipe',
+    authMiddleware,
+    validateUserId,
+    async (req, res, next) => {
+        try {
+            const { targetUserId, direction } = req.body;
+            const userId = req.user.userId;
 
-        // Validate input
-        if (!targetUserId || !direction) {
-            return res
-                .status(400)
-                .json({ message: 'Missing targetUserId or direction' });
+            // Validate input
+            if (!targetUserId || !direction) {
+                return res
+                    .status(400)
+                    .json({ message: 'Missing targetUserId or direction' });
+            }
+
+            // Validate ObjectId format
+            if (!mongoose.Types.ObjectId.isValid(targetUserId)) {
+                return res
+                    .status(400)
+                    .json({ message: 'Invalid user ID format' });
+            }
+
+            // Validate direction
+            if (!['left', 'right'].includes(direction)) {
+                return res.status(400).json({
+                    message: "Invalid direction. Must be 'left' or 'right'",
+                });
+            }
+
+            // Prevent self-swipe
+            if (userId === targetUserId) {
+                return res
+                    .status(400)
+                    .json({ message: 'Cannot swipe on yourself' });
+            }
+
+            // Verify target user exists
+            const targetUser = await User.findById(targetUserId);
+            if (!targetUser) {
+                return res
+                    .status(404)
+                    .json({ message: 'Target user not found' });
+            }
+
+            // Map swipe direction to match decision and record
+            const status = direction === 'right' ? 'match' : 'refused';
+
+            // Record the swipe decision
+            await recordSwipeDecision(userId, targetUserId, status);
+
+            res.status(200).json({ message: 'Swipe recorded successfully' });
+        } catch (err) {
+            next(err); // Pass to global error handler
         }
-
-        // Validate ObjectId format
-        if (!mongoose.Types.ObjectId.isValid(targetUserId)) {
-            return res.status(400).json({ message: 'Invalid user ID format' });
-        }
-
-        // Validate direction
-        if (!['left', 'right'].includes(direction)) {
-            return res.status(400).json({
-                message: "Invalid direction. Must be 'left' or 'right'",
-            });
-        }
-
-        // Prevent self-swipe
-        if (userId === targetUserId) {
-            return res
-                .status(400)
-                .json({ message: 'Cannot swipe on yourself' });
-        }
-
-        // Verify target user exists
-        const targetUser = await User.findById(targetUserId);
-        if (!targetUser) {
-            return res.status(404).json({ message: 'Target user not found' });
-        }
-
-        // Map swipe direction to match decision and record
-        const status = direction === 'right' ? 'match' : 'refused';
-
-        // Record the swipe decision
-        await recordSwipeDecision(
-            userId,
-            targetUserId,
-            status,
-        );
-
-        res.status(200).json({ message: 'Swipe recorded successfully' });
-    } catch (err) {
-        next(err); // Pass to global error handler
     }
-});
+);
 
 // GET /matches/chats - Get all confirmed/validated matches
 // TODO: Optimize - currently loads all matches in memory. Consider adding pagination or limit if users have many matches
