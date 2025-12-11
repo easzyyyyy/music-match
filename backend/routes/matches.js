@@ -93,7 +93,9 @@ function getPersonalizedMatchStatus(user, currentUserId, matchMap) {
             status = existingMatch.user1.equals(currentUserId)
                 ? existingMatch.user1Status
                 : existingMatch.user2Status;
-            if (status === 'match') status = 'pending';
+            if (status === 'match') {
+status = 'pending';
+}
         }
     }
 
@@ -149,7 +151,7 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
         // Validate and sanitize pageSize
         const pageSize = Math.min(
             Math.max(1, parseInt(req.query.pageSize) || 10),
-            100
+            100,
         ); // Max 100
 
         // Get ALL viewable profiles (no limit for proper sorting)
@@ -158,8 +160,8 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
         // Fetch Spotify data for all profiles in parallel
         const spotifyDatas = await Promise.all(
             allViewableProfiles.map((profile) =>
-                ensureSpotifyDataCached(profile._id)
-            )
+                ensureSpotifyDataCached(profile._id),
+            ),
         );
 
         // Batch fetch all matches in one query
@@ -169,8 +171,8 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
         // Calculate all compatibility scores in parallel
         const scores = await Promise.all(
             allViewableProfiles.map((profile) =>
-                getCompatibilityScore(userId, profile._id)
-            )
+                getCompatibilityScore(userId, profile._id),
+            ),
         );
 
         // Enrich ALL profiles with status and calculated scores
@@ -235,7 +237,7 @@ router.post(
             // Validate direction
             if (!['left', 'right'].includes(direction)) {
                 return res.status(400).json({
-                    message: "Invalid direction. Must be 'left' or 'right'",
+                    message: 'Invalid direction. Must be \'left\' or \'right\'',
                 });
             }
 
@@ -264,7 +266,7 @@ router.post(
         } catch (err) {
             next(err); // Pass to global error handler
         }
-    }
+    },
 );
 
 // GET /matches/chats - Get all confirmed/validated matches

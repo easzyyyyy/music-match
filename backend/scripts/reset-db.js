@@ -43,10 +43,10 @@ async function resetTestData() {
 
     // Find orphaned user IDs (referenced in matches but don't exist in User collection)
     const existingUserIds = new Set(
-        [...validUserIds, ...testUserIds].map((id) => id.toString())
+        [...validUserIds, ...testUserIds].map((id) => id.toString()),
     );
     const orphanedUserIds = Array.from(allMatchUsers).filter(
-        (id) => !existingUserIds.has(id)
+        (id) => !existingUserIds.has(id),
     );
     console.log(`   - Orphaned user references: ${orphanedUserIds.length}`);
 

@@ -3,8 +3,9 @@ const jwt = require('jsonwebtoken');
 // Middleware to verify JWT and attach user payload to req.user
 function authMiddleware(req, res, next) {
     const authHeader = req.headers.authorization;
-    if (!authHeader)
+    if (!authHeader) {
         return res.status(401).json({ message: 'No token provided' });
+    }
 
     const token = authHeader.split(' ')[1]; // Expect "Bearer <token>"
 
@@ -13,6 +14,7 @@ function authMiddleware(req, res, next) {
         req.user = payload; // payload contains userId...
         next();
     } catch (err) {
+        console.error(err);
         return res.status(401).json({ message: 'Invalid or expired token' });
     }
 }

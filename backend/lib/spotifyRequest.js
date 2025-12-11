@@ -39,7 +39,7 @@ async function refreshSpotifyAccessToken(user) {
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                 },
-            }
+            },
         );
 
         // Update token in database
@@ -84,14 +84,14 @@ async function spotifyRequest(user, path, params = {}) {
                 path,
                 params,
                 user._id.toString(),
-                user.musicProfile
+                user.musicProfile,
             );
         }
 
         const res = await makeSpotifyApiCall(
             user.spotifyAccessToken,
             path,
-            params
+            params,
         );
         return res.data;
     } catch (err) {
@@ -106,7 +106,7 @@ async function spotifyRequest(user, path, params = {}) {
                     user = await User.findById(user._id);
                 } else {
                     const refreshPromise = refreshSpotifyAccessToken(
-                        user
+                        user,
                     ).finally(() => {
                         refreshLocks.delete(userId);
                     });
@@ -118,7 +118,7 @@ async function spotifyRequest(user, path, params = {}) {
                 const res = await makeSpotifyApiCall(
                     user.spotifyAccessToken,
                     path,
-                    params
+                    params,
                 );
                 return res.data;
             } catch (refreshErr) {
@@ -145,7 +145,7 @@ async function spotifyRequest(user, path, params = {}) {
             const res = await makeSpotifyApiCall(
                 user.spotifyAccessToken,
                 path,
-                params
+                params,
             );
             return res.data;
         }

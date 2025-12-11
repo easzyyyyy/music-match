@@ -26,7 +26,7 @@ async function seedUsers(count) {
 
         users.push(user);
         console.log(
-            `  ✅ Created: ${user.username} (${userData.musicProfile})`
+            `  ✅ Created: ${user.username} (${userData.musicProfile})`,
         );
     }
 

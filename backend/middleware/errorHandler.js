@@ -1,5 +1,5 @@
 // Centralized error handler middleware
-function errorHandler(err, req, res, next) {
+function errorHandler(err, req, res) {
     // Handle Spotify refresh token expiration
     if (err.code === 'SPOTIFY_REFRESH_EXPIRED') {
         return res.status(200).json({

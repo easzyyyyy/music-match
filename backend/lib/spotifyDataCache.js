@@ -32,7 +32,7 @@ async function ensureSpotifyDataCached(userId) {
         await redisClient.setEx(
             cacheKey,
             ttlSeconds,
-            JSON.stringify(user.spotifyData)
+            JSON.stringify(user.spotifyData),
         );
     }
 

@@ -36,20 +36,17 @@ matchSchema.methods.calculateOverallStatus = function () {
     // If either user refuses, overall is refused
     if (this.user1Status === 'refused' || this.user2Status === 'refused') {
         return 'refused';
-    }
-    // If both match, overall is match
-    else if (this.user1Status === 'match' && this.user2Status === 'match') {
+        // If both match, overall is match
+    } else if (this.user1Status === 'match' && this.user2Status === 'match') {
         return 'match';
-    }
-    // If at least one has answered but not both matched, overall is pending
-    else if (
+        // If at least one has answered but not both matched, overall is pending
+    } else if (
         this.user1Status !== 'notAnswered' ||
         this.user2Status !== 'notAnswered'
     ) {
         return 'pending';
-    }
-    // Otherwise not answered
-    else {
+        // Otherwise not answered
+    } else {
         return 'notAnswered';
     }
 };

@@ -34,7 +34,7 @@ function generateUserArtists(profileKey) {
     // Build top 20: 12-14 core + 6-8 secondary with randomization
     const numCore = Math.min(
         coreArtists.length,
-        12 + Math.floor(Math.random() * 3)
+        12 + Math.floor(Math.random() * 3),
     ); // 12-14
     const numSecondary = Math.min(secondaryArtists.length, 20 - numCore);
 
@@ -42,7 +42,7 @@ function generateUserArtists(profileKey) {
     const shuffledCore = shuffleArray([...coreArtists]).slice(0, numCore);
     const shuffledSecondary = shuffleArray([...secondaryArtists]).slice(
         0,
-        numSecondary
+        numSecondary,
     );
 
     // Combine and ensure we have 20
@@ -112,7 +112,7 @@ function getMockSpotifyData(
     path,
     params = {},
     userId = 'default',
-    profileKey = null
+    profileKey = null,
 ) {
     if (path.includes('/me/top/artists')) {
         if (!artistCache.has(userId)) {

@@ -41,14 +41,14 @@ router.put(
             const user = await User.findByIdAndUpdate(
                 req.user.userId,
                 { description },
-                { new: true }
+                { new: true },
             );
 
             res.json({ description: user.description });
         } catch (err) {
             next(err);
         }
-    }
+    },
 );
 
 module.exports = router;
