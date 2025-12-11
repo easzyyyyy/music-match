@@ -11,11 +11,11 @@ const redisClient = require('@/lib/redisClient');
 async function updateSpotifyData(userId) {
     const user = await User.findById(userId);
     if (!user) {
-throw new Error(`User ${userId} not found`);
-}
+        throw new Error(`User ${userId} not found`);
+    }
     if (!user.spotifyAccessToken) {
-throw new Error(`User ${userId} missing Spotify access token`);
-}
+        throw new Error(`User ${userId} missing Spotify access token`);
+    }
 
     // Fetch top 20 artists and top 50 tracks (long_term period)
     const [topArtistsRes, topTracksRes] = await Promise.all([
@@ -79,7 +79,7 @@ throw new Error(`User ${userId} missing Spotify access token`);
         await redisClient.setEx(
             `spotifyData:${userId}`,
             ttlSeconds,
-            JSON.stringify(user.spotifyData),
+            JSON.stringify(user.spotifyData)
         );
     }
 
@@ -106,7 +106,7 @@ async function refreshOldSpotifyData() {
     }).select('_id username');
 
     console.log(
-        `Found ${usersToUpdate.length} users with outdated Spotify data`,
+        `Found ${usersToUpdate.length} users with outdated Spotify data`
     );
 
     const results = {
@@ -122,7 +122,7 @@ async function refreshOldSpotifyData() {
 
         try {
             console.log(
-                `Updating Spotify data for ${user.username} (${i + 1}/${usersToUpdate.length})`,
+                `Updating Spotify data for ${user.username} (${i + 1}/${usersToUpdate.length})`
             );
             await updateSpotifyData(user._id);
             results.successful++;
@@ -130,7 +130,7 @@ async function refreshOldSpotifyData() {
         } catch (error) {
             console.error(
                 `❌ Failed to update ${user.username}:`,
-                error.message,
+                error.message
             );
             results.failed++;
             results.errors.push({
@@ -147,7 +147,7 @@ async function refreshOldSpotifyData() {
     }
 
     console.log(
-        `Refresh complete: ${results.successful} successful, ${results.failed} failed`,
+        `Refresh complete: ${results.successful} successful, ${results.failed} failed`
     );
     return results;
 }

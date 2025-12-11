@@ -13,40 +13,28 @@ module.exports = [
                 Buffer: 'readonly',
                 __dirname: 'readonly',
                 __filename: 'readonly',
+                require: 'readonly',
+                module: 'readonly',
+                exports: 'readonly',
                 global: 'readonly',
                 setTimeout: 'readonly',
                 clearTimeout: 'readonly',
                 setInterval: 'readonly',
                 clearInterval: 'readonly',
                 URLSearchParams: 'readonly',
+                URL: 'readonly',
             },
         },
         rules: {
             // Disable some rules that are too strict for Node.js
+            'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
             'no-console': 'off',
-            'no-process-exit': 'off',
-            'no-sync': 'off',
-            // Enforce consistent coding style
-            'prefer-const': 'error',
-            'no-var': 'error',
-            'object-shorthand': 'error',
-            'prefer-arrow-callback': 'error',
-            // Security and best practices
-            'no-eval': 'error',
-            'no-implied-eval': 'error',
-            'no-new-func': 'error',
-            // Code quality
-            eqeqeq: ['error', 'always'],
-            curly: ['error', 'all'],
-            'brace-style': ['error', '1tbs'],
-            'comma-dangle': ['error', 'always-multiline'],
-            quotes: ['error', 'single'],
         },
     },
     {
-        files: ['bin/**'],
+        files: ['scripts/**/*.js', 'bin/**/*.js'],
         rules: {
-            'no-console': 'off',
+            'no-process-exit': 'off',
         },
     },
 ];

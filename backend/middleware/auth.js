@@ -14,7 +14,7 @@ function authMiddleware(req, res, next) {
         req.user = payload; // payload contains userId...
         next();
     } catch (err) {
-        console.error(err);
+        console.error('Auth error:', err);
         return res.status(401).json({ message: 'Invalid or expired token' });
     }
 }
