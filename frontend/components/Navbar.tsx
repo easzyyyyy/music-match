@@ -18,7 +18,7 @@ export default function Navbar() {
     const { user } = useUser();
 
     const isProfilePage = segments[0] === 'profile';
-    const isMatchesPage = segments[0] === 'matches';
+    const isChatPage = segments[0] === 'chat';
 
     return (
         <View
@@ -50,15 +50,15 @@ export default function Navbar() {
 
             {/* Right side */}
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {!isProfilePage && !isMatchesPage && user && (
-                    <TouchableOpacity onPress={() => router.push('/matches')}>
+                {!isProfilePage && !isChatPage && user && (
+                    <TouchableOpacity onPress={() => router.push('/chat')}>
                         <Image
                             source={require('@/assets/images/icons/chat.png')}
                             style={{ width: 32, height: 32 }}
                         />
                     </TouchableOpacity>
                 )}
-                {isMatchesPage && user && (
+                {isChatPage && user && (
                     <TouchableOpacity onPress={() => router.push('/profile')}>
                         <ProfileImage uri={user.avatar} size={40} />
                     </TouchableOpacity>

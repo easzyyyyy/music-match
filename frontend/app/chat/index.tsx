@@ -31,7 +31,7 @@ interface PaginationInfo {
     nextPage: number | null;
 }
 
-export default function MatchesPage() {
+export default function ChatPage() {
     const [matches, setMatches] = useState<MatchedUser[]>([]);
     const [filteredMatches, setFilteredMatches] = useState<MatchedUser[]>([]);
     const [loading, setLoading] = useState(true);
