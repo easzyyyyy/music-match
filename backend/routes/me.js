@@ -10,7 +10,6 @@ const { ensureSpotifyDataCached } = require('@/lib/spotifyDataCache');
 router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
     try {
         const user = await User.findById(req.user.userId);
-        if (!user) return res.status(404).json({ message: 'User not found' });
 
         const spotifyData = await ensureSpotifyDataCached(req.user.userId);
 
@@ -44,9 +43,6 @@ router.put(
                 { description },
                 { new: true }
             );
-
-            if (!user)
-                return res.status(404).json({ message: 'User not found' });
 
             res.json({ description: user.description });
         } catch (err) {
