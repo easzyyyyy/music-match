@@ -5,6 +5,7 @@
 
 const User = require('@/models/User');
 const { createTestUser } = require('../factories/userFactory');
+const { updateSpotifyData } = require('@/lib/spotifyDataManager');
 
 /**
  * Seed test users with music profiles
@@ -19,6 +20,10 @@ async function seedUsers(count) {
         const userData = createTestUser(i, count);
         const user = new User(userData);
         await user.save();
+
+        // Update Spotify data for the new user
+        await updateSpotifyData(user._id);
+
         users.push(user);
         console.log(
             `  ✅ Created: ${user.username} (${userData.musicProfile})`

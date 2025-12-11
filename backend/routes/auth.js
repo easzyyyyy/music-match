@@ -3,6 +3,7 @@ const axios = require('axios');
 const { makeSpotifyApiCall } = require('@/lib/spotifyRequest');
 const User = require('@/models/User');
 const jwt = require('jsonwebtoken');
+const { updateSpotifyData } = require('@/lib/spotifyDataManager');
 
 const router = express.Router();
 
@@ -83,6 +84,8 @@ router.get('/callback', async (req, res) => {
                 spotifyRefreshToken: refreshToken,
                 lastLogin: new Date(),
             });
+            // Update Spotify data for new user
+            await updateSpotifyData(user._id);
         } else {
             user.username = profile.username;
             user.avatar = profile.avatar;
