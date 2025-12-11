@@ -53,13 +53,15 @@ async function updateSpotifyData(userId) {
         top5Artists: topArtists.slice(0, 5).map((artist) => ({
             id: artist.id,
             name: artist.name,
-            image: artist.images?.[0]?.url || '',
+            // Use the last (smallest) image for performance
+            image: artist.images?.at(-1)?.url || '',
         })),
         top5Tracks: topTracks.slice(0, 5).map((track) => ({
             id: track.id,
             name: track.name,
             artists: track.artists?.map((artist) => ({ name: artist.name })),
-            image: track.album?.images?.[0]?.url || '',
+            // Use the last (smallest) image for performance
+            image: track.album?.images?.at(-1)?.url || '',
         })),
         topArtists: topArtists.map((artist) => artist.id),
         topTracks: topTracks.map((track) => track.id),
