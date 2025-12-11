@@ -41,6 +41,15 @@ async function resetTestData() {
 
     console.log(`   - References in Matches: ${allMatchUsers.size}`);
 
+    // Find orphaned user IDs (referenced in matches but don't exist in User collection)
+    const existingUserIds = new Set(
+        [...validUserIds, ...testUserIds].map((id) => id.toString())
+    );
+    const orphanedUserIds = Array.from(allMatchUsers).filter(
+        (id) => !existingUserIds.has(id)
+    );
+    console.log(`   - Orphaned user references: ${orphanedUserIds.length}`);
+
     // Delete all matches involving test users or non-existent users
     console.log('\n🗑️  Deleting invalid matches...');
     const usersToClean = [
