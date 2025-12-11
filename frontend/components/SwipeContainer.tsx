@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text } from 'react-native';
-import { Swiper } from 'rn-swiper-list';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Swiper, SwiperCardRefType } from 'rn-swiper-list';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Loading } from '@/components/Loading';
 import { Match, fetchMatches, recordSwipe } from '@/lib/matchesService';
 import { MatchCard } from '@/components/MatchCard';
+import { Colors } from '@/constants/theme';
 
 interface SwipeContainerProps {
     onNoMoreCards?: () => void;
@@ -22,6 +23,8 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     const [cards, setCards] = useState<Match[]>([]);
     const [loading, setLoading] = useState(true);
     const [hasMore, setHasMore] = useState(false);
+
+    const swiperRef = useRef<SwiperCardRefType>(null);
 
     // Refs to avoid stale closures in Swiper callbacks
     // The rn-swiper-list library captures callbacks once and doesn't update them on re-renders
@@ -170,42 +173,69 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
      */
     const renderCard = (card: Match) => <MatchCard card={card} />;
 
-    // Overlay shown when swiping right (like)
-    const OverlayLabelRight = () => (
-        <View className="flex-1 justify-center items-center">
-            <Text className="text-4xl font-bold text-green-500">♥</Text>
-        </View>
-    );
-
-    // Overlay shown when swiping left (pass)
-    const OverlayLabelLeft = () => (
-        <View className="flex-1 justify-center items-center">
-            <Text className="text-4xl font-bold text-red-500">✕</Text>
-        </View>
-    );
-
     return (
-        <GestureHandlerRootView className="flex-1">
-            <View className="flex-1 justify-center items-center">
-                <Swiper
-                    data={cards}
-                    renderCard={renderCard}
-                    onSwipeRight={handleSwipeRight}
-                    onSwipeLeft={handleSwipeLeft}
-                    onIndexChange={handleIndexChange}
-                    onSwipedAll={handleSwipedAll}
-                    cardStyle={{
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}>
+                <View
+                    style={{
+                        flex: 1,
                         justifyContent: 'center',
                         alignItems: 'center',
-                        width: '95%',
-                        height: '95%',
-                        borderRadius: 24,
                     }}
-                    OverlayLabelRight={OverlayLabelRight}
-                    OverlayLabelLeft={OverlayLabelLeft}
-                    outputOverlayLabelRightOpacityRange={[0, 1]}
-                    outputOverlayLabelLeftOpacityRange={[0, 1]}
-                />
+                >
+                    <Swiper
+                        ref={swiperRef}
+                        data={cards}
+                        renderCard={renderCard}
+                        onSwipeRight={handleSwipeRight}
+                        onSwipeLeft={handleSwipeLeft}
+                        onIndexChange={handleIndexChange}
+                        onSwipedAll={handleSwipedAll}
+                        cardStyle={{
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            width: '95%',
+                            height: '98%',
+                            borderRadius: 24,
+                        }}
+                    />
+                </View>
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        paddingHorizontal: 20,
+                        marginTop: 10,
+                    }}
+                >
+                    <TouchableOpacity
+                        onPress={() => swiperRef.current?.swipeLeft()}
+                        style={{
+                            backgroundColor: Colors.primary,
+                            borderRadius: 30,
+                            width: 60,
+                            height: 60,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Text style={{ fontSize: 30, color: 'white' }}>✕</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        onPress={() => swiperRef.current?.swipeRight()}
+                        style={{
+                            backgroundColor: Colors.secondary,
+                            borderRadius: 30,
+                            width: 60,
+                            height: 60,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Text style={{ fontSize: 30, color: 'white' }}>♥</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
         </GestureHandlerRootView>
     );
