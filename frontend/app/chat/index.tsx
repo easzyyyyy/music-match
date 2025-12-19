@@ -1,6 +1,7 @@
 import '@/global.css';
 
 import React, { useEffect, useState, useMemo } from 'react';
+import { useRouter } from 'expo-router';
 import {
     View,
     Text,
@@ -24,11 +25,7 @@ interface Chat {
         avatar: string;
         spotifyId: string;
     }[];
-    lastMessage: {
-        text: string;
-        senderId: string;
-        createdAt: string;
-    } | null;
+    lastMessage: string | null;
     lastMessageAt: string;
     unreadCount: number;
     createdAt: string;
@@ -36,6 +33,7 @@ interface Chat {
 }
 
 export default function ChatPage() {
+    const router = useRouter();
     const [chats, setChats] = useState<Chat[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -85,6 +83,7 @@ export default function ChatPage() {
 
         return (
             <TouchableOpacity
+                onPress={() => router.push(`/chat/${item.firebaseChatId}`)}
                 activeOpacity={0.7}
                 style={{
                     marginHorizontal: 16,
@@ -118,7 +117,7 @@ export default function ChatPage() {
                         }}
                     >
                         {item.lastMessage
-                            ? `${item.lastMessage.text.substring(0, 30)}${item.lastMessage.text.length > 30 ? '...' : ''}`
+                            ? `${item.lastMessage.substring(0, 30)}${item.lastMessage.length > 30 ? '...' : ''}`
                             : 'No messages yet'}
                     </Text>
                     {item.unreadCount > 0 && (
