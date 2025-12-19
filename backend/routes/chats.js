@@ -34,28 +34,64 @@ router.get('/', authMiddleware, validateUserId, async (req, res) => {
 /**
  * GET /api/chats/:chatId
  * Retrieves details of a specific chat
+ * Accepts both MongoDB ObjectId and Firebase chatId
  */
 router.get('/:chatId', authMiddleware, validateUserId, async (req, res) => {
     try {
         const userId = req.user.userId;
         const { chatId } = req.params;
 
-        if (!mongoose.Types.ObjectId.isValid(chatId)) {
-            return res.status(400).json({ message: 'Invalid chat ID' });
+        let chat;
+
+        // Try to find by MongoDB _id first
+        if (mongoose.Types.ObjectId.isValid(chatId)) {
+            chat = await Chat.findById(chatId).populate(
+                'participants',
+                'username avatar spotifyId'
+            );
         }
 
-        const chat = await Chat.findById(chatId).populate(
-            'participants',
-            'username avatar spotifyId'
-        );
+        // If not found or not a valid ObjectId, try by firebaseChatId
+        if (!chat) {
+            chat = await Chat.findOne({ firebaseChatId: chatId }).populate(
+                'participants',
+                'username avatar spotifyId'
+            );
+        }
 
         if (!chat) {
             return res.status(404).json({ message: 'Chat not found' });
         }
 
+        // Convert userId to ObjectId for comparison
+        const userObjectId = mongoose.Types.ObjectId.isValid(userId)
+            ? new mongoose.Types.ObjectId(userId)
+            : userId;
+
+        // Debug logs
+        console.log('userId from token:', userId, typeof userId);
+        console.log('userObjectId:', userObjectId);
+        console.log(
+            'chat participants:',
+            chat.participants.map((p) => ({
+                id: p._id,
+                type: typeof p._id,
+                toString: p._id.toString(),
+            }))
+        );
+
         // Check that the user is part of the chat
-        if (!chat.hasParticipant(userId)) {
-            return res.status(403).json({ message: 'Access denied' });
+        if (!chat.hasParticipant(userObjectId)) {
+            return res.status(403).json({
+                message: 'Access denied',
+                debug: {
+                    userId,
+                    userObjectId,
+                    participants: chat.participants.map((p) =>
+                        p._id.toString()
+                    ),
+                },
+            });
         }
 
         // Retrieve info from Firestore

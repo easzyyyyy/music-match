@@ -109,9 +109,24 @@ export const markMessagesAsRead = onCall(async (request) => {
             );
         }
 
-        await chatRef.update({
+        // Get the last message in the chat
+        const messagesSnapshot = await chatRef
+            .collection('messages')
+            .orderBy('createdAt', 'desc')
+            .limit(1)
+            .get();
+
+        const updateData: any = {
             [`unreadCount.${userId}`]: 0,
-        });
+        };
+
+        // If there are messages, update lastSeenBy with the last message ID
+        if (!messagesSnapshot.empty) {
+            const lastMessageId = messagesSnapshot.docs[0].id;
+            updateData[`lastSeenBy.${userId}`] = lastMessageId;
+        }
+
+        await chatRef.update(updateData);
 
         logger.info(
             `Marked messages as read in chat ${chatId} for user ${userId}`

@@ -48,7 +48,9 @@ chatSchema.index({ participants: 1, isActive: 1 });
 
 // Method to check if a user is part of the chat
 chatSchema.methods.hasParticipant = function (userId) {
-    return this.participants.some((id) => id.toString() === userId.toString());
+    return this.participants.some(
+        (p) => p._id.toString() === userId.toString()
+    );
 };
 
 module.exports = mongoose.model('Chat', chatSchema);

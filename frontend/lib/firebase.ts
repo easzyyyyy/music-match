@@ -14,6 +14,8 @@ import {
     onSnapshot,
     addDoc,
     serverTimestamp,
+    doc,
+    onSnapshot as onDocSnapshot,
 } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 
@@ -29,7 +31,6 @@ function initFirebaseApp() {
 export async function ensureFirebaseAuth(): Promise<FirebaseUser> {
     initFirebaseApp();
     const auth = getAuth();
-
     if (auth.currentUser) return auth.currentUser;
 
     // Request a Firebase custom token from the backend
@@ -42,9 +43,7 @@ export async function ensureFirebaseAuth(): Promise<FirebaseUser> {
     }
 
     await signInWithCustomToken(auth, res.firebaseToken);
-
     if (!auth.currentUser) throw new Error('Firebase auth failed');
-
     return auth.currentUser;
 }
 
@@ -54,7 +53,6 @@ export function subscribeToMessages(
 ) {
     initFirebaseApp();
     const db = getFirestore();
-
     const messagesQuery = query(
         collection(db, 'chats', chatId, 'messages'),
         orderBy('createdAt', 'asc')
@@ -63,6 +61,23 @@ export function subscribeToMessages(
     const unsub = onSnapshot(messagesQuery, (snapshot) => {
         const msgs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
         onMessages(msgs as any[]);
+    });
+
+    return unsub;
+}
+
+export function subscribeToChatMetadata(
+    chatId: string,
+    onUpdate: (data: any) => void
+) {
+    initFirebaseApp();
+    const db = getFirestore();
+    const chatDoc = doc(db, 'chats', chatId);
+
+    const unsub = onDocSnapshot(chatDoc, (snapshot) => {
+        if (snapshot.exists()) {
+            onUpdate(snapshot.data());
+        }
     });
 
     return unsub;
@@ -89,7 +104,6 @@ export async function sendMessage(chatId: string, text: string) {
 
 export async function markMessagesAsRead(chatId: string) {
     const functions = functionsFor();
-
     try {
         const markFn = httpsCallable(functions, 'markMessagesAsRead');
         await markFn({ chatId });
