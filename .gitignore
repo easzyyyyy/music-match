@@ -48,6 +48,9 @@ app-example
 # other
 .env
 .idea
+
+# Firebase service account key
+backend/config/firebase-service-account.json
 .vscode
 .logs
 .github

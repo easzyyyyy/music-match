@@ -17,6 +17,8 @@ require('dotenv').config();
 const authRouter = require('@/routes/auth');
 const meRouter = require('@/routes/me');
 const matchesRouter = require('@/routes/matches');
+const firebaseRouter = require('@/routes/firebase');
+const chatsRouter = require('@/routes/chats');
 
 const errorHandler = require('@/middleware/errorHandler');
 const { refreshOldSpotifyData } = require('@/lib/spotifyDataManager');
@@ -33,6 +35,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', authRouter);
 app.use('/me', meRouter);
 app.use('/matches', matchesRouter);
+app.use('/api/firebase', firebaseRouter);
+app.use('/api/chats', chatsRouter);
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {

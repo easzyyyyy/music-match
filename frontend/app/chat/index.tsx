@@ -1,6 +1,6 @@
 import '@/global.css';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
     View,
     Text,
@@ -15,126 +15,145 @@ import { ProfileImage } from '@/components/ProfileImage';
 import { Colors, Fonts } from '@/constants/theme';
 import { requestBackend } from '@/lib/api/adapter';
 
-interface MatchedUser {
-    userId: string;
-    username: string;
-    avatar: string;
-    matchedAt: string;
-}
-
-interface PaginationInfo {
-    currentPage: number;
-    pageSize: number;
-    totalMatches: number;
-    totalPages: number;
-    hasMore: boolean;
-    nextPage: number | null;
+interface Chat {
+    _id: string;
+    firebaseChatId: string;
+    participants: {
+        _id: string;
+        username: string;
+        avatar: string;
+        spotifyId: string;
+    }[];
+    lastMessage: {
+        text: string;
+        senderId: string;
+        createdAt: string;
+    } | null;
+    lastMessageAt: string;
+    unreadCount: number;
+    createdAt: string;
+    updatedAt: string;
 }
 
 export default function ChatPage() {
-    const [matches, setMatches] = useState<MatchedUser[]>([]);
-    const [filteredMatches, setFilteredMatches] = useState<MatchedUser[]>([]);
+    const [chats, setChats] = useState<Chat[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [currentPage, setCurrentPage] = useState(0);
-    const [pagination, setPagination] = useState<PaginationInfo | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {
-        fetchMatchesChats(0);
+        fetchChats();
     }, []);
 
-    useEffect(() => {
+    const filteredChats = useMemo(() => {
         if (searchQuery.trim() === '') {
-            setFilteredMatches(matches);
+            return chats;
         } else {
             const query = searchQuery.toLowerCase();
-            setFilteredMatches(
-                matches.filter((match) =>
-                    match.username.toLowerCase().includes(query)
+            return chats.filter((chat) =>
+                chat.participants.some((participant) =>
+                    participant.username.toLowerCase().includes(query)
                 )
             );
         }
-    }, [searchQuery, matches]);
+    }, [searchQuery, chats]);
 
-    const fetchMatchesChats = async (page: number) => {
+    const fetchChats = async () => {
         try {
             setLoading(true);
             setError(null);
-            const data = await requestBackend(
-                `/matches/chats?page=${page}&pageSize=10`
-            );
+            const data = await requestBackend('/api/chats');
 
-            if (!data) {
-                throw new Error('Failed to fetch matches');
+            if (!data || !data.success) {
+                throw new Error('Failed to fetch chats');
             }
 
-            setMatches(data.matches || []);
-            setPagination(data.pagination);
-            setCurrentPage(page);
+            setChats(data.chats || []);
         } catch (err) {
             const errorMessage =
-                err instanceof Error ? err.message : 'Failed to load matches';
+                err instanceof Error ? err.message : 'Failed to load chats';
             setError(errorMessage);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleLoadMore = () => {
-        if (pagination?.hasMore) {
-            fetchMatchesChats(currentPage + 1);
-        }
-    };
+    const renderChatCard = ({ item }: { item: Chat }) => {
+        // TODO: Get current user ID from context/auth
+        // For now, assume the first participant is the other user
+        const otherParticipant = item.participants[0];
 
-    const renderMatchCard = ({ item }: { item: MatchedUser }) => (
-        <TouchableOpacity
-            activeOpacity={0.7}
-            style={{
-                marginHorizontal: 16,
-                marginVertical: 2,
-                paddingHorizontal: 12,
-                paddingVertical: 12,
-                backgroundColor: Colors.accent,
-                borderRadius: 12,
-                flexDirection: 'row',
-                alignItems: 'center',
-            }}
-        >
-            <ProfileImage uri={item.avatar} size={48} />
-            <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text
-                    style={{
-                        fontSize: 16,
-                        fontWeight: '600',
-                        color: Colors.darkGray,
-                        fontFamily: Fonts.sans,
-                    }}
-                >
-                    {item.username}
-                </Text>
-                <Text
-                    style={{
-                        fontSize: 12,
-                        color: Colors.lightGray,
-                        fontFamily: Fonts.sans,
-                        marginTop: 4,
-                    }}
-                >
-                    {new Date(item.matchedAt).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                    })}
-                    {/* TODO: Display last message date and last message preview */}
-                </Text>
-            </View>
-            <Image
-                source={require('@/assets/images/icons/chat.png')}
-                style={{ width: 24, height: 24 }}
-            />
-        </TouchableOpacity>
-    );
+        return (
+            <TouchableOpacity
+                activeOpacity={0.7}
+                style={{
+                    marginHorizontal: 16,
+                    marginVertical: 2,
+                    paddingHorizontal: 12,
+                    paddingVertical: 12,
+                    backgroundColor: Colors.accent,
+                    borderRadius: 12,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                }}
+            >
+                <ProfileImage uri={otherParticipant.avatar} size={48} />
+                <View style={{ flex: 1, marginLeft: 12 }}>
+                    <Text
+                        style={{
+                            fontSize: 16,
+                            fontWeight: '600',
+                            color: Colors.darkGray,
+                            fontFamily: Fonts.sans,
+                        }}
+                    >
+                        {otherParticipant.username}
+                    </Text>
+                    <Text
+                        style={{
+                            fontSize: 12,
+                            color: Colors.lightGray,
+                            fontFamily: Fonts.sans,
+                            marginTop: 4,
+                        }}
+                    >
+                        {item.lastMessage
+                            ? `${item.lastMessage.text.substring(0, 30)}${item.lastMessage.text.length > 30 ? '...' : ''}`
+                            : 'No messages yet'}
+                    </Text>
+                    {item.unreadCount > 0 && (
+                        <View
+                            style={{
+                                position: 'absolute',
+                                right: 0,
+                                top: 0,
+                                backgroundColor: Colors.primary,
+                                borderRadius: 10,
+                                minWidth: 20,
+                                height: 20,
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: 'bold',
+                                }}
+                            >
+                                {item.unreadCount}
+                            </Text>
+                        </View>
+                    )}
+                </View>
+                <Image
+                    source={require('@/assets/images/icons/chat.png')}
+                    style={{ width: 24, height: 24 }}
+                />
+            </TouchableOpacity>
+        );
+    };
 
     const renderEmptyState = () => (
         <View
@@ -171,14 +190,12 @@ export default function ChatPage() {
         </View>
     );
 
-    if (loading && matches.length === 0) {
+    if (loading && chats.length === 0) {
         return <Loading />;
     }
 
     if (error) {
-        return (
-            <ErrorScreen error={error} onRetry={() => fetchMatchesChats(0)} />
-        );
+        return <ErrorScreen error={error} onRetry={() => fetchChats()} />;
     }
 
     return (
@@ -206,25 +223,13 @@ export default function ChatPage() {
                 />
             </View>
 
-            {filteredMatches.length === 0 && !loading ? (
+            {filteredChats.length === 0 && !loading ? (
                 renderEmptyState()
             ) : (
                 <FlatList
-                    data={filteredMatches}
-                    renderItem={renderMatchCard}
-                    keyExtractor={(item) => item.userId}
-                    onEndReached={handleLoadMore}
-                    onEndReachedThreshold={0.5}
-                    ListFooterComponent={
-                        pagination?.hasMore ? (
-                            <View style={{ paddingVertical: 16 }}>
-                                <Loading
-                                    size="small"
-                                    message="Loading more..."
-                                />
-                            </View>
-                        ) : null
-                    }
+                    data={filteredChats}
+                    renderItem={renderChatCard}
+                    keyExtractor={(item) => item._id}
                     contentContainerStyle={{
                         paddingBottom: 24,
                     }}

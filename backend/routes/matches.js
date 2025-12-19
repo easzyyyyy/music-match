@@ -7,6 +7,7 @@ const User = require('@/models/User');
 const Match = require('@/models/Match');
 const getCompatibilityScore = require('@/lib/compatibilityScore');
 const { ensureSpotifyDataCached } = require('@/lib/spotifyDataCache');
+const { createChat } = require('@/lib/chatService');
 
 // Get all viewed users (users the current user has already swiped on)
 // Only includes users where current user has made a decision (status !== 'notAnswered')
@@ -94,12 +95,22 @@ function getPersonalizedMatchStatus(user, currentUserId, matchMap) {
                 ? existingMatch.user1Status
                 : existingMatch.user2Status;
             if (status === 'match') {
-status = 'pending';
-}
+                status = 'pending';
+            }
         }
     }
 
     return status;
+}
+
+// Create a chat for a confirmed match
+async function createChatForMatch(match) {
+    try {
+        await createChat(match.user1, match.user2);
+    } catch (error) {
+        console.error('Error creating chat for match:', error);
+        // Don't throw, as match recording should succeed even if chat creation fails
+    }
 }
 
 // Record a match/refusal decision
@@ -127,6 +138,16 @@ async function recordSwipeDecision(userId, targetUserId, status) {
             existingMatch.user2Status = status;
         }
         await existingMatch.save();
+
+        // Check if this creates a match
+        if (
+            existingMatch.user1Status === 'match' &&
+            existingMatch.user2Status === 'match'
+        ) {
+            existingMatch.overallStatus = 'match';
+            await existingMatch.save();
+            await createChatForMatch(existingMatch);
+        }
     } else {
         existingMatch = new Match({
             user1: user1Id,
@@ -151,7 +172,7 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
         // Validate and sanitize pageSize
         const pageSize = Math.min(
             Math.max(1, parseInt(req.query.pageSize) || 10),
-            100,
+            100
         ); // Max 100
 
         // Get ALL viewable profiles (no limit for proper sorting)
@@ -160,8 +181,8 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
         // Fetch Spotify data for all profiles in parallel
         const spotifyDatas = await Promise.all(
             allViewableProfiles.map((profile) =>
-                ensureSpotifyDataCached(profile._id),
-            ),
+                ensureSpotifyDataCached(profile._id)
+            )
         );
 
         // Batch fetch all matches in one query
@@ -171,8 +192,8 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
         // Calculate all compatibility scores in parallel
         const scores = await Promise.all(
             allViewableProfiles.map((profile) =>
-                getCompatibilityScore(userId, profile._id),
-            ),
+                getCompatibilityScore(userId, profile._id)
+            )
         );
 
         // Enrich ALL profiles with status and calculated scores
@@ -237,7 +258,7 @@ router.post(
             // Validate direction
             if (!['left', 'right'].includes(direction)) {
                 return res.status(400).json({
-                    message: 'Invalid direction. Must be \'left\' or \'right\'',
+                    message: "Invalid direction. Must be 'left' or 'right'",
                 });
             }
 
@@ -266,46 +287,7 @@ router.post(
         } catch (err) {
             next(err); // Pass to global error handler
         }
-    },
-);
-
-// GET /matches/chats - Get all confirmed/validated matches
-// TODO: Optimize - currently loads all matches in memory. Consider adding pagination or limit if users have many matches
-router.get('/chats', authMiddleware, validateUserId, async (req, res, next) => {
-    try {
-        const userId = req.user.userId;
-
-        // Find all matches where both users have matched
-        const confirmedMatches = await Match.find({
-            $or: [
-                { user1: userId, overallStatus: 'match' },
-                { user2: userId, overallStatus: 'match' },
-            ],
-        })
-            .populate('user1', 'username avatar')
-            .populate('user2', 'username avatar')
-            .sort({ updatedAt: -1 }); // Sort by most recent matches first at DB level
-
-        // Extract matched users and their details
-        const matchedUsers = confirmedMatches.map((match) => {
-            const matchedUser = match.user1._id.equals(userId)
-                ? match.user2
-                : match.user1;
-            return {
-                userId: matchedUser._id.toString(),
-                username: matchedUser.username,
-                avatar: matchedUser.avatar,
-                matchedAt: match.updatedAt,
-            };
-        });
-
-        res.json({
-            matches: matchedUsers,
-            totalMatches: matchedUsers.length,
-        });
-    } catch (err) {
-        next(err); // Pass to global error handler
     }
-});
+);
 
 module.exports = router;
