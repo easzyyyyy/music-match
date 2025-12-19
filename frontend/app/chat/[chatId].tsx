@@ -79,16 +79,9 @@ export default function ChatDetail() {
                         100
                     );
                     if (msgs?.length > 0) {
-                        markMessagesAsRead(chatId)
-                            .then(() =>
-                                console.log('✅ Messages marked as read')
-                            )
-                            .catch((err) =>
-                                console.error(
-                                    '❌ markMessagesAsRead error:',
-                                    err
-                                )
-                            );
+                        markMessagesAsRead(chatId).catch((err) =>
+                            console.error('❌ markMessagesAsRead error:', err)
+                        );
                     }
                 });
             } catch (err) {
