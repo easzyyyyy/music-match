@@ -18,6 +18,7 @@ import {
     subscribeToMessages,
     sendMessage,
     getCurrentFirebaseUid,
+    markMessagesAsRead,
 } from '@/lib/firebase';
 
 export default function ChatDetail() {
@@ -41,6 +42,11 @@ export default function ChatDetail() {
                         () => flatRef.current?.scrollToEnd({ animated: true }),
                         100
                     );
+
+                    // Mark messages as read for this chat (resets unread counter)
+                    if (msgs && msgs.length > 0) {
+                        markMessagesAsRead(chatId).catch(() => {});
+                    }
                 });
             } catch (err) {
                 console.error('Chat init error', err);

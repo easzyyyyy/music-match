@@ -15,6 +15,7 @@ import {
     addDoc,
     serverTimestamp,
 } from 'firebase/firestore';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 
 let app: FirebaseApp | null = null;
 
@@ -84,6 +85,24 @@ export async function sendMessage(chatId: string, text: string) {
         senderId,
         createdAt: serverTimestamp(),
     });
+}
+
+export async function markMessagesAsRead(chatId: string) {
+    const functions = functionsFor();
+
+    try {
+        const markFn = httpsCallable(functions, 'markMessagesAsRead');
+        await markFn({ chatId });
+    } catch (err) {
+        // Non-fatal: log for debugging
+        console.error('markMessagesAsRead failed', err);
+    }
+}
+
+// Helper to get Functions instance for the configured region.
+export function functionsFor(region = 'europe-west1') {
+    const app = initFirebaseApp();
+    return getFunctions(app, region);
 }
 
 export function getCurrentFirebaseUid() {
