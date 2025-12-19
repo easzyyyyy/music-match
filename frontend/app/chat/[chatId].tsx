@@ -7,7 +7,6 @@ import {
     TextInput,
     TouchableOpacity,
     KeyboardAvoidingView,
-    Platform,
 } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { ProfileImage } from '@/components/ProfileImage';
