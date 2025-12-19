@@ -15,6 +15,7 @@ import { ErrorScreen } from '@/components/ErrorScreen';
 import { ProfileImage } from '@/components/ProfileImage';
 import { Colors, Fonts } from '@/constants/theme';
 import { requestBackend } from '@/lib/api/adapter';
+import { useUser } from '@/context/UserContext';
 
 interface Chat {
     _id: string;
@@ -34,6 +35,7 @@ interface Chat {
 
 export default function ChatPage() {
     const router = useRouter();
+    const { user } = useUser();
     const [chats, setChats] = useState<Chat[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -77,9 +79,10 @@ export default function ChatPage() {
     };
 
     const renderChatCard = ({ item }: { item: Chat }) => {
-        // TODO: Get current user ID from context/auth
-        // For now, assume the first participant is the other user
-        const otherParticipant = item.participants[0];
+        const currentUserId = user?._id;
+        const otherParticipant =
+            item.participants.find((p) => p._id !== currentUserId) ||
+            item.participants[0];
 
         return (
             <TouchableOpacity

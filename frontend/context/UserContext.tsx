@@ -73,6 +73,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
             }
 
             setUser({
+                _id: userData._id,
                 username: userData.username,
                 avatar: userData.avatar,
                 description: userData.description,

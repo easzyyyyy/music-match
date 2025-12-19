@@ -14,6 +14,7 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
         const spotifyData = await ensureSpotifyDataCached(req.user.userId);
 
         res.json({
+            _id: user._id,
             username: user.username,
             avatar: user.avatar,
             description: user.description || '',
@@ -41,14 +42,14 @@ router.put(
             const user = await User.findByIdAndUpdate(
                 req.user.userId,
                 { description },
-                { new: true },
+                { new: true }
             );
 
             res.json({ description: user.description });
         } catch (err) {
             next(err);
         }
-    },
+    }
 );
 
 module.exports = router;
