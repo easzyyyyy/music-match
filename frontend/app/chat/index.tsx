@@ -16,6 +16,7 @@ import { ProfileImage } from '@/components/ProfileImage';
 import { Colors, Fonts } from '@/constants/theme';
 import { requestBackend } from '@/lib/api/adapter';
 import { useUser } from '@/context/UserContext';
+import { subscribeToChatMetadata, ensureFirebaseAuth } from '@/lib/firebase';
 
 interface Chat {
     _id: string;
@@ -44,6 +45,58 @@ export default function ChatPage() {
     useEffect(() => {
         fetchChats();
     }, []);
+
+    useEffect(() => {
+        if (chats.length === 0 || !user?._id) return;
+
+        const unsubscribers: (() => void)[] = [];
+
+        (async () => {
+            try {
+                await ensureFirebaseAuth();
+
+                // Subscribe to each chat's metadata
+                chats.forEach((chat) => {
+                    const unsub = subscribeToChatMetadata(
+                        chat.firebaseChatId,
+                        (data) => {
+                            setChats((prevChats) =>
+                                prevChats.map((c) => {
+                                    if (
+                                        c.firebaseChatId === chat.firebaseChatId
+                                    ) {
+                                        return {
+                                            ...c,
+                                            lastMessage:
+                                                data?.lastMessage ||
+                                                c.lastMessage,
+                                            lastMessageAt:
+                                                data?.lastMessageAt
+                                                    ?.toDate?.()
+                                                    ?.toISOString() ||
+                                                c.lastMessageAt,
+                                            unreadCount:
+                                                data?.unreadCount?.[user._id] ||
+                                                0,
+                                        };
+                                    }
+                                    return c;
+                                })
+                            );
+                        }
+                    );
+                    unsubscribers.push(unsub);
+                });
+            } catch (err) {
+                console.error('Failed to subscribe to chat updates:', err);
+            }
+        })();
+
+        return () => {
+            unsubscribers.forEach((unsub) => unsub());
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [chats.length, user?._id]);
 
     const filteredChats = useMemo(() => {
         if (searchQuery.trim() === '') {
