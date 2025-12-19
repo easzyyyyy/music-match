@@ -315,8 +315,8 @@ export default function ChatDetail() {
     return (
         <KeyboardAvoidingView
             style={{ flex: 1, backgroundColor: Colors.accent || '#000' }}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            keyboardVerticalOffset={90}
+            behavior={'height'}
+            keyboardVerticalOffset={0}
         >
             <FlatList
                 ref={flatRef}
