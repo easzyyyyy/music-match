@@ -54,3 +54,16 @@ module.exports = [
         },
     },
 ];
+
+// Ignore patterns migrated from .eslintignore
+module.exports.ignores = [
+    'node_modules/',
+    '*.log',
+    '.env',
+    '.env.local',
+    '.env.*.local',
+    'coverage/',
+    '.nyc_output/',
+    'dist/',
+    'build/',
+];
