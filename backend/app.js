@@ -47,18 +47,20 @@ app.use((req, res, next) => {
 app.use(errorHandler);
 
 // Connect to database
-mongoose
-    .connect(process.env.MONGO_URL)
-    .then(() => {
-        console.log('📊 MongoDB connected');
-        refreshOldSpotifyData();
-
-        // Schedule weekly Spotify data refresh every Sunday at 3 AM
-        cron.schedule('0 3 * * 0', () => {
-            console.log('🕒 Running weekly Spotify data refresh...');
+if (process.env.NODE_ENV !== 'test') {
+    mongoose
+        .connect(process.env.MONGO_URL)
+        .then(() => {
+            console.log('📊 MongoDB connected');
             refreshOldSpotifyData();
-        });
-    })
-    .catch((err) => console.error(`❌ MongoDB error: ${err.message}`));
+
+            // Schedule weekly Spotify data refresh every Sunday at 3 AM
+            cron.schedule('0 3 * * 0', () => {
+                console.log('🕒 Running weekly Spotify data refresh...');
+                refreshOldSpotifyData();
+            });
+        })
+        .catch((err) => console.error(`❌ MongoDB error: ${err.message}`));
+}
 
 module.exports = app;

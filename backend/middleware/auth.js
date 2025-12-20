@@ -11,7 +11,13 @@ function authMiddleware(req, res, next) {
 
     try {
         const payload = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = payload; // payload contains userId...
+        // Ensure the payload contains a userId
+        if (!payload.userId) {
+            return res
+                .status(401)
+                .json({ message: 'Invalid or expired token' });
+        }
+        req.user = payload;
         next();
     } catch (err) {
         console.error('Auth error:', err);

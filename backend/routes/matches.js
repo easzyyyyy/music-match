@@ -169,13 +169,13 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
     try {
         const userId = req.user.userId;
 
-        // Validate and sanitize pageSize
-        const pageSize = Math.min(
-            Math.max(1, parseInt(req.query.pageSize) || 10),
-            100
-        ); // Max 100
+        // Validate and sanitize pageSize: must be an integer between 1 and 100, fallback to 10 if invalid
+        let pageSize = parseInt(req.query.pageSize, 10);
+        if (isNaN(pageSize) || pageSize < 1 || pageSize > 100) {
+            pageSize = 10;
+        }
 
-        // Get ALL viewable profiles (no limit for proper sorting)
+        // Get all viewable profiles (no limit for proper sorting)
         const allViewableProfiles = await getViewableProfiles(userId);
 
         // Fetch Spotify data for all profiles in parallel
@@ -196,7 +196,7 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
             )
         );
 
-        // Enrich ALL profiles with status and calculated scores
+        // Enrich all profiles with status and calculated scores
         const allCandidates = allViewableProfiles.map((profile, index) => {
             return {
                 userId: profile._id.toString(),
@@ -210,7 +210,7 @@ router.get('/', authMiddleware, validateUserId, async (req, res, next) => {
             };
         });
 
-        // Sort ALL candidates by descending score
+        // Sort all candidates by descending score
         allCandidates.sort((a, b) => b.score - a.score);
 
         // Return first pageSize results (0 to pageSize)
