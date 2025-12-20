@@ -4,7 +4,7 @@
  */
 
 const User = require('@/models/User');
-const { createTestUser } = require('../factories/userFactory');
+const { createTestUser } = require('@/scripts/factories/userFactory');
 const { updateSpotifyData } = require('@/lib/spotifyDataManager');
 
 /**
@@ -26,7 +26,7 @@ async function seedUsers(count) {
 
         users.push(user);
         console.log(
-            `  ✅ Created: ${user.username} (${userData.musicProfile})`,
+            `  ✅ Created: ${user.username} (${userData.musicProfile})`
         );
     }
 

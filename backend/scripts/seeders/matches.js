@@ -7,7 +7,7 @@ const Match = require('@/models/Match');
 const {
     createConfirmedMatch,
     createPendingMatch,
-} = require('../factories/matchFactory');
+} = require('@/scripts/factories/matchFactory');
 
 /**
  * Seed matches between test users
@@ -24,7 +24,7 @@ async function seedMatches(users) {
         await match.save();
         matches.push(match);
         console.log(
-            `  ✅ Confirmed match: ${users[i].username} ↔ ${users[i + 1].username}`,
+            `  ✅ Confirmed match: ${users[i].username} ↔ ${users[i + 1].username}`
         );
     }
 
@@ -35,7 +35,7 @@ async function seedMatches(users) {
             await match.save();
             matches.push(match);
             console.log(
-                `  ⏳ Pending match: ${users[i].username} → ${users[i + 2].username}`,
+                `  ⏳ Pending match: ${users[i].username} → ${users[i + 2].username}`
             );
         }
     }

@@ -1,7 +1,7 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import { router } from 'expo-router';
 
-import { getToken, clearToken } from '../session';
+import { getToken, clearToken } from '@/lib/session';
 import { backendUrl } from '@/constants/config';
 
 /**

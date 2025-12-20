@@ -2,8 +2,8 @@ import React from 'react';
 import { View, TouchableOpacity, Image } from 'react-native';
 import { useRouter, useSegments } from 'expo-router';
 import { useUser } from '@/context/UserContext';
-import { BackButton } from './BackButton';
-import { ProfileImage } from './ProfileImage';
+import { BackButton } from '@/components/BackButton';
+import { ProfileImage } from '@/components/ProfileImage';
 import { Colors } from '@/constants/theme';
 
 /* Utility: detect if we are on root */
