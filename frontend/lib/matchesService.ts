@@ -27,7 +27,7 @@ export interface MatchesResponse {
 export async function fetchMatches(
     pageSize: number = 10
 ): Promise<MatchesResponse> {
-    const res = await requestBackend('/matches', {
+    const res = await requestBackend('/api/matches', {
         method: 'GET',
         params: { pageSize },
     });
@@ -39,7 +39,7 @@ export async function recordSwipe(
     userId: string,
     direction: 'left' | 'right'
 ): Promise<void> {
-    await requestBackend('/matches/swipe', {
+    await requestBackend('/api/matches/swipe', {
         method: 'POST',
         data: {
             targetUserId: userId,
@@ -68,7 +68,7 @@ export function getStatusDisplay(status: StatusType) {
 export async function updateUserDescription(
     description: string
 ): Promise<string> {
-    const res = await requestBackend('/me/description', {
+    const res = await requestBackend('/api/me/description', {
         method: 'PUT',
         data: { description },
     });

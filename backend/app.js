@@ -32,9 +32,9 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/', authRouter);
-app.use('/me', meRouter);
-app.use('/matches', matchesRouter);
+app.use('/api/auth', authRouter);
+app.use('/api/me', meRouter);
+app.use('/api/matches', matchesRouter);
 app.use('/api/firebase', firebaseRouter);
 app.use('/api/chats', chatsRouter);
 
