@@ -32,6 +32,22 @@ module.exports = [
         },
     },
     {
+        files: ['**/*.test.js'],
+        languageOptions: {
+            globals: {
+                beforeAll: 'readonly',
+                afterAll: 'readonly',
+                beforeEach: 'readonly',
+                afterEach: 'readonly',
+                describe: 'readonly',
+                it: 'readonly',
+                test: 'readonly',
+                expect: 'readonly',
+                jest: 'readonly',
+            },
+        },
+    },
+    {
         files: ['scripts/**/*.js', 'bin/**/*.js'],
         rules: {
             'no-process-exit': 'off',
