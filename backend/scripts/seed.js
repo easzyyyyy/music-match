@@ -32,7 +32,7 @@ const userCount = countArg ? parseInt(countArg.split('=')[1]) : 20;
 async function seedTestData() {
     try {
         // Connect to MongoDB
-        const mongoUrl = process.env.MONGO_URL;
+        const mongoUrl = process.env.MONGODB_URI;
         console.log(`🔗 Connecting to MongoDB: ${mongoUrl}`);
 
         await mongoose.connect(mongoUrl);

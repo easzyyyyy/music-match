@@ -52,6 +52,12 @@ app-example
 # Firebase service account key
 backend/config/firebase-service-account.json
 .vscode
-.logs
+
+# Other
+.logs/
+.ngrok-url
+*.bak
+docker-compose.override.yml
+.backups/
 .github
 dump.rdb

@@ -49,7 +49,7 @@ app.use(errorHandler);
 // Connect to database
 if (process.env.NODE_ENV !== 'test') {
     mongoose
-        .connect(process.env.MONGO_URL)
+        .connect(process.env.MONGODB_URI)
         .then(() => {
             console.log('📊 MongoDB connected');
             refreshOldSpotifyData();
