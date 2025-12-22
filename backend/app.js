@@ -14,6 +14,7 @@ require('module-alias/register');
 // Load .env
 require('dotenv').config();
 
+const healthRouter = require('@/routes/health');
 const authRouter = require('@/routes/auth');
 const meRouter = require('@/routes/me');
 const matchesRouter = require('@/routes/matches');
@@ -32,6 +33,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use('/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/me', meRouter);
 app.use('/api/matches', matchesRouter);

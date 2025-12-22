@@ -1,1 +1,2 @@
-export const backendUrl = 'https://77ae0e8e0fa0.ngrok-free.app';
+export const backendUrl =
+    process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';

@@ -55,7 +55,6 @@ backend/config/firebase-service-account.json
 
 # Other
 .logs/
-.ngrok-url
 *.bak
 docker-compose.override.yml
 .backups/

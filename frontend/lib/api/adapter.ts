@@ -23,7 +23,7 @@ export async function requestBackend<T = any>(
             url: path,
             headers: {
                 Authorization: `Bearer ${token}`,
-                'ngrok-skip-browser-warning': 'true',
+                skip_zrok_interstitial: 'true',
                 'Content-Type': 'application/json',
             },
             ...options,

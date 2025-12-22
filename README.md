@@ -32,7 +32,7 @@ Music dating app built with Expo (frontend) and Express (backend) + Spotify inte
 ### External Services
 
 -   **Spotify Web API**: For OAuth authentication and fetching user music data (top artists, tracks, genres)
--   **Ngrok**: For local tunneling in development to expose backend to Spotify callbacks
+-   **Zrok**: For local/public tunneling in development to expose backend to Spotify callbacks (see below)
 
 ## Quick Start
 
@@ -49,10 +49,11 @@ Music dating app built with Expo (frontend) and Express (backend) + Spotify inte
 cd backend
 npm install
 
+
 # Create a /backend/.env file with the following variables:
 # SPOTIFY_CLIENT_ID=
 # SPOTIFY_CLIENT_SECRET=
-# SPOTIFY_REDIRECT_URI=https://yourngrok.ngrok-free.app/callback
+# SPOTIFY_REDIRECT_URI=https://musicmatch.share.zrok.io/callback
 # SPOTIFY_DATA_CACHE_DAYS=7
 
 # MONGODB_URI=
@@ -68,23 +69,20 @@ npm start  # Starts server on port 3000
 ```bash
 cd frontend
 npm install
-# Update constants/config.ts with backend URL (localhost:3000 or ngrok URL)
+# Update constants/config.ts with backend URL (localhost:3000 or zrok URL)
 npm start  # Starts Expo dev server on port 8081
 # Scan the QR code with Expo Go or use an emulator
 ```
 
 ### Development Workflow
 
-```bash
-# From project root
-./start-dev.sh  # Automates ngrok setup, updates .env and config.ts with tunnel URL, starts backend (PM2) and frontend (Expo)
-```
-
 ## Configuration
 
 ### Environment Variables
 
--   **Backend (.env)**: Contains Spotify credentials, MongoDB URI, Redis URL, JWT secret, and cache settings.
+-   **Backend (.env)**: Contains Spotify credentials, MongoDB URI, Redis URL, JWT secret, and cache settings. Add your Zrok tokens:
+    -   ZROK_TOKEN=... (see zrok.io)
+    -   ZROK_SHARE_TOKEN=musicmatch (or your reserved share name)
 -   **Frontend (constants/config.ts)**: Defines API base URL and other app constants.
 
 ### Aliases and Conventions
@@ -98,6 +96,7 @@ npm start  # Starts Expo dev server on port 8081
 
 -   **Backend**: `npm run dev` for watch mode with PM2.
 -   **Frontend**: `npm start` launches Expo CLI.
+-   **Tunnel (Zrok)**: Utilise Docker Compose, le service zrok exposera automatiquement le backend sur https://musicmatch.share.zrok.io (ou ton URL réservée)
 -   **Formatting**: `npm run format` in both directories (Prettier).
 
 ## Compatibility Algorithm
@@ -128,3 +127,24 @@ Test users are distributed across 4 music profiles (rap-fr-mainstream, rap-us-dr
 -   Socket.io enables real-time match notifications
 -   Swipe sessions cache viewed profiles and scores for better performance
 -   Never share your credentials or commit `.env` files
+
+## Zrok Tunnel Setup
+
+1. Crée un compte sur https://zrok.io et récupère ton ZROK_TOKEN.
+2. Installe zrok (brew install zrok ou via leur site).
+3. Dans le dossier du projet, crée une réservation publique pour le backend :
+    ```bash
+    zrok reserve public 3000 --unique-name "musicmatch"
+    # Note l'URL et le nom de réservation (ex: musicmatch)
+    ```
+4. Ajoute dans ton .env :
+    ```
+    ZROK_TOKEN=...           # Ton token admin zrok
+    ZROK_SHARE_TOKEN=musicmatch  # Le nom de ta réservation
+    ```
+5. Mets à jour SPOTIFY_REDIRECT_URI et EXPO_PUBLIC_API_URL avec l'URL fournie par zrok (ex: https://musicmatch.share.zrok.io)
+6. Lance docker-compose :
+    ```bash
+    docker-compose up
+    ```
+    Le tunnel sera actif automatiquement.
