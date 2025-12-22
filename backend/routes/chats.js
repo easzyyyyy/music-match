@@ -68,18 +68,6 @@ router.get('/:chatId', authMiddleware, validateUserId, async (req, res) => {
             ? new mongoose.Types.ObjectId(userId)
             : userId;
 
-        // Debug logs
-        console.log('userId from token:', userId, typeof userId);
-        console.log('userObjectId:', userObjectId);
-        console.log(
-            'chat participants:',
-            chat.participants.map((p) => ({
-                id: p._id,
-                type: typeof p._id,
-                toString: p._id.toString(),
-            }))
-        );
-
         // Check that the user is part of the chat
         if (!chat.hasParticipant(userObjectId)) {
             return res.status(403).json({
