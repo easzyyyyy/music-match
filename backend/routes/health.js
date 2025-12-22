@@ -38,7 +38,7 @@ router.get('/', async (req, res) => {
 
     // Check Redis connection if redis client is available
     try {
-      const redisClient = require('../config/redis'); // Adjust path as needed
+      const redisClient = require('@/config/redis');
 
       if (redisClient && redisClient.isOpen) {
         await redisClient.ping();
