@@ -6,6 +6,7 @@ const User = require('@/models/User');
 const Match = require('@/models/Match');
 const { createTestUser } = require('@/scripts/factories/userFactory');
 const app = require('@/app');
+const { env } = require('@/config/env.validation');
 
 // Global variable to hold the in-memory MongoDB server instance
 let mongoServer;
@@ -51,7 +52,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token for user1
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Make authenticated API request
@@ -111,7 +112,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token for user1
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Request with custom pageSize
@@ -139,7 +140,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Test with invalid pageSize (should default to 10)
@@ -166,7 +167,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Make request
@@ -210,7 +211,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token for user1
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Get candidate profiles

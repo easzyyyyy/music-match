@@ -14,9 +14,7 @@
 // To use @ for imports
 require('module-alias/register');
 
-// Load .env
-require('dotenv').config();
-
+const { env } = require('@/config/env.validation');
 const mongoose = require('mongoose');
 
 const { seedUsers } = require('@/scripts/seeders/users');
@@ -32,7 +30,7 @@ const userCount = countArg ? parseInt(countArg.split('=')[1]) : 20;
 async function seedTestData() {
     try {
         // Connect to MongoDB
-        const mongoUrl = process.env.MONGODB_URI;
+        const mongoUrl = env.MONGODB_URI;
         console.log(`🔗 Connecting to MongoDB: ${mongoUrl}`);
 
         await mongoose.connect(mongoUrl);

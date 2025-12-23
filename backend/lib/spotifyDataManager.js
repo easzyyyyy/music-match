@@ -1,6 +1,7 @@
 const User = require('@/models/User');
 const { spotifyRequest } = require('@/lib/spotifyRequest');
 const redisClient = require('@/lib/redisClient');
+const { env } = require('@/config/env.validation');
 
 /**
  * Fetches and updates the cached Spotify data for a user
@@ -72,7 +73,7 @@ async function updateSpotifyData(userId) {
     await user.save();
 
     // Cache in Redis with dynamic TTL based on remaining validity
-    const cacheDays = parseInt(process.env.SPOTIFY_DATA_CACHE_DAYS) || 7;
+    const cacheDays = parseInt(env.SPOTIFY_DATA_CACHE_DAYS) || 7;
     const lastUpdated = new Date(user.spotifyData.lastUpdated);
     const expiresAt = lastUpdated.getTime() + cacheDays * 24 * 60 * 60 * 1000;
     const ttlSeconds = Math.floor((expiresAt - Date.now()) / 1000);
@@ -89,12 +90,12 @@ async function updateSpotifyData(userId) {
 }
 
 /**
- * Refreshes Spotify data for all users whose data is older than process.env.SPOTIFY_DATA_CACHE_DAYS days
+ * Refreshes Spotify data for all users whose data is older than env.SPOTIFY_DATA_CACHE_DAYS days
  * Includes delays between updates to respect Spotify API rate limits
  * @returns {Object} Summary of the refresh operation
  */
 async function refreshOldSpotifyData() {
-    const cacheDays = parseInt(process.env.SPOTIFY_DATA_CACHE_DAYS) || 7;
+    const cacheDays = parseInt(env.SPOTIFY_DATA_CACHE_DAYS) || 7;
     const sevenDaysAgo = new Date(Date.now() - cacheDays * 24 * 60 * 60 * 1000);
 
     // Find users with outdated Spotify data or no data at all

@@ -1,6 +1,7 @@
 const axios = require('axios');
 const { getMockSpotifyData } = require('@/lib/mocks/spotifyMock');
 const User = require('@/models/User');
+const { env } = require('@/config/env.validation');
 
 const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
 
@@ -32,14 +33,14 @@ async function refreshSpotifyAccessToken(user) {
             new URLSearchParams({
                 grant_type: 'refresh_token',
                 refresh_token: user.spotifyRefreshToken,
-                client_id: process.env.SPOTIFY_CLIENT_ID,
-                client_secret: process.env.SPOTIFY_CLIENT_SECRET,
+                client_id: env.SPOTIFY_CLIENT_ID,
+                client_secret: env.SPOTIFY_CLIENT_SECRET,
             }).toString(),
             {
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                 },
-            },
+            }
         );
 
         // Update token in database
@@ -84,14 +85,14 @@ async function spotifyRequest(user, path, params = {}) {
                 path,
                 params,
                 user._id.toString(),
-                user.musicProfile,
+                user.musicProfile
             );
         }
 
         const res = await makeSpotifyApiCall(
             user.spotifyAccessToken,
             path,
-            params,
+            params
         );
         return res.data;
     } catch (err) {
@@ -106,7 +107,7 @@ async function spotifyRequest(user, path, params = {}) {
                     user = await User.findById(user._id);
                 } else {
                     const refreshPromise = refreshSpotifyAccessToken(
-                        user,
+                        user
                     ).finally(() => {
                         refreshLocks.delete(userId);
                     });
@@ -118,7 +119,7 @@ async function spotifyRequest(user, path, params = {}) {
                 const res = await makeSpotifyApiCall(
                     user.spotifyAccessToken,
                     path,
-                    params,
+                    params
                 );
                 return res.data;
             } catch (refreshErr) {
@@ -145,7 +146,7 @@ async function spotifyRequest(user, path, params = {}) {
             const res = await makeSpotifyApiCall(
                 user.spotifyAccessToken,
                 path,
-                params,
+                params
             );
             return res.data;
         }

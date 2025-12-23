@@ -4,14 +4,15 @@ const { makeSpotifyApiCall } = require('@/lib/spotifyRequest');
 const User = require('@/models/User');
 const jwt = require('jsonwebtoken');
 const { updateSpotifyData } = require('@/lib/spotifyDataManager');
+const { env } = require('@/config/env.validation');
 
 const router = express.Router();
 
 // Spotify OAuth config
 const spotifyConfig = {
-    clientId: process.env.SPOTIFY_CLIENT_ID,
-    clientSecret: process.env.SPOTIFY_CLIENT_SECRET,
-    redirectUri: process.env.SPOTIFY_REDIRECT_URI,
+    clientId: env.SPOTIFY_CLIENT_ID,
+    clientSecret: env.SPOTIFY_CLIENT_SECRET,
+    redirectUri: env.SPOTIFY_REDIRECT_URI,
     authUrl: 'https://accounts.spotify.com/authorize',
     tokenUrl: 'https://accounts.spotify.com/api/token',
     scope: ['user-read-email', 'user-read-private', 'user-top-read'].join(' '),
@@ -102,8 +103,8 @@ return res.status(400).send('Invalid request');
         // Issue JWT for app
         const appToken = jwt.sign(
             { userId: user._id, spotifyId: user.spotifyId },
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' },
+            env.JWT_SECRET,
+            { expiresIn: env.JWT_EXPIRES_IN || '7d' },
         );
 
         res.redirect(`${returnUrl}?token=${appToken}`);

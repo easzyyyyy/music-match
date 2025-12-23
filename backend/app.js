@@ -11,8 +11,10 @@ const mongoose = require('mongoose');
 // To use @ for imports
 require('module-alias/register');
 
-// Load .env
-require('dotenv').config();
+const { env, logEnvConfig } = require('@/config/env.validation');
+
+// Log config on startup (safe - no secrets)
+logEnvConfig();
 
 const healthRouter = require('@/routes/health');
 const authRouter = require('@/routes/auth');
@@ -49,9 +51,9 @@ app.use((req, res, next) => {
 app.use(errorHandler);
 
 // Connect to database
-if (process.env.NODE_ENV !== 'test') {
+if (env.NODE_ENV !== 'test') {
     mongoose
-        .connect(process.env.MONGODB_URI)
+        .connect(env.MONGODB_URI)
         .then(() => {
             console.log('📊 MongoDB connected');
             refreshOldSpotifyData();

@@ -1,5 +1,6 @@
 const redisClient = require('@/lib/redisClient');
 const User = require('@/models/User');
+const { env } = require('@/config/env.validation');
 
 /**
  * Ensure Spotify data is cached in Redis for a user
@@ -23,7 +24,7 @@ async function ensureSpotifyDataCached(userId) {
     }
 
     // Cache in Redis with dynamic TTL based on remaining validity
-    const cacheDays = parseInt(process.env.SPOTIFY_DATA_CACHE_DAYS) || 7;
+    const cacheDays = parseInt(env.SPOTIFY_DATA_CACHE_DAYS) || 7;
     const lastUpdated = new Date(user.spotifyData.lastUpdated);
     const expiresAt = lastUpdated.getTime() + cacheDays * 24 * 60 * 60 * 1000;
     const ttlSeconds = Math.floor((expiresAt - Date.now()) / 1000);
@@ -32,7 +33,7 @@ async function ensureSpotifyDataCached(userId) {
         await redisClient.setEx(
             cacheKey,
             ttlSeconds,
-            JSON.stringify(user.spotifyData),
+            JSON.stringify(user.spotifyData)
         );
     }
 
