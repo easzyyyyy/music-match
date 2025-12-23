@@ -95,6 +95,7 @@ services:
 
     zrok:
         image: openziti/zrok
+        container_name: music-match-zrok
         restart: unless-stopped
         user: '${UID:-501}'
         volumes:
