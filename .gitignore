@@ -38,25 +38,33 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
-
 app-example
 
 # generated native folders
 /ios
 /android
 
-# other
+# Environment variables
 .env
+
+# IDEs
 .idea
+.vscode
+.github/copilot-instructions.md
 
 # Firebase service account key
 backend/config/firebase-service-account.json
-.vscode
 
-# Other
+# Logs
 .logs/
+*.log
+
+# Backup files
 *.bak
-docker-compose.override.yml
 .backups/
-.github
+
+# Docker
+docker-compose.override.yml
+
+# Redis
 dump.rdb
