@@ -9,7 +9,11 @@ export async function loginWithSpotify(): Promise<string | null> {
     const redirect = Linking.createURL('login', { scheme: 'musicmatch' });
 
     // Construct the backend login URL
-    const loginUrl = `${env.EXPO_PUBLIC_API_URL}/api/auth/login?skip_zrok_interstitial=true&returnUrl=${encodeURIComponent(redirect)}`;
+    const loginUrl = `${
+        env.EXPO_PUBLIC_API_URL
+    }/api/auth/login?skip_zrok_interstitial=true&returnUrl=${encodeURIComponent(
+        redirect
+    )}`;
 
     // Open the OAuth session (works for both web and mobile)
     const result = await WebBrowser.openAuthSessionAsync(loginUrl, redirect);

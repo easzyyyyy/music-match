@@ -46,6 +46,7 @@ app-example
 
 # Environment variables
 .env
+.env.test
 
 # IDEs
 .idea

@@ -29,7 +29,7 @@ async function getSpotifyToken(code) {
             client_id: spotifyConfig.clientId,
             client_secret: spotifyConfig.clientSecret,
         }).toString(),
-        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
     );
     return {
         accessToken: res.data.access_token,
@@ -52,8 +52,8 @@ async function getSpotifyProfile(token) {
 router.get('/login', (req, res) => {
     const returnUrl = req.query.returnUrl;
     if (!returnUrl) {
-return res.status(400).send('Missing returnUrl');
-}
+        return res.status(400).send('Missing returnUrl');
+    }
 
     const state = encodeURIComponent(JSON.stringify({ returnUrl }));
 
@@ -72,8 +72,8 @@ return res.status(400).send('Missing returnUrl');
 router.get('/callback', async (req, res) => {
     const { code, state } = req.query;
     if (!code || !state) {
-return res.status(400).send('Invalid request');
-}
+        return res.status(400).send('Invalid request');
+    }
 
     const { returnUrl } = JSON.parse(decodeURIComponent(state));
 
@@ -104,7 +104,7 @@ return res.status(400).send('Invalid request');
         const appToken = jwt.sign(
             { userId: user._id, spotifyId: user.spotifyId },
             env.JWT_SECRET,
-            { expiresIn: env.JWT_EXPIRES_IN || '7d' },
+            { expiresIn: env.JWT_EXPIRES_IN || '7d' }
         );
 
         res.redirect(`${returnUrl}?token=${appToken}`);
