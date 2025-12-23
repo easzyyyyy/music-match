@@ -4,7 +4,7 @@ const userSchema = new mongoose.Schema({
     spotifyId: { type: String, required: true, unique: true },
     username: { type: String, required: true },
     avatar: { type: String },
-    description: { type: String, default: 'Salut, j\'utilise MusicMatch' },
+    description: { type: String, default: "Salut, j'utilise MusicMatch" },
     spotifyAccessToken: { type: String, required: true },
     spotifyRefreshToken: { type: String },
     lastLogin: { type: Date, default: Date.now },

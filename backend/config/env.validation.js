@@ -58,14 +58,13 @@ function validateEnv() {
             nodeEnv === 'test'
                 ? '.env.test'
                 : nodeEnv === 'production'
-                  ? 'Railway variables'
-                  : '.env';
+                ? 'Railway variables'
+                : '.env';
 
         throw new Error(
             `❌ Missing required environment variables:\n\n` +
                 `${missing.map((v) => `   • ${v}`).join('\n')}\n\n` +
-                `Please check your ${envFile} configuration.\n` +
-                `See backend/ENV_SETUP.md for setup instructions.`
+                `Please check your ${envFile} configuration.\n`
         );
     }
 

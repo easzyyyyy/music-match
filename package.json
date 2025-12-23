@@ -1,0 +1,33 @@
+{
+    "private": true,
+    "workspaces": [
+        "backend",
+        "frontend"
+    ],
+    "scripts": {
+        "lint": "npm run lint:fix --workspace=backend && npm run lint --workspace=frontend",
+        "format": "npm run format --workspace=backend && npm run format --workspace=frontend",
+        "test": "",
+        "prepare": "husky"
+    },
+    "husky": {
+        "hooks": {
+            "commit-msg": "npx --no-install commitlint --edit $1"
+        }
+    },
+    "lint-staged": {
+        "*.{js,jsx,ts,tsx}": [
+            "npm run lint"
+        ],
+        "*.{json,md,css,scss}": [
+            "npm run format"
+        ]
+    },
+    "devDependencies": {
+        "@commitlint/cli": "^20.2.0",
+        "@commitlint/config-conventional": "^20.2.0",
+        "husky": "^9.1.7",
+        "lint-staged": "^16.2.7",
+        "typescript": "^5.9.3"
+    }
+}
