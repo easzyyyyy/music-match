@@ -84,24 +84,6 @@
 
 ---
 
-## 💰 Estimation des Coûts (Portfolio)
-
-| Service            | Coût            | Notes                       |
-| ------------------ | --------------- | --------------------------- |
-| **Railway**        | ~$5-10/mois     | Shared resources suffisent  |
-| **EAS Build**      | FREE            | 30 builds/mois largement ok |
-| **Sentry**         | FREE            | 5k errors/mois              |
-| **GitHub Actions** | FREE            | 2000 min/mois (public repo) |
-| **Domain**         | ~$12/an         | Optionnel pour portfolio    |
-| **TOTAL**          | **~$5-10/mois** | Sans stores mobiles         |
-
-Si tu veux publier sur stores :
-
--   Google Play : +$25 one-time
--   Apple Store : +$99/an
-
----
-
 ## 🛠️ Upcoming Tasks (Backlog)
 
 -   Add Prometheus and Grafana services to docker-compose.yml:
