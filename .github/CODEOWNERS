@@ -10,55 +10,55 @@
 
 # This will be requested for review unless a later match takes precedence
 
--   @YOUR_GITHUB_USERNAME
+-   @easzyyyyy
 
 # Backend
 
-/backend/ @YOUR_GITHUB_USERNAME
-/backend/src/ @YOUR_GITHUB_USERNAME
-/backend/tests/ @YOUR_GITHUB_USERNAME
-/backend/package.json @YOUR_GITHUB_USERNAME
+/backend/ @easzyyyyy
+/backend/src/ @easzyyyyy
+/backend/tests/ @easzyyyyy
+/backend/package.json @easzyyyyy
 
 # Frontend
 
-/frontend/ @YOUR_GITHUB_USERNAME
-/frontend/src/ @YOUR_GITHUB_USERNAME
-/frontend/app/ @YOUR_GITHUB_USERNAME
-/frontend/package.json @YOUR_GITHUB_USERNAME
+/frontend/ @easzyyyyy
+/frontend/src/ @easzyyyyy
+/frontend/app/ @easzyyyyy
+/frontend/package.json @easzyyyyy
 
 # Infrastructure & DevOps
 
-/docker-compose.yml @YOUR_GITHUB_USERNAME
-/compose.yaml @YOUR_GITHUB_USERNAME
-/backend/Dockerfile @YOUR_GITHUB_USERNAME
-/frontend/Dockerfile @YOUR_GITHUB_USERNAME
-/.github/ @YOUR_GITHUB_USERNAME
-/railway.json @YOUR_GITHUB_USERNAME
-/railway.toml @YOUR_GITHUB_USERNAME
+/docker-compose.yml @easzyyyyy
+/compose.yaml @easzyyyyy
+/backend/Dockerfile @easzyyyyy
+/frontend/Dockerfile @easzyyyyy
+/.github/ @easzyyyyy
+/railway.json @easzyyyyy
+/railway.toml @easzyyyyy
 
 # Configuration files
 
-/.env.example @YOUR_GITHUB_USERNAME
-/backend/.env.example @YOUR_GITHUB_USERNAME
-/frontend/.env.example @YOUR_GITHUB_USERNAME
-/tsconfig.json @YOUR_GITHUB_USERNAME
-/backend/tsconfig.json @YOUR_GITHUB_USERNAME
-/frontend/tsconfig.json @YOUR_GITHUB_USERNAME
+/.env.example @easzyyyyy
+/backend/.env.example @easzyyyyy
+/frontend/.env.example @easzyyyyy
+/tsconfig.json @easzyyyyy
+/backend/tsconfig.json @easzyyyyy
+/frontend/tsconfig.json @easzyyyyy
 
 # Dependencies
 
-/package*.json @YOUR_GITHUB_USERNAME
-/backend/package*.json @YOUR_GITHUB_USERNAME
-/frontend/package\*.json @YOUR_GITHUB_USERNAME
-/yarn.lock @YOUR_GITHUB_USERNAME
+/package*.json @easzyyyyy
+/backend/package*.json @easzyyyyy
+/frontend/package\*.json @easzyyyyy
+/yarn.lock @easzyyyyy
 
 # Documentation
 
-/README.md @YOUR_GITHUB_USERNAME
-/docs/ @YOUR_GITHUB_USERNAME
-\*.md @YOUR_GITHUB_USERNAME
+/README.md @easzyyyyy
+/docs/ @easzyyyyy
+\*.md @easzyyyyy
 
 # CI/CD & Automation
 
-/.github/workflows/ @YOUR_GITHUB_USERNAME
-/.husky/ @YOUR_GITHUB_USERNAME
+/.github/workflows/ @easzyyyyy
+/.husky/ @easzyyyyy
