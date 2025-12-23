@@ -1,0 +1,64 @@
+# CODEOWNERS file for Music Match
+
+# Each line is a file pattern followed by one or more owners.
+
+# Owners will be automatically requested for review when someone opens a PR that modifies files matching the pattern.
+
+# More info: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner for everything in the repo
+
+# This will be requested for review unless a later match takes precedence
+
+-   @YOUR_GITHUB_USERNAME
+
+# Backend
+
+/backend/ @YOUR_GITHUB_USERNAME
+/backend/src/ @YOUR_GITHUB_USERNAME
+/backend/tests/ @YOUR_GITHUB_USERNAME
+/backend/package.json @YOUR_GITHUB_USERNAME
+
+# Frontend
+
+/frontend/ @YOUR_GITHUB_USERNAME
+/frontend/src/ @YOUR_GITHUB_USERNAME
+/frontend/app/ @YOUR_GITHUB_USERNAME
+/frontend/package.json @YOUR_GITHUB_USERNAME
+
+# Infrastructure & DevOps
+
+/docker-compose.yml @YOUR_GITHUB_USERNAME
+/compose.yaml @YOUR_GITHUB_USERNAME
+/backend/Dockerfile @YOUR_GITHUB_USERNAME
+/frontend/Dockerfile @YOUR_GITHUB_USERNAME
+/.github/ @YOUR_GITHUB_USERNAME
+/railway.json @YOUR_GITHUB_USERNAME
+/railway.toml @YOUR_GITHUB_USERNAME
+
+# Configuration files
+
+/.env.example @YOUR_GITHUB_USERNAME
+/backend/.env.example @YOUR_GITHUB_USERNAME
+/frontend/.env.example @YOUR_GITHUB_USERNAME
+/tsconfig.json @YOUR_GITHUB_USERNAME
+/backend/tsconfig.json @YOUR_GITHUB_USERNAME
+/frontend/tsconfig.json @YOUR_GITHUB_USERNAME
+
+# Dependencies
+
+/package*.json @YOUR_GITHUB_USERNAME
+/backend/package*.json @YOUR_GITHUB_USERNAME
+/frontend/package\*.json @YOUR_GITHUB_USERNAME
+/yarn.lock @YOUR_GITHUB_USERNAME
+
+# Documentation
+
+/README.md @YOUR_GITHUB_USERNAME
+/docs/ @YOUR_GITHUB_USERNAME
+\*.md @YOUR_GITHUB_USERNAME
+
+# CI/CD & Automation
+
+/.github/workflows/ @YOUR_GITHUB_USERNAME
+/.husky/ @YOUR_GITHUB_USERNAME
