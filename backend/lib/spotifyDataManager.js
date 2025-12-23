@@ -125,7 +125,9 @@ async function refreshOldSpotifyData() {
 
         try {
             console.log(
-                `Updating Spotify data for ${user.username} (${i + 1}/${usersToUpdate.length})`
+                `Updating Spotify data for ${user.username} (${i + 1}/${
+                    usersToUpdate.length
+                })`
             );
             await updateSpotifyData(user._id);
             results.successful++;
