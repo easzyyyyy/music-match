@@ -5,20 +5,9 @@ services:
             dockerfile: Dockerfile
         image: music-match-backend:dev
         container_name: music-match-backend
+        env_file:
+            - .env
         restart: unless-stopped
-        environment:
-            - NODE_ENV=${NODE_ENV}
-            - PORT=${PORT}
-            - DEBUG=${DEBUG}
-            - VERBOSE=${VERBOSE}
-            - LOG_LEVEL=${LOG_LEVEL}
-            - MONGODB_URI=${MONGODB_URI}
-            - REDIS_URL=${REDIS_URL}
-            - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID}
-            - SPOTIFY_CLIENT_SECRET=${SPOTIFY_CLIENT_SECRET}
-            - SPOTIFY_REDIRECT_URI=${SPOTIFY_REDIRECT_URI}
-            - SPOTIFY_DATA_CACHE_DAYS=${SPOTIFY_DATA_CACHE_DAYS}
-            - JWT_SECRET=${JWT_SECRET}
         ports:
             - '3000:3000'
         volumes:
@@ -43,10 +32,9 @@ services:
             dockerfile: Dockerfile
         image: music-match-frontend:dev
         container_name: music-match-frontend
+        env_file:
+            - .env
         restart: unless-stopped
-        environment:
-            - NODE_ENV=${NODE_ENV}
-            - EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL}
         ports:
             - '8081:8081' # Metro Bundler
         volumes:
@@ -60,11 +48,9 @@ services:
     mongo:
         image: mongo:6.0
         container_name: music-match-mongo
+        env_file:
+            - .env
         restart: unless-stopped
-        environment:
-            - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
-            - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD}
-            - MONGO_INITDB_DATABASE=${MONGO_DB}
         ports:
             - '27017:27017'
         volumes:
