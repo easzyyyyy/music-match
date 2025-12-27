@@ -7,6 +7,75 @@ Music dating app built with Expo (frontend) and Express (backend) + Spotify inte
 -   `frontend/` - Expo/React Native app with file-based routing
 -   `backend/` - Express.js server with MongoDB
 
+## Environments: dev/prod & test
+
+The project is structured to work with two main environments:
+
+-   **Development / Production**:
+
+    -   Uses the standard configuration (`compose.yaml`).
+    -   Data is persisted (MongoDB, Redis, etc.).
+    -   Environment variables must be set in `/backend/.env`.
+    -   Standard launch for development or production.
+
+-   **Test**:
+    -   Uses a dedicated configuration (`compose.test.yaml` in addition to `compose.yaml`).
+    -   Databases are isolated and reset for each test run.
+    -   Test scripts use this context to ensure test independence.
+
+## NPM scripts & environment management
+
+The main scripts are defined at the root in `package.json`:
+
+-   **Start the project in development**:
+
+    ```bash
+    npm run docker:dev
+    ```
+
+    (or `npm run docker:dev:build` to force a rebuild)
+
+-   **Stop the project**:
+
+    ```bash
+    npm run docker:dev:down
+    ```
+
+-   **Run tests (isolated environment)**:
+
+    ```bash
+    npm run test
+    ```
+
+    This starts the test environment, runs backend tests, then stops and cleans up containers.
+
+-   **View logs**:
+    ```bash
+    npm run docker:dev:logs
+    # or for tests:
+    npm run docker:test:logs
+    ```
+
+## Husky, lint-staged & commit quality control
+
+The project uses **Husky** and **lint-staged** to ensure code quality and commit message conventions:
+
+-   Before each commit:
+
+    -   Tests are run automatically (via Husky `pre-commit` hook).
+    -   Code is formatted and linted on staged files (`lint-staged`).
+
+-   Before each push:
+    -   The commit message is checked to ensure it follows the **Conventional Commits** format (via `commit-msg` hook and **commitlint**).
+
+### Example of a valid commit message
+
+```
+feat(auth): add Spotify OAuth callback
+fix(match): correct compatibility score calculation
+chore: update dependencies
+```
+
 ## Tech Stack
 
 ### Backend
@@ -34,117 +103,72 @@ Music dating app built with Expo (frontend) and Express (backend) + Spotify inte
 -   **Spotify Web API**: For OAuth authentication and fetching user music data (top artists, tracks, genres)
 -   **Zrok**: For local/public tunneling in development to expose backend to Spotify callbacks (see below)
 
-## Quick Start
-
-### Prerequisites
-
--   Node.js (v16 or higher)
--   MongoDB (local or cloud instance)
--   Redis (local or cloud instance)
--   Spotify Developer Account (for API credentials)
-
-### Backend Setup
-
-```bash
-cd backend
-npm install
-
-
-# Create a /backend/.env file with the following variables:
-# SPOTIFY_CLIENT_ID=
-# SPOTIFY_CLIENT_SECRET=
-# SPOTIFY_REDIRECT_URI=https://musicmatch.share.zrok.io/callback
-# SPOTIFY_DATA_CACHE_DAYS=7
-
-# MONGODB_URI=
-# REDIS_URL=redis://localhost:6379
-
-# JWT_SECRET=
-
-npm start  # Starts server on port 3000
-```
-
-### Frontend Setup
-
-```bash
-cd frontend
-npm install
-# Update constants/config.ts with backend URL (localhost:3000 or zrok URL)
-npm start  # Starts Expo dev server on port 8081
-# Scan the QR code with Expo Go or use an emulator
-```
-
-### Development Workflow
-
 ## Configuration
 
 ### Environment Variables
 
--   **Backend (.env)**: Contains Spotify credentials, MongoDB URI, Redis URL, JWT secret, and cache settings. Add your Zrok tokens:
-    -   ZROK_TOKEN=... (see zrok.io)
-    -   ZROK_SHARE_TOKEN=musicmatch (or your reserved share name)
--   **Frontend (constants/config.ts)**: Defines API base URL and other app constants.
+-   **Backend (.env)**: Contains Spotify credentials, MongoDB URI, Redis URL, JWT secret, and cache settings. Add your Zrok tokens if needed.
+-   **Frontend (constants/config.ts)**: Defines the backend API URL and other app constants.
 
-### Aliases and Conventions
+### Aliases and conventions
 
--   **Backend Imports**: Use `@/` alias for root-level imports (configured in package.json).
--   **Frontend Styling**: Use NativeWind classes (e.g., `className="bg-accent p-4 rounded-lg"`).
--   **Error Handling**: Custom middleware in backend; try-catch in frontend components.
--   **Data Caching**: Spotify data cached in MongoDB (`User.spotifyData`) and Redis; compatibility scores cached in Redis for 1 hour.
+-   **Backend Imports**: Uses the `@/` alias for root imports (see backend package.json).
+-   **Frontend Styling**: Uses NativeWind classes (e.g. `className="bg-accent p-4 rounded-lg"`).
+-   **Error Handling**: Centralized middleware on the backend; try/catch in frontend components.
+-   **Data Caching**: Spotify data and compatibility scores cached in MongoDB and Redis.
 
-### Build and Run
+### Manual build and launch
 
--   **Backend**: `npm run dev` for watch mode with PM2.
--   **Frontend**: `npm start` launches Expo CLI.
--   **Tunnel (Zrok)**: Utilise Docker Compose, le service zrok exposera automatiquement le backend sur https://musicmatch.share.zrok.io (ou ton URL réservée)
--   **Formatting**: `npm run format` in both directories (Prettier).
+-   **Backend**: `npm run dev` (in `backend/`) for watch mode with PM2.
+-   **Frontend**: `npm start` (in `frontend/`) to launch Expo CLI.
+-   **Tunnel (Zrok)**: Use Docker Compose, the zrok service will automatically expose the backend at https://musicmatch.share.zrok.io (or your reserved URL)
+-   **Formatting**: `npm run format` in each directory (Prettier).
 
 ## Compatibility Algorithm
 
-The matching algorithm compares users' music tastes using **Jaccard similarity** across three dimensions:
+The matching algorithm compares users' music tastes using Jaccard similarity across three dimensions:
 
--   **Top Artists**: Compares favorite artists from listening history (25% weight)
--   **Top Tracks**: Compares most-played songs (5% weight)
--   **Genres**: Compares music genres (highest weight as best compatibility indicator, 70% weight)
+-   **Top Artists**: 25%
+-   **Top Tracks**: 5%
+-   **Genres**: 70%
 
-Scores are computed on-demand from Spotify API using stored user credentials. Data is cached to improve performance.
+The score is calculated on demand from the Spotify API and cached.
 
 ## Test Data
 
 ```bash
 cd backend
-npm run seed              # Reset and create 20 test users with matches
-npm run seed:reset-only   # Reset only by removing users and matches
+npm run seed              # Resets and creates 20 test users with matches
+npm run seed:reset-only   # Only resets (removes users and matches)
 ```
 
-Test users are distributed across 4 music profiles (rap-fr-mainstream, rap-us-drill, french-variety, mixed-eclectic) to ensure realistic compatibility scores.
+Test users are distributed across 4 music profiles to ensure realistic scores.
 
 ## Notes
 
--   Backend handles Spotify OAuth and stores user music credentials securely server-side
--   Frontend fetches user data directly from Spotify API client-side for privacy
--   Compatibility scores computed on-demand via backend with caching for efficiency
--   Socket.io enables real-time match notifications
--   Swipe sessions cache viewed profiles and scores for better performance
--   Never share your credentials or commit `.env` files
+-   Backend handles Spotify OAuth and stores credentials server-side
+-   Frontend fetches Spotify data client-side for privacy
+-   Compatibility scores are calculated on demand and cached
+-   Socket.io for real-time notifications
+-   Already viewed profiles and scores are cached on swipe
+-   Never commit your credentials or `.env`
 
 ## Zrok Tunnel Setup
 
-1. Crée un compte sur https://zrok.io et récupère ton ZROK_TOKEN.
-2. Installe zrok (brew install zrok ou via leur site).
-3. Dans le dossier du projet, crée une réservation publique pour le backend :
+1. Create an account at https://zrok.io and get your ZROK_TOKEN.
+2. Install zrok (brew install zrok or from their website).
+3. In the project folder, create a public reservation for the backend:
     ```bash
     zrok reserve public 3000 --unique-name "musicmatch"
-    # Note l'URL et le nom de réservation (ex: musicmatch)
+    # Note the URL and reservation name (e.g. musicmatch)
     ```
-4. Ajoute dans ton .env :
+4. Add to your .env:
     ```
-    ZROK_TOKEN=...           # Ton token admin zrok
-    ZROK_SHARE_TOKEN=musicmatch  # Le nom de ta réservation
+    ZROK_SHARE_TOKEN=musicmatch  # Your reservation name
     ```
-5. Mets à jour SPOTIFY_REDIRECT_URI et EXPO_PUBLIC_API_URL avec l'URL fournie par zrok (ex: https://musicmatch.share.zrok.io)
-6. Lance docker-compose :
+5. Update SPOTIFY_REDIRECT_URI and EXPO_PUBLIC_API_URL with the provided URL (e.g. https://musicmatch.share.zrok.io)
+6. Start docker-compose:
     ```bash
     docker-compose up
     ```
-    Le tunnel sera actif automatiquement.
+    The tunnel will be active automatically.

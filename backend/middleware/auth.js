@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { env } = require('@/config/env.validation');
 
 // Middleware to verify JWT and attach user payload to req.user
 function authMiddleware(req, res, next) {
@@ -10,7 +11,7 @@ function authMiddleware(req, res, next) {
     const token = authHeader.split(' ')[1]; // Expect "Bearer <token>"
 
     try {
-        const payload = jwt.verify(token, process.env.JWT_SECRET);
+        const payload = jwt.verify(token, env.JWT_SECRET);
         // Ensure the payload contains a userId
         if (!payload.userId) {
             return res

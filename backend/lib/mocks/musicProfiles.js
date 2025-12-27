@@ -94,7 +94,7 @@ const MUSIC_PROFILES = {
             'Eddy de Pretto',
             'Juliette Armanet',
             'Videoclub',
-            'L\'Impératrice',
+            "L'Impératrice",
             'Phoenix',
             'Christine and the Queens',
         ],

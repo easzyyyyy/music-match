@@ -1,15 +1,19 @@
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
-import { backendUrl } from '@/constants/config';
 import { saveToken } from '@/lib/session';
+import { env } from '@/config/env';
 
 export async function loginWithSpotify(): Promise<string | null> {
     // Define the redirect URL
     const redirect = Linking.createURL('login', { scheme: 'musicmatch' });
 
     // Construct the backend login URL
-    const loginUrl = `${backendUrl}/api/auth/login?skip_zrok_interstitial=true&returnUrl=${encodeURIComponent(redirect)}`;
+    const loginUrl = `${
+        env.EXPO_PUBLIC_API_URL
+    }/api/auth/login?skip_zrok_interstitial=true&returnUrl=${encodeURIComponent(
+        redirect
+    )}`;
 
     // Open the OAuth session (works for both web and mobile)
     const result = await WebBrowser.openAuthSessionAsync(loginUrl, redirect);

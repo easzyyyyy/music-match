@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 const User = require('@/models/User');
 const Match = require('@/models/Match');
 const { createTestUser } = require('@/scripts/factories/userFactory');
@@ -8,19 +7,15 @@ const {
     createPendingMatch,
     createRefusedMatch,
 } = require('@/scripts/factories/matchFactory');
-
-let mongoServer;
+const { env } = require('@/config/env.validation');
 
 describe('Match Factory Integration', () => {
     beforeAll(async () => {
-        mongoServer = await MongoMemoryServer.create();
-        const uri = mongoServer.getUri();
-        await mongoose.connect(uri);
+        await mongoose.connect(env.MONGODB_URI);
     });
 
     afterAll(async () => {
         await mongoose.disconnect();
-        await mongoServer.stop();
     });
 
     it('should create and persist a confirmed match in MongoDB', async () => {

@@ -1,26 +1,20 @@
 const request = require('supertest');
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 const jwt = require('jsonwebtoken');
 const User = require('@/models/User');
 const Match = require('@/models/Match');
 const { createTestUser } = require('@/scripts/factories/userFactory');
 const app = require('@/app');
-
-// Global variable to hold the in-memory MongoDB server instance
-let mongoServer;
+const { env } = require('@/config/env.validation');
 
 // Setup: Create and connect to in-memory MongoDB before all tests
 beforeAll(async () => {
-    mongoServer = await MongoMemoryServer.create();
-    const uri = mongoServer.getUri();
-    await mongoose.connect(uri);
+    await mongoose.connect(env.MONGODB_URI);
 });
 
 // Teardown: Disconnect and stop in-memory MongoDB after all tests
 afterAll(async () => {
     await mongoose.disconnect();
-    await mongoServer.stop();
 });
 
 describe('GET /api/matches', () => {
@@ -51,7 +45,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token for user1
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Make authenticated API request
@@ -111,7 +105,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token for user1
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Request with custom pageSize
@@ -139,7 +133,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Test with invalid pageSize (should default to 10)
@@ -166,7 +160,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Make request
@@ -210,7 +204,7 @@ describe('GET /api/matches', () => {
         // Generate JWT token for user1
         const token = jwt.sign(
             { userId: user1._id.toString() },
-            process.env.JWT_SECRET || 'testsecret'
+            env.JWT_SECRET || 'testsecret'
         );
 
         // Get candidate profiles

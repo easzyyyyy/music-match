@@ -173,7 +173,9 @@ export default function ChatPage() {
                         }}
                     >
                         {item.lastMessage
-                            ? `${item.lastMessage.substring(0, 30)}${item.lastMessage.length > 30 ? '...' : ''}`
+                            ? `${item.lastMessage.substring(0, 30)}${
+                                  item.lastMessage.length > 30 ? '...' : ''
+                              }`
                             : 'No messages yet'}
                     </Text>
                     {item.unreadCount > 0 && (

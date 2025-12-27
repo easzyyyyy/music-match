@@ -1,0 +1,50 @@
+# Override configuration for test environment
+# Usage: docker compose -f compose.yaml -f compose.test.yaml up
+
+services:
+    backend:
+        image: music-match-backend:test
+        container_name: music-match-backend-test
+        env_file:
+            - .env.test
+        ports:
+            - '3001:3001' # Use different port for tests
+        healthcheck:
+            test: ['CMD', 'curl', '-f', 'http://localhost:3001/health']
+            interval: 30s
+            timeout: 10s
+            retries: 5
+
+    frontend:
+        image: music-match-frontend:test
+        container_name: music-match-frontend-test
+        env_file:
+            - .env.test
+        ports:
+            - '8082:8081' # Use different port to avoid conflicts
+
+    mongo:
+        container_name: music-match-mongo-test
+        env_file:
+            - .env.test
+        ports:
+            - '27018:27017' # Use different port for tests
+        volumes:
+            - mongo-test-data:/data/db
+
+    redis:
+        container_name: music-match-redis-test
+        ports:
+            - '6380:6379' # Use different port for tests
+        volumes:
+            - redis-test-data:/data
+
+    zrok:
+        container_name: music-match-zrok-test
+        # Disable zrok in tests or configure differently
+        profiles:
+            - zrok-test
+
+volumes:
+    mongo-test-data:
+    redis-test-data:

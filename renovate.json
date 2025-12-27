@@ -1,0 +1,142 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "config:recommended",
+        ":dependencyDashboard",
+        ":semanticCommits",
+        ":preserveSemverRanges"
+    ],
+    "timezone": "Africa/Casablanca",
+    "schedule": ["before 9am on monday"],
+    "prConcurrentLimit": 5,
+    "prHourlyLimit": 2,
+    "labels": ["dependencies"],
+    "assignees": ["@easzyyyyy"],
+    "reviewers": ["@easzyyyyy"],
+    "packageRules": [
+        {
+            "description": "Expo & React Native ecosystem",
+            "matchPackagePatterns": [
+                "^expo",
+                "^react-native",
+                "^@react-native",
+                "@expo/"
+            ],
+            "groupName": "Expo & React Native",
+            "automerge": false,
+            "schedule": ["before 9am on monday"],
+            "reviewersFromCodeOwners": true
+        },
+        {
+            "description": "Backend core packages",
+            "matchPackageNames": [
+                "express",
+                "mongoose",
+                "mongodb",
+                "socket.io",
+                "redis",
+                "ioredis",
+                "jsonwebtoken",
+                "axios"
+            ],
+            "groupName": "Backend Core",
+            "automerge": false,
+            "schedule": ["before 9am on monday"]
+        },
+        {
+            "description": "Frontend core packages",
+            "matchPackageNames": [
+                "react",
+                "react-dom",
+                "nativewind",
+                "tailwindcss",
+                "socket.io-client",
+                "expo-auth-session",
+                "expo-secure-store"
+            ],
+            "groupName": "Frontend Core",
+            "automerge": false
+        },
+        {
+            "description": "Dev tools & utilities",
+            "matchPackageNames": [
+                "pm2",
+                "nodemon",
+                "dotenv",
+                "eslint",
+                "prettier",
+                "typescript"
+            ],
+            "groupName": "Dev Tools",
+            "automerge": false
+        },
+        {
+            "description": "TypeScript & types",
+            "matchPackagePatterns": ["^@types/"],
+            "groupName": "TypeScript Types",
+            "automerge": true,
+            "minimumReleaseAge": "3 days"
+        },
+        {
+            "description": "Auto-merge patch updates for stable packages",
+            "matchUpdateTypes": ["patch"],
+            "excludePackagePatterns": [
+                "^expo",
+                "^react-native",
+                "express",
+                "mongoose",
+                "socket.io"
+            ],
+            "automerge": true,
+            "automergeType": "pr",
+            "minimumReleaseAge": "3 days"
+        },
+        {
+            "description": "Minor updates - manual review recommended",
+            "matchUpdateTypes": ["minor"],
+            "automerge": false,
+            "labels": ["dependencies", "minor-update"]
+        },
+        {
+            "description": "Major updates - careful review required",
+            "matchUpdateTypes": ["major"],
+            "automerge": false,
+            "labels": ["dependencies", "major-update", "breaking-change"],
+            "reviewers": ["@easzyyyyy"],
+            "schedule": ["before 9am on first day of month"]
+        },
+        {
+            "description": "Security updates - high priority",
+            "matchDatasources": ["npm"],
+            "matchUpdateTypes": ["patch", "minor"],
+            "vulnerabilityAlerts": {
+                "enabled": true
+            },
+            "labels": ["security", "dependencies"],
+            "automerge": false,
+            "schedule": ["at any time"]
+        },
+        {
+            "description": "Pin Expo SDK version (manual updates only due to ecosystem dependencies)",
+            "matchPackageNames": ["expo"],
+            "enabled": false
+        }
+    ],
+    "vulnerabilityAlerts": {
+        "enabled": true,
+        "labels": ["security"],
+        "assignees": ["@easzyyyyy"]
+    },
+    "lockFileMaintenance": {
+        "enabled": true,
+        "schedule": ["before 9am on first day of month"]
+    },
+    "separateMajorMinor": true,
+    "separateMinorPatch": false,
+    "rangeStrategy": "bump",
+    "semanticCommits": "enabled",
+    "commitMessagePrefix": "chore(deps):",
+    "prBodyTemplate": "{{{header}}}{{{table}}}{{{notes}}}{{{changelogs}}}{{{controls}}}{{{footer}}}",
+    "prCreation": "immediate",
+    "rebaseWhen": "behind-base-branch"
+}

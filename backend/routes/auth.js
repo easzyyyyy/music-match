@@ -4,14 +4,15 @@ const { makeSpotifyApiCall } = require('@/lib/spotifyRequest');
 const User = require('@/models/User');
 const jwt = require('jsonwebtoken');
 const { updateSpotifyData } = require('@/lib/spotifyDataManager');
+const { env } = require('@/config/env.validation');
 
 const router = express.Router();
 
 // Spotify OAuth config
 const spotifyConfig = {
-    clientId: process.env.SPOTIFY_CLIENT_ID,
-    clientSecret: process.env.SPOTIFY_CLIENT_SECRET,
-    redirectUri: process.env.SPOTIFY_REDIRECT_URI,
+    clientId: env.SPOTIFY_CLIENT_ID,
+    clientSecret: env.SPOTIFY_CLIENT_SECRET,
+    redirectUri: env.SPOTIFY_REDIRECT_URI,
     authUrl: 'https://accounts.spotify.com/authorize',
     tokenUrl: 'https://accounts.spotify.com/api/token',
     scope: ['user-read-email', 'user-read-private', 'user-top-read'].join(' '),
@@ -28,7 +29,7 @@ async function getSpotifyToken(code) {
             client_id: spotifyConfig.clientId,
             client_secret: spotifyConfig.clientSecret,
         }).toString(),
-        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
     );
     return {
         accessToken: res.data.access_token,
@@ -51,8 +52,8 @@ async function getSpotifyProfile(token) {
 router.get('/login', (req, res) => {
     const returnUrl = req.query.returnUrl;
     if (!returnUrl) {
-return res.status(400).send('Missing returnUrl');
-}
+        return res.status(400).send('Missing returnUrl');
+    }
 
     const state = encodeURIComponent(JSON.stringify({ returnUrl }));
 
@@ -71,8 +72,8 @@ return res.status(400).send('Missing returnUrl');
 router.get('/callback', async (req, res) => {
     const { code, state } = req.query;
     if (!code || !state) {
-return res.status(400).send('Invalid request');
-}
+        return res.status(400).send('Invalid request');
+    }
 
     const { returnUrl } = JSON.parse(decodeURIComponent(state));
 
@@ -102,8 +103,8 @@ return res.status(400).send('Invalid request');
         // Issue JWT for app
         const appToken = jwt.sign(
             { userId: user._id, spotifyId: user.spotifyId },
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' },
+            env.JWT_SECRET,
+            { expiresIn: env.JWT_EXPIRES_IN || '7d' }
         );
 
         res.redirect(`${returnUrl}?token=${appToken}`);

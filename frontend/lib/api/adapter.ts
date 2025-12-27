@@ -2,7 +2,7 @@ import axios, { AxiosRequestConfig } from 'axios';
 import { router } from 'expo-router';
 
 import { getToken, clearToken } from '@/lib/session';
-import { backendUrl } from '@/constants/config';
+import { env } from '@/config/env';
 
 /**
  * Generic request adapter for backend API calls
@@ -19,7 +19,7 @@ export async function requestBackend<T = any>(
     try {
         const res = await axios({
             method: 'GET',
-            baseURL: backendUrl,
+            baseURL: env.EXPO_PUBLIC_API_URL,
             url: path,
             headers: {
                 Authorization: `Bearer ${token}`,

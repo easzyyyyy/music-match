@@ -9,7 +9,8 @@
  */
 
 require('module-alias/register');
-require('dotenv').config({ path: '.env' });
+
+const { env } = require('@/config/env.validation');
 const mongoose = require('mongoose');
 
 const User = require('@/models/User');
@@ -92,7 +93,7 @@ async function resetTestData() {
 async function resetTestDataStandalone() {
     try {
         // Connect to MongoDB
-        const mongoUrl = process.env.MONGODB_URI;
+        const mongoUrl = env.MONGODB_URI;
         console.log(`🔗 Connecting to MongoDB: ${mongoUrl}`);
 
         await mongoose.connect(mongoUrl);

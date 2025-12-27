@@ -16,7 +16,7 @@ function createConfirmedMatch(user1, user2) {
         user2Status: 'match',
         overallStatus: 'match',
         createdAt: new Date(
-            Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000,
+            Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000
         ), // Random date in last 30 days
     };
 }
@@ -35,7 +35,7 @@ function createPendingMatch(user1, user2) {
         user2Status: 'notAnswered',
         overallStatus: 'pending',
         createdAt: new Date(
-            Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000,
+            Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000
         ), // Random date in last 7 days
     };
 }
@@ -54,7 +54,7 @@ function createRefusedMatch(user1, user2) {
         user2Status: 'refused',
         overallStatus: 'refused',
         createdAt: new Date(
-            Date.now() - Math.random() * 14 * 24 * 60 * 60 * 1000,
+            Date.now() - Math.random() * 14 * 24 * 60 * 60 * 1000
         ),
     };
 }
