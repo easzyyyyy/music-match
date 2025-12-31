@@ -11,7 +11,7 @@ RUN npm ci
 FROM base AS dev
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm install -g pm2 && adduser --disabled-password --gecos "" appuser && chown -R appuser /app
+RUN adduser --disabled-password --gecos "" appuser && chown -R appuser /app
 USER appuser
 EXPOSE 3000
-CMD ["npx", "pm2-runtime", "start", "./bin/www", "--watch", "--name", "backend"]
+CMD ["node", "--watch", "./bin/www"]

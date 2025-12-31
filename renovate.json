@@ -59,14 +59,7 @@
         },
         {
             "description": "Dev tools & utilities",
-            "matchPackageNames": [
-                "pm2",
-                "nodemon",
-                "dotenv",
-                "eslint",
-                "prettier",
-                "typescript"
-            ],
+            "matchPackageNames": ["dotenv", "eslint", "prettier", "typescript"],
             "groupName": "Dev Tools",
             "automerge": false
         },

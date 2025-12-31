@@ -86,7 +86,6 @@ chore: update dependencies
 -   **Caching**: Redis for performance optimization (caching Spotify data and compatibility scores)
 -   **Authentication**: JWT for session management, Spotify OAuth for user login
 -   **API Integration**: Axios for Spotify Web API calls
--   **Other Libraries**: PM2 for process management in development
 
 ### Frontend
 
@@ -119,7 +118,7 @@ chore: update dependencies
 
 ### Manual build and launch
 
--   **Backend**: `npm run dev` (in `backend/`) for watch mode with PM2.
+-   **Backend**: `npm run dev` (in `backend/`).
 -   **Frontend**: `npm start` (in `frontend/`) to launch Expo CLI.
 -   **Tunnel (Zrok)**: Use Docker Compose, the zrok service will automatically expose the backend at https://musicmatch.share.zrok.io (or your reserved URL)
 -   **Formatting**: `npm run format` in each directory (Prettier).
