@@ -37,9 +37,13 @@ jobs:
                   cache-dependency-path: backend/package-lock.json
 
             - name: Install dependencies
-              run: npm ci --audit
+              run: npm ci --ignore-scripts
 
-            - name: Check vulnerabilities
+            - name: Run npm audit
+              run: npm audit --audit-level=moderate
+              continue-on-error: true
+
+            - name: Check vulnerabilities with audit-ci
               run: npx audit-ci --moderate
               continue-on-error: true
 
@@ -59,7 +63,7 @@ jobs:
                   cache-dependency-path: backend/package-lock.json
 
             - name: Install dependencies
-              run: npm ci
+              run: npm ci --ignore-scripts
 
             - name: Run ESLint
               run: npm run lint
@@ -83,7 +87,7 @@ jobs:
                   cache-dependency-path: backend/package-lock.json
 
             - name: Install dependencies
-              run: npm ci
+              run: npm ci --ignore-scripts
 
             - name: Check types with JSDoc
               run: npx tsc --noEmit --allowJs --checkJs || true
