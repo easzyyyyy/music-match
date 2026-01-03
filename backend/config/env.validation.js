@@ -218,6 +218,11 @@ const isTest = env.NODE_ENV === 'test';
  * Safe to call - masks sensitive information
  */
 function logEnvConfig() {
+    // Skip logging if not in backend context
+    if (!isBackendContext) {
+        return;
+    }
+
     console.log('');
     console.log('🔧 Environment Configuration');
     console.log('━'.repeat(50));
@@ -235,21 +240,29 @@ function logEnvConfig() {
     console.log('━'.repeat(50));
 
     // MongoDB connection info (mask password)
-    const mongoHost = env.MONGODB_URI.includes('@')
-        ? env.MONGODB_URI.split('@')[1]?.split('/')[0] || 'local'
-        : 'local';
+    let mongoHost = 'N/A';
+    if (env.MONGODB_URI && typeof env.MONGODB_URI === 'string') {
+        mongoHost = env.MONGODB_URI.includes('@')
+            ? env.MONGODB_URI.split('@')[1]?.split('/')[0] || 'local'
+            : 'local';
+    }
     console.log(`   MongoDB:           ${mongoHost}`);
 
     // Redis connection info (mask password)
-    const redisHost = env.REDIS_URL.includes('@')
-        ? env.REDIS_URL.split('@')[1]?.split(':')[0] || 'local'
-        : 'local';
+    let redisHost = 'N/A';
+    if (env.REDIS_URL && typeof env.REDIS_URL === 'string') {
+        redisHost = env.REDIS_URL.includes('@')
+            ? env.REDIS_URL.split('@')[1]?.split(':')[0] || 'local'
+            : 'local';
+    }
     console.log(`   Redis:             ${redisHost}`);
 
     // Spotify (show only first 8 chars of client ID)
-    console.log(
-        `   Spotify Client:    ${env.SPOTIFY_CLIENT_ID.substring(0, 8)}...`
-    );
+    let spotifyClient = 'N/A';
+    if (env.SPOTIFY_CLIENT_ID && typeof env.SPOTIFY_CLIENT_ID === 'string') {
+        spotifyClient = `${env.SPOTIFY_CLIENT_ID.substring(0, 8)}...`;
+    }
+    console.log(`   Spotify Client:    ${spotifyClient}`);
 
     // Sentry (if configured)
     if (env.SENTRY_DSN) {
@@ -265,16 +278,21 @@ function logEnvConfig() {
  * Excludes all sensitive values
  */
 function getSafeEnvInfo() {
+    // Return empty object if not in backend context
+    if (!isBackendContext) {
+        return {};
+    }
+
     return {
         NODE_ENV: env.NODE_ENV,
         PORT: env.PORT,
         DEBUG: env.DEBUG,
         VERBOSE: env.VERBOSE,
         LOG_LEVEL: env.LOG_LEVEL,
-        MONGODB_HOST: env.MONGODB_URI.includes('@')
+        MONGODB_HOST: env.MONGODB_URI?.includes('@')
             ? env.MONGODB_URI.split('@')[1]?.split('/')[0] || 'local'
             : 'local',
-        REDIS_HOST: env.REDIS_URL.includes('@')
+        REDIS_HOST: env.REDIS_URL?.includes('@')
             ? env.REDIS_URL.split('@')[1]?.split(':')[0] || 'local'
             : 'local',
         SPOTIFY_CONFIGURED: Boolean(env.SPOTIFY_CLIENT_ID),
