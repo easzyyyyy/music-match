@@ -24,10 +24,11 @@
     },
     "lint-staged": {
         "*.{js,jsx,ts,tsx}": [
+            "prettier --write",
             "npm run lint"
         ],
         "*.{json,md,css,scss}": [
-            "npm run format"
+            "prettier --write"
         ]
     },
     "devDependencies": {
