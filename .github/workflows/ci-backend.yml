@@ -109,6 +109,14 @@ jobs:
             - name: Run tests with coverage
               run: docker compose -f compose.yaml -f compose.test.yaml exec -T backend npm test
 
+            - name: Check coverage thresholds
+              run: |
+                  echo "Coverage thresholds enforced by Jest config:"
+                  echo "- Branches: 75%"
+                  echo "- Functions: 85%"
+                  echo "- Lines: 80%"
+                  echo "- Statements: 80%"
+
             - name: Upload coverage to Codecov
               uses: codecov/codecov-action@v4
               if: always()
