@@ -7,11 +7,11 @@ COPY frontend/package*.json ./
 
 # Dependencies for production
 FROM base AS deps
-RUN npm ci --only=production && npm cache clean --force
+RUN npm ci --only=production --workspaces=false && npm cache clean --force
 
 # Dependencies for development
 FROM base AS deps-dev
-RUN npm ci
+RUN npm ci --workspaces=false
 
 # Build stage for web
 FROM base AS builder
