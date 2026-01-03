@@ -4,7 +4,7 @@
     "private": true,
     "scripts": {
         "start": "node ./bin/www",
-        "dev": "pm2 start ./bin/www --name backend --watch -f",
+        "dev": "node --watch ./bin/www",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
@@ -28,7 +28,6 @@
         "mongoose": "^9.0.0",
         "morgan": "^1.10.1",
         "node-cron": "^4.2.1",
-        "pm2": "^6.0.14",
         "redis": "^5.10.0"
     },
     "_moduleAliases": {

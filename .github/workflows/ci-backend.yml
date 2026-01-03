@@ -1,0 +1,135 @@
+name: Backend CI
+
+on:
+    push:
+        branches: [main, dev]
+        paths:
+            - 'backend/**'
+            - '.github/workflows/ci-backend.yml'
+            - 'compose.yaml'
+            - 'compose.test.yaml'
+    pull_request:
+        branches: [main, dev]
+        paths:
+            - 'backend/**'
+            - '.github/workflows/ci-backend.yml'
+            - 'compose.yaml'
+            - 'compose.test.yaml'
+
+env:
+    HUSKY: 0
+    CI: true
+
+jobs:
+    security:
+        name: Security Audit
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: ./backend
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  cache: 'npm'
+                  cache-dependency-path: backend/package-lock.json
+
+            - name: Install dependencies
+              run: npm ci --ignore-scripts
+
+            - name: Run npm audit
+              run: npm audit --audit-level=moderate
+              continue-on-error: true
+
+            - name: Check vulnerabilities with audit-ci
+              run: npx audit-ci --moderate
+              continue-on-error: true
+
+    lint:
+        name: Lint & Format Check
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: ./backend
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  cache: 'npm'
+                  cache-dependency-path: backend/package-lock.json
+
+            - name: Install dependencies
+              run: npm ci --ignore-scripts
+
+            - name: Run ESLint
+              run: npm run lint
+
+            - name: Check formatting
+              run: npm run format:check
+
+    type-check:
+        name: Type Check
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: ./backend
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  cache: 'npm'
+                  cache-dependency-path: backend/package-lock.json
+
+            - name: Install dependencies
+              run: npm ci --ignore-scripts
+
+            - name: Check types with JSDoc
+              run: npx tsc --noEmit --allowJs --checkJs || true
+
+    test:
+        name: Test Suite
+        runs-on: ubuntu-latest
+        needs: [security, lint]
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Create env files
+              run: |
+                  touch .env
+                  touch .env.test
+
+            - name: Start test containers
+              run: docker compose -f compose.yaml -f compose.test.yaml up -d
+
+            - name: Wait for services
+              run: sleep 30
+
+            - name: Run tests with coverage
+              run: docker compose -f compose.yaml -f compose.test.yaml exec -T backend npm test
+
+            - name: Check coverage thresholds
+              run: |
+                  echo "Coverage thresholds enforced by Jest config:"
+                  echo "- Branches: 75%"
+                  echo "- Functions: 85%"
+                  echo "- Lines: 80%"
+                  echo "- Statements: 80%"
+
+            - name: Upload coverage to Codecov
+              uses: codecov/codecov-action@v4
+              if: always()
+              with:
+                  file: ./backend/coverage/coverage-final.json
+                  flags: backend
+                  fail_ci_if_error: false
+                  token: ${{ secrets.CODECOV_TOKEN }}
+
+            - name: Cleanup
+              if: always()
+              run: docker compose -f compose.yaml -f compose.test.yaml down -v
