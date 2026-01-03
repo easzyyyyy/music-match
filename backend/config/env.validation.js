@@ -23,6 +23,9 @@ const REQUIRED_BASE_VARS = [
     'JWT_SECRET',
 ];
 
+// Required only in production (file exists in dev)
+const REQUIRED_PROD_VARS = ['FIREBASE_SERVICE_ACCOUNT_JSON'];
+
 // Required only in development
 const REQUIRED_DEV_VARS = [];
 
@@ -48,6 +51,15 @@ function validateEnv() {
                 console.warn(
                     `⚠️  Warning: ${varName} is not set. Spotify OAuth may not work in development.`
                 );
+            }
+        }
+    }
+
+    // Check production-specific variables
+    if (nodeEnv === 'production') {
+        for (const varName of REQUIRED_PROD_VARS) {
+            if (!process.env[varName]) {
+                missing.push(varName);
             }
         }
     }
@@ -178,12 +190,23 @@ function validateEnv() {
         SPOTIFY_DATA_CACHE_DAYS: spotifyDataCacheDays,
         JWT_SECRET: jwtSecret,
         JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
+        FIREBASE_SERVICE_ACCOUNT_JSON:
+            process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
         SENTRY_DSN: process.env.SENTRY_DSN,
     };
 }
 
+// Check if we're in a backend context (skip validation for frontend builds)
+// Frontend builds may require this module indirectly via workspace hoisting
+const isBackendContext =
+    __dirname.includes('backend') || // This file is always in backend/config
+    require.main?.filename?.includes('backend') ||
+    process.cwd().includes('backend') ||
+    process.env.NODE_ENV === 'test' || // Tests always run backend code
+    process.env.RAILWAY_SERVICE_NAME === 'music-match-backend';
+
 // Validated environment configuration
-const env = validateEnv();
+const env = isBackendContext ? validateEnv() : {};
 
 // Environment helpers
 const isProduction = env.NODE_ENV === 'production';
