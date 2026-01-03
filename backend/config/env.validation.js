@@ -23,6 +23,9 @@ const REQUIRED_BASE_VARS = [
     'JWT_SECRET',
 ];
 
+// Required only in production (file exists in dev)
+const REQUIRED_PROD_VARS = ['FIREBASE_SERVICE_ACCOUNT_JSON'];
+
 // Required only in development
 const REQUIRED_DEV_VARS = [];
 
@@ -48,6 +51,15 @@ function validateEnv() {
                 console.warn(
                     `⚠️  Warning: ${varName} is not set. Spotify OAuth may not work in development.`
                 );
+            }
+        }
+    }
+
+    // Check production-specific variables
+    if (nodeEnv === 'production') {
+        for (const varName of REQUIRED_PROD_VARS) {
+            if (!process.env[varName]) {
+                missing.push(varName);
             }
         }
     }
@@ -178,6 +190,8 @@ function validateEnv() {
         SPOTIFY_DATA_CACHE_DAYS: spotifyDataCacheDays,
         JWT_SECRET: jwtSecret,
         JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
+        FIREBASE_SERVICE_ACCOUNT_JSON:
+            process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
         SENTRY_DSN: process.env.SENTRY_DSN,
     };
 }
