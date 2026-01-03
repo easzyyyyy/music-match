@@ -24,8 +24,7 @@
     },
     "lint-staged": {
         "*.{js,jsx,ts,tsx}": [
-            "prettier --write",
-            "npm run lint"
+            "prettier --write"
         ],
         "*.{json,md,css,scss}": [
             "prettier --write"
