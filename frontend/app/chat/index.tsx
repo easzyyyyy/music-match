@@ -14,36 +14,18 @@ import { Loading } from '@/components/Loading';
 import { ErrorScreen } from '@/components/ErrorScreen';
 import { ProfileImage } from '@/components/ProfileImage';
 import { Colors, Fonts } from '@/constants/theme';
-import { requestBackend } from '@/lib/api/adapter';
 import { useUser } from '@/context/UserContext';
 import { subscribeToChatMetadata, ensureFirebaseAuth } from '@/lib/firebase';
 
-interface Chat {
-    _id: string;
-    firebaseChatId: string;
-    participants: {
-        _id: string;
-        username: string;
-        avatar: string;
-        spotifyId: string;
-    }[];
-    lastMessage: string | null;
-    lastMessageAt: string;
-    unreadCount: number;
-    createdAt: string;
-    updatedAt: string;
-}
-
 export default function ChatPage() {
     const router = useRouter();
-    const { user } = useUser();
-    const [chats, setChats] = useState<Chat[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const { user, chats, loading, error, updateChat, refreshChats } = useUser();
     const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {
-        fetchChats();
+        // Refresh chats when page is focused
+        refreshChats();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -60,29 +42,15 @@ export default function ChatPage() {
                     const unsub = subscribeToChatMetadata(
                         chat.firebaseChatId,
                         (data) => {
-                            setChats((prevChats) =>
-                                prevChats.map((c) => {
-                                    if (
-                                        c.firebaseChatId === chat.firebaseChatId
-                                    ) {
-                                        return {
-                                            ...c,
-                                            lastMessage:
-                                                data?.lastMessage ||
-                                                c.lastMessage,
-                                            lastMessageAt:
-                                                data?.lastMessageAt
-                                                    ?.toDate?.()
-                                                    ?.toISOString() ||
-                                                c.lastMessageAt,
-                                            unreadCount:
-                                                data?.unreadCount?.[user._id] ||
-                                                0,
-                                        };
-                                    }
-                                    return c;
-                                })
-                            );
+                            updateChat(chat.firebaseChatId, {
+                                lastMessage:
+                                    data?.lastMessage || chat.lastMessage,
+                                lastMessageAt:
+                                    data?.lastMessageAt
+                                        ?.toDate?.()
+                                        ?.toISOString() || chat.lastMessageAt,
+                                unreadCount: data?.unreadCount?.[user._id] || 0,
+                            });
                         }
                     );
                     unsubscribers.push(unsub);
@@ -111,27 +79,7 @@ export default function ChatPage() {
         }
     }, [searchQuery, chats]);
 
-    const fetchChats = async () => {
-        try {
-            setLoading(true);
-            setError(null);
-            const data = await requestBackend('/api/chats');
-
-            if (!data || !data.success) {
-                throw new Error('Failed to fetch chats');
-            }
-
-            setChats(data.chats || []);
-        } catch (err) {
-            const errorMessage =
-                err instanceof Error ? err.message : 'Failed to load chats';
-            setError(errorMessage);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const renderChatCard = ({ item }: { item: Chat }) => {
+    const renderChatCard = ({ item }: { item: (typeof chats)[0] }) => {
         const currentUserId = user?._id;
         const otherParticipant =
             item.participants.find((p) => p._id !== currentUserId) ||
@@ -252,7 +200,7 @@ export default function ChatPage() {
     }
 
     if (error) {
-        return <ErrorScreen error={error} onRetry={() => fetchChats()} />;
+        return <ErrorScreen error={error} onRetry={() => refreshChats()} />;
     }
 
     return (

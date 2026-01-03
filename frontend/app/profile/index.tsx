@@ -15,7 +15,7 @@ import { updateUserDescription } from '@/lib/matchesService';
 import { Colors } from '@/constants/theme';
 
 export default function ProfilePage() {
-    const { user, topTracks, topArtists, loading, error, updateUserContext } =
+    const { user, topTracks, topArtists, loading, error, updateUser } =
         useUser();
     const handleLogout = useLogout(false);
     const description = useEditField(
@@ -25,7 +25,7 @@ export default function ProfilePage() {
         async (newDescription: string) => {
             try {
                 await updateUserDescription(newDescription);
-                updateUserContext({ description: newDescription });
+                updateUser({ description: newDescription });
             } catch (err) {
                 console.error('Failed to save description:', err);
                 throw err; // Re-throw to let the hook handle the error

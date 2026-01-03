@@ -6,6 +6,7 @@ import { Loading } from '@/components/Loading';
 import { Match, fetchMatches, recordSwipe } from '@/lib/matchesService';
 import { MatchCard } from '@/components/MatchCard';
 import { Colors } from '@/constants/theme';
+import { useUser } from '@/context/UserContext';
 
 interface SwipeContainerProps {
     onNoMoreCards?: () => void;
@@ -19,6 +20,8 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
     onNoMoreCards,
     onError,
 }) => {
+    const { matches, refreshMatches, removeMatch } = useUser();
+
     // State management
     const [cards, setCards] = useState<Match[]>([]);
     const [loading, setLoading] = useState(true);
@@ -42,6 +45,15 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
         hasMoreRef.current = hasMore;
     }, [hasMore]);
 
+    // Initialize cards from context cache
+    useEffect(() => {
+        if (matches.length > 0 && cards.length === 0) {
+            setCards(matches);
+            setHasMore(matches.length >= PAGE_SIZE);
+            setLoading(false);
+        }
+    }, [matches, cards.length]);
+
     /**
      * Fetches matches from the backend API
      * @param isInitial - If true, replaces all cards. If false, appends to existing cards.
@@ -58,6 +70,8 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
 
                 if (isInitial) {
                     setCards(newCards);
+                    // Also update the context cache
+                    await refreshMatches(PAGE_SIZE);
                 } else {
                     // Append new cards, filtering out duplicates
                     setCards((prev) => {
@@ -84,13 +98,16 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
                 prefetchInProgressRef.current = false;
             }
         },
-        [onError]
+        [onError, refreshMatches]
     );
 
-    // Load initial matches on mount
+    // Load initial matches on mount (only if cache is empty)
     useEffect(() => {
-        loadMatches(true);
-    }, [loadMatches]);
+        if (matches.length === 0) {
+            loadMatches(true);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     /**
      * Handles right swipe (like) - records the match decision to backend
      */
@@ -101,6 +118,8 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
 
         try {
             await recordSwipe(card.userId, 'right');
+            // Remove from cache after successful swipe
+            removeMatch(card.userId);
         } catch (err) {
             console.error('Error recording swipe right:', err);
         }
@@ -116,6 +135,8 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
 
         try {
             await recordSwipe(card.userId, 'left');
+            // Remove from cache after successful swipe
+            removeMatch(card.userId);
         } catch (err) {
             console.error('Error recording swipe left:', err);
         }
