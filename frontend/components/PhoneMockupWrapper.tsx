@@ -261,7 +261,7 @@ export const PhoneMockupWrapper: React.FC<PhoneMockupWrapperProps> = ({
                     <div
                         style={{
                             flex: 1,
-                            paddingTop: '60px',
+                            padding: '60px 8px 20px 8px',
                             overflow: 'auto',
                         }}
                     >
