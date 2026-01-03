@@ -182,8 +182,17 @@ function validateEnv() {
     };
 }
 
+// Check if we're in a backend context (skip validation for frontend builds)
+// Frontend builds may require this module indirectly via workspace hoisting
+const isBackendContext =
+    __dirname.includes('backend') || // This file is always in backend/config
+    require.main?.filename?.includes('backend') ||
+    process.cwd().includes('backend') ||
+    process.env.NODE_ENV === 'test' || // Tests always run backend code
+    process.env.RAILWAY_SERVICE_NAME === 'music-match-backend';
+
 // Validated environment configuration
-const env = validateEnv();
+const env = isBackendContext ? validateEnv() : {};
 
 // Environment helpers
 const isProduction = env.NODE_ENV === 'production';
