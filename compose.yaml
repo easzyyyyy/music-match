@@ -1,8 +1,9 @@
 services:
     backend:
         build:
-            context: ./backend
-            dockerfile: Dockerfile
+            context: .
+            dockerfile: backend/Dockerfile
+            target: dev
         image: music-match-backend:dev
         container_name: music-match-backend
         env_file:
@@ -28,8 +29,9 @@ services:
 
     frontend:
         build:
-            context: ./frontend
-            dockerfile: Dockerfile
+            context: .
+            dockerfile: frontend/Dockerfile
+            target: dev
         image: music-match-frontend:dev
         container_name: music-match-frontend
         env_file:

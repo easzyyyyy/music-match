@@ -1,7 +1,9 @@
 # Base image
 FROM node:24-alpine AS base
 WORKDIR /app
-COPY package*.json ./
+
+# Copy package files from backend directory
+COPY backend/package*.json ./
 
 # Dependencies for production
 FROM base AS deps
@@ -18,7 +20,9 @@ ENV NODE_ENV=production
 
 # Copy only production dependencies
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+
+# Copy backend source code
+COPY backend/ .
 
 # Create non-root user for security
 RUN adduser -D -u 1001 appuser && \
@@ -36,7 +40,7 @@ CMD ["node", "./bin/www"]
 # Dev image - for local development
 FROM base AS dev
 COPY --from=deps-dev /app/node_modules ./node_modules
-COPY . .
+COPY backend/ .
 RUN adduser -D -u 1001 appuser && chown -R appuser:appuser /app
 USER appuser
 EXPOSE 3000
