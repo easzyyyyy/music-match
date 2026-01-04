@@ -10,12 +10,6 @@ services:
             - '3001:3001' # Use different port for tests
         env_file:
             - .env.test
-        environment:
-            # Test environment overrides
-            NODE_ENV: test
-            PORT: 3001
-            MONGODB_URI: mongodb://admin:password@mongo:27017/musicmatch_test?authSource=admin
-            REDIS_URL: redis://redis:6379/1
         healthcheck:
             test: ['CMD', 'curl', '-f', 'http://localhost:3001/health']
             interval: 30s
@@ -29,9 +23,6 @@ services:
             - '8082:8081' # Use different port to avoid conflicts
         env_file:
             - .env.test
-        environment:
-            NODE_ENV: test
-            EXPO_PUBLIC_API_URL: http://localhost:3001
 
     mongo:
         container_name: music-match-mongo-test
