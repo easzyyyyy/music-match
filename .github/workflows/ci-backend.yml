@@ -116,9 +116,9 @@ jobs:
         steps:
             - uses: actions/checkout@v4
 
-            - name: Create .env.development for test containers
+            - name: Create .env.test for test containers
               run: |
-                  cat > .env.development << EOF
+                  cat > .env.test << EOF
                   NODE_ENV=test
                   PORT=3001
                   DEBUG=false
