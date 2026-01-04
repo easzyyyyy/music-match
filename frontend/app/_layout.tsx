@@ -11,6 +11,19 @@ import { Colors } from '@/constants/theme';
 import { ErrorScreen } from '@/components/ErrorScreen';
 import { PhoneMockupWrapper } from '@/components/PhoneMockupWrapper';
 import { Loading } from '@/components/Loading';
+import * as Sentry from '@sentry/react-native';
+import { env } from '@/config/env';
+
+// Initialize Sentry
+if (env.EXPO_PUBLIC_SENTRY_DSN) {
+    Sentry.init({
+        dsn: env.EXPO_PUBLIC_SENTRY_DSN,
+        debug: __DEV__,
+        environment: __DEV__ ? 'development' : 'production',
+        tracesSampleRate: __DEV__ ? 1.0 : 0.1,
+        enableAutoSessionTracking: true,
+    });
+}
 
 export default function RootLayout() {
     const router = useRouter();

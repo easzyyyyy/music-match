@@ -26,7 +26,7 @@ const REQUIRED_BASE_VARS = [
 ];
 
 // Required only in production
-const REQUIRED_PROD_VARS = ['FIREBASE_SERVICE_ACCOUNT_JSON'];
+const REQUIRED_PROD_VARS = ['FIREBASE_SERVICE_ACCOUNT_JSON', 'SENTRY_DSN'];
 
 // Optional variables with defaults
 const OPTIONAL_VARS = {
