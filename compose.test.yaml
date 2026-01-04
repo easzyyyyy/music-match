@@ -59,6 +59,8 @@ services:
             - '27018:27017'
         volumes:
             - mongo-test-data:/data/db
+        env_file:
+            - .env.test
         healthcheck:
             test:
                 [
