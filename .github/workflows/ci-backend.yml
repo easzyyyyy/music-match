@@ -116,6 +116,29 @@ jobs:
         steps:
             - uses: actions/checkout@v4
 
+            - name: Create .env.development for test containers
+              run: |
+                  cat > .env.development << EOF
+                  NODE_ENV=test
+                  PORT=3001
+                  DEBUG=false
+                  VERBOSE=false
+                  LOG_LEVEL=error
+                  MONGODB_URI=${{ secrets.MONGODB_URI }}
+                  MONGO_INITDB_ROOT_USERNAME=${{ secrets.MONGO_INITDB_ROOT_USERNAME }}
+                  MONGO_INITDB_ROOT_PASSWORD=${{ secrets.MONGO_INITDB_ROOT_PASSWORD }}
+                  MONGO_INITDB_DATABASE=${{ secrets.MONGO_INITDB_DATABASE }}
+                  REDIS_URL=${{ secrets.REDIS_URL }}
+                  SPOTIFY_CLIENT_ID=${{ secrets.SPOTIFY_CLIENT_ID }}
+                  SPOTIFY_CLIENT_SECRET=${{ secrets.SPOTIFY_CLIENT_SECRET }}
+                  SPOTIFY_REDIRECT_URI=${{ secrets.SPOTIFY_REDIRECT_URI }}
+                  SPOTIFY_DATA_CACHE_DAYS=${{ secrets.SPOTIFY_DATA_CACHE_DAYS }}
+                  JWT_SECRET=${{ secrets.JWT_SECRET }}
+                  JWT_EXPIRES_IN=${{ secrets.JWT_EXPIRES_IN }}
+                  ZROK_SHARE_TOKEN=dummy
+                  EXPO_PUBLIC_API_URL=http://localhost:3001
+                  EOF
+
             - name: Start test containers
               run: docker compose -f compose.yaml -f compose.test.yaml up -d
 
