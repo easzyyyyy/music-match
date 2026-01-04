@@ -6,14 +6,14 @@ services:
             target: dev
         image: music-match-backend:dev
         container_name: music-match-backend
-        env_file:
-            - .env
         restart: unless-stopped
         ports:
             - '3000:3000'
         volumes:
             - ./backend:/app
             - /app/node_modules
+        env_file:
+            - .env.development
         depends_on:
             mongo:
                 condition: service_healthy
@@ -34,14 +34,14 @@ services:
             target: dev
         image: music-match-frontend:dev
         container_name: music-match-frontend
-        env_file:
-            - .env
         restart: unless-stopped
         ports:
             - '8081:8081' # Metro Bundler
         volumes:
             - ./frontend:/app
             - /app/node_modules
+        env_file:
+            - .env.development
         depends_on:
             - backend
         networks:
@@ -50,8 +50,6 @@ services:
     mongo:
         image: mongo:6.0
         container_name: music-match-mongo
-        env_file:
-            - .env
         restart: unless-stopped
         ports:
             - '27017:27017'

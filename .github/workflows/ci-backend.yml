@@ -96,30 +96,62 @@ jobs:
         name: Test Suite
         runs-on: ubuntu-latest
         needs: [security, lint]
+        env:
+            NODE_ENV: test
+            PORT: 3001
+            DEBUG: false
+            VERBOSE: false
+            LOG_LEVEL: error
+            MONGODB_URI: ${{ secrets.MONGODB_URI }}
+            MONGO_INITDB_ROOT_USERNAME: ${{ secrets.MONGO_INITDB_ROOT_USERNAME }}
+            MONGO_INITDB_ROOT_PASSWORD: ${{ secrets.MONGO_INITDB_ROOT_PASSWORD }}
+            MONGO_INITDB_DATABASE: ${{ secrets.MONGO_INITDB_DATABASE }}
+            REDIS_URL: ${{ secrets.REDIS_URL }}
+            SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+            SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+            SPOTIFY_REDIRECT_URI: ${{ secrets.SPOTIFY_REDIRECT_URI }}
+            SPOTIFY_DATA_CACHE_DAYS: ${{ secrets.SPOTIFY_DATA_CACHE_DAYS }}
+            JWT_SECRET: ${{ secrets.JWT_SECRET }}
+            JWT_EXPIRES_IN: ${{ secrets.JWT_EXPIRES_IN }}
         steps:
             - uses: actions/checkout@v4
 
-            - name: Create env files
+            - name: Create .env.test for test containers
               run: |
-                  touch .env
-                  touch .env.test
+                  cat > .env.test << EOF
+                  NODE_ENV=test
+                  PORT=3001
+                  DEBUG=false
+                  VERBOSE=false
+                  LOG_LEVEL=error
+                  MONGODB_URI=${{ secrets.MONGODB_URI }}
+                  MONGO_INITDB_ROOT_USERNAME=${{ secrets.MONGO_INITDB_ROOT_USERNAME }}
+                  MONGO_INITDB_ROOT_PASSWORD=${{ secrets.MONGO_INITDB_ROOT_PASSWORD }}
+                  MONGO_INITDB_DATABASE=${{ secrets.MONGO_INITDB_DATABASE }}
+                  REDIS_URL=${{ secrets.REDIS_URL }}
+                  SPOTIFY_CLIENT_ID=${{ secrets.SPOTIFY_CLIENT_ID }}
+                  SPOTIFY_CLIENT_SECRET=${{ secrets.SPOTIFY_CLIENT_SECRET }}
+                  SPOTIFY_REDIRECT_URI=${{ secrets.SPOTIFY_REDIRECT_URI }}
+                  SPOTIFY_DATA_CACHE_DAYS=${{ secrets.SPOTIFY_DATA_CACHE_DAYS }}
+                  JWT_SECRET=${{ secrets.JWT_SECRET }}
+                  JWT_EXPIRES_IN=${{ secrets.JWT_EXPIRES_IN }}
+                  ZROK_SHARE_TOKEN=dummy
+                  EXPO_PUBLIC_API_URL=http://localhost:3001
+
+                  EOF
 
             - name: Start test containers
-              run: docker compose -f compose.yaml -f compose.test.yaml up -d
+              run: docker compose -f compose.test.yaml up -d
 
-            - name: Wait for services
-              run: sleep 30
+            - name: Wait for services to be ready
+              run: sleep 10
 
             - name: Run tests with coverage
-              run: docker compose -f compose.yaml -f compose.test.yaml exec -T backend npm test
+              run: docker compose -f compose.test.yaml exec -T backend npm test
 
             - name: Check coverage thresholds
               run: |
-                  echo "Coverage thresholds enforced by Jest config:"
-                  echo "- Branches: 75%"
-                  echo "- Functions: 85%"
-                  echo "- Lines: 80%"
-                  echo "- Statements: 80%"
+                  echo "Coverage thresholds available in backend/jest.config.js"
 
             - name: Upload coverage to Codecov
               uses: codecov/codecov-action@v4
@@ -132,4 +164,4 @@ jobs:
 
             - name: Cleanup
               if: always()
-              run: docker compose -f compose.yaml -f compose.test.yaml down -v
+              run: docker compose -f compose.test.yaml down -v

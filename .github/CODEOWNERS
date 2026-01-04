@@ -38,9 +38,9 @@
 
 # Configuration files
 
-/.env.example @easzyyyyy
-/backend/.env.example @easzyyyyy
-/frontend/.env.example @easzyyyyy
+/.env.development.example @easzyyyyy
+/.env.production.example @easzyyyyy
+/.env.test.example @easzyyyyy
 /tsconfig.json @easzyyyyy
 /backend/tsconfig.json @easzyyyyy
 /frontend/tsconfig.json @easzyyyyy

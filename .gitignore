@@ -33,9 +33,6 @@ yarn-error.*
 # Windows
 *:Zone.Identifier
 
-# local env files
-.env*.local
-
 # typescript
 *.tsbuildinfo
 app-example
@@ -45,8 +42,7 @@ app-example
 /android
 
 # Environment variables
-.env
-.env.test
+.env.*
 
 # IDEs
 .idea
