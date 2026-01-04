@@ -96,46 +96,34 @@ jobs:
         name: Test Suite
         runs-on: ubuntu-latest
         needs: [security, lint]
+        env:
+            NODE_ENV: test
+            PORT: 3001
+            DEBUG: false
+            VERBOSE: false
+            LOG_LEVEL: error
+            MONGODB_URI: ${{ secrets.MONGODB_URI }}
+            MONGO_INITDB_ROOT_USERNAME: ${{ secrets.MONGO_INITDB_ROOT_USERNAME }}
+            MONGO_INITDB_ROOT_PASSWORD: ${{ secrets.MONGO_INITDB_ROOT_PASSWORD }}
+            MONGO_INITDB_DATABASE: ${{ secrets.MONGO_INITDB_DATABASE }}
+            REDIS_URL: ${{ secrets.REDIS_URL }}
+            SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+            SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+            SPOTIFY_REDIRECT_URI: ${{ secrets.SPOTIFY_REDIRECT_URI }}
+            SPOTIFY_DATA_CACHE_DAYS: ${{ secrets.SPOTIFY_DATA_CACHE_DAYS }}
+            JWT_SECRET: ${{ secrets.JWT_SECRET }}
+            JWT_EXPIRES_IN: ${{ secrets.JWT_EXPIRES_IN }}
         steps:
             - uses: actions/checkout@v4
 
-            - name: Create .env.test from GitHub secrets
-              run: |
-                  cat > .env.test << EOF
-                  NODE_ENV=test
-                  PORT=3001
-                  DEBUG=false
-                  VERBOSE=false
-                  LOG_LEVEL=error
-                  MONGODB_URI=${{ secrets.MONGODB_URI }}
-                  MONGO_INITDB_ROOT_USERNAME=${{ secrets.MONGO_INITDB_ROOT_USERNAME }}
-                  MONGO_INITDB_ROOT_PASSWORD=${{ secrets.MONGO_INITDB_ROOT_PASSWORD }}
-                  MONGO_INITDB_DATABASE=${{ secrets.MONGO_INITDB_DATABASE }}
-                  REDIS_URL=${{ secrets.REDIS_URL }}
-                  SPOTIFY_CLIENT_ID=${{ secrets.SPOTIFY_CLIENT_ID }}
-                  SPOTIFY_CLIENT_SECRET=${{ secrets.SPOTIFY_CLIENT_SECRET }}
-                  SPOTIFY_REDIRECT_URI=${{ secrets.SPOTIFY_REDIRECT_URI }}
-                  SPOTIFY_DATA_CACHE_DAYS=${{ secrets.SPOTIFY_DATA_CACHE_DAYS }}
-                  JWT_SECRET=${{ secrets.JWT_SECRET }}
-                  JWT_EXPIRES_IN=${{ secrets.JWT_EXPIRES_IN }}
-                  EOF
-
-            - name: Load environment and start test containers
-              run: |
-                  set -a
-                  source .env.test
-                  set +a
-                  docker compose -f compose.yaml -f compose.test.yaml up -d
+            - name: Start test containers
+              run: docker compose -f compose.yaml -f compose.test.yaml up -d
 
             - name: Wait for services to be ready
               run: sleep 10
 
             - name: Run tests with coverage
-              run: |
-                  set -a
-                  source .env.test
-                  set +a
-                  docker compose -f compose.yaml -f compose.test.yaml exec -T backend npm test
+              run: docker compose -f compose.yaml -f compose.test.yaml exec -T backend npm test
 
             - name: Check coverage thresholds
               run: |

@@ -1,6 +1,12 @@
 /**
- * Environment variables validation
- * Ensures all required environment variables are present and valid
+ * Environment variables validation following Twelve-Factor App principles
+ *
+ * Principles applied:
+ * 1. Store config in environment (never hardcode)
+ * 2. Strict separation between environments
+ * 3. Environment variables are granular controls
+ * 4. Fail fast on invalid/missing config
+ * 5. No default values for secrets in production
  *
  * Usage:
  *   const { env, logEnvConfig } = require('@/config/env.validation');
@@ -21,6 +27,68 @@ const REQUIRED_BASE_VARS = [
 
 // Required only in production
 const REQUIRED_PROD_VARS = ['FIREBASE_SERVICE_ACCOUNT_JSON'];
+
+// Optional variables with defaults
+const OPTIONAL_VARS = {
+    PORT: '3000',
+    DEBUG: 'false',
+    VERBOSE: 'false',
+    LOG_LEVEL: 'info',
+    SPOTIFY_DATA_CACHE_DAYS: '7',
+    JWT_EXPIRES_IN: '7d',
+};
+
+// Environment-specific defaults
+const ENV_DEFAULTS = {
+    development: {
+        DEBUG: 'true',
+        LOG_LEVEL: 'debug',
+    },
+    test: {
+        DEBUG: 'false',
+        LOG_LEVEL: 'error',
+        PORT: '3001',
+    },
+    production: {
+        DEBUG: 'false',
+        LOG_LEVEL: 'info',
+    },
+};
+
+/**
+ * Get environment variable with fallback
+ * @param {string} key - Environment variable key
+ * @param {string} defaultValue - Default value if not set
+ * @returns {string} Environment variable value
+ */
+function getEnvVar(key, defaultValue = '') {
+    return process.env[key] || defaultValue;
+}
+
+/**
+ * Get boolean environment variable
+ * @param {string} key - Environment variable key
+ * @param {boolean} defaultValue - Default value if not set
+ * @returns {boolean} Boolean value
+ */
+function getBoolEnv(key, defaultValue = false) {
+    const value = process.env[key];
+    if (!value) return defaultValue;
+    return value === 'true' || value === '1';
+}
+
+/**
+ * Get integer environment variable
+ * @param {string} key - Environment variable key
+ * @param {number} defaultValue - Default value if not set
+ * @returns {number} Integer value
+ */
+function getIntEnv(key, defaultValue = 0) {
+    const value = process.env[key];
+    if (!value) return defaultValue;
+    const parsed = parseInt(value, 10);
+    return Number.isNaN(parsed) ? defaultValue : parsed;
+}
 
 /**
  * Validate that all required environment variables are present
@@ -63,8 +131,12 @@ function validateEnv() {
         );
     }
 
+    // Apply environment-specific defaults
+    const envDefaults = ENV_DEFAULTS[nodeEnv] || {};
+    const defaults = { ...OPTIONAL_VARS, ...envDefaults };
+
     // Parse and validate values
-    const port = parseInt(process.env.PORT || '3000', 10);
+    const port = getIntEnv('PORT', parseInt(defaults.PORT, 10));
     if (Number.isNaN(port) || port < 1 || port > 65535) {
         throw new Error(`❌ Invalid PORT: must be between 1 and 65535`);
     }
@@ -108,20 +180,20 @@ function validateEnv() {
     return {
         NODE_ENV: nodeEnv,
         PORT: port,
-        DEBUG: process.env.DEBUG === 'true',
-        VERBOSE: process.env.VERBOSE === 'true',
-        LOG_LEVEL: process.env.LOG_LEVEL || 'info',
+        DEBUG: getBoolEnv('DEBUG', defaults.DEBUG === 'true'),
+        VERBOSE: getBoolEnv('VERBOSE', defaults.VERBOSE === 'true'),
+        LOG_LEVEL: getEnvVar('LOG_LEVEL', defaults.LOG_LEVEL),
         MONGODB_URI: mongoUri,
         REDIS_URL: redisUrl,
         SPOTIFY_CLIENT_ID: process.env.SPOTIFY_CLIENT_ID,
         SPOTIFY_CLIENT_SECRET: process.env.SPOTIFY_CLIENT_SECRET,
         SPOTIFY_REDIRECT_URI: spotifyRedirectUri,
-        SPOTIFY_DATA_CACHE_DAYS: parseInt(
-            process.env.SPOTIFY_DATA_CACHE_DAYS || '7',
-            10
+        SPOTIFY_DATA_CACHE_DAYS: getIntEnv(
+            'SPOTIFY_DATA_CACHE_DAYS',
+            parseInt(defaults.SPOTIFY_DATA_CACHE_DAYS, 10)
         ),
         JWT_SECRET: jwtSecret,
-        JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
+        JWT_EXPIRES_IN: getEnvVar('JWT_EXPIRES_IN', defaults.JWT_EXPIRES_IN),
         FIREBASE_SERVICE_ACCOUNT_JSON:
             process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
         SENTRY_DSN: process.env.SENTRY_DSN,
@@ -190,4 +262,7 @@ module.exports = {
     isProduction,
     isDevelopment,
     isTest,
+    getEnvVar,
+    getBoolEnv,
+    getIntEnv,
 };

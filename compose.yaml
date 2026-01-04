@@ -12,6 +12,14 @@ services:
         volumes:
             - ./backend:/app
             - /app/node_modules
+        env_file:
+            - .env
+        environment:
+            # Override with container-specific values
+            NODE_ENV: ${NODE_ENV:-development}
+            PORT: ${PORT:-3000}
+            MONGODB_URI: ${MONGODB_URI:-mongodb://admin:password@mongo:27017/musicmatch?authSource=admin}
+            REDIS_URL: ${REDIS_URL:-redis://redis:6379}
         depends_on:
             mongo:
                 condition: service_healthy
@@ -38,6 +46,11 @@ services:
         volumes:
             - ./frontend:/app
             - /app/node_modules
+        env_file:
+            - .env
+        environment:
+            NODE_ENV: ${NODE_ENV:-development}
+            EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-https://musicmatch.share.zrok.io}
         depends_on:
             - backend
         networks:

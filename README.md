@@ -2,6 +2,19 @@
 
 Music dating app built with Expo (frontend) and Express (backend) + Spotify integration.
 
+## Quick Start
+
+```bash
+# 1. Setup environment variables
+cp .env.development.example .env
+# Edit .env and add your Spotify credentials
+
+# 2. Start development environment
+npm run docker:dev
+```
+
+📖 **Environment Setup**: See [ENV_SETUP.md](ENV_SETUP.md) for quick setup or [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) for detailed documentation.
+
 ## Structure
 
 -   `frontend/` - Expo/React Native app with file-based routing
