@@ -140,13 +140,13 @@ jobs:
                   EOF
 
             - name: Start test containers
-              run: docker compose -f compose.yaml -f compose.test.yaml up -d
+              run: docker compose -f compose.test.yaml up -d
 
             - name: Wait for services to be ready
               run: sleep 10
 
             - name: Run tests with coverage
-              run: docker compose -f compose.yaml -f compose.test.yaml exec -T backend npm test
+              run: docker compose -f compose.test.yaml exec -T backend npm test
 
             - name: Check coverage thresholds
               run: |
@@ -163,4 +163,4 @@ jobs:
 
             - name: Cleanup
               if: always()
-              run: docker compose -f compose.yaml -f compose.test.yaml down -v
+              run: docker compose -f compose.test.yaml down -v
