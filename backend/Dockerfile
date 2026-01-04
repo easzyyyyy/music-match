@@ -7,11 +7,11 @@ COPY backend/package*.json ./
 
 # Dependencies for production
 FROM base AS deps
-RUN npm ci --only=production && npm cache clean --force
+RUN npm install --only=production && npm cache clean --force
 
 # Dependencies for development
 FROM base AS deps-dev
-RUN npm ci
+RUN npm install
 
 # Production image (default target for Railway)
 FROM node:24-alpine AS production

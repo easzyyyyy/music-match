@@ -118,7 +118,8 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
 
         try {
             await recordSwipe(card.userId, 'right');
-            // Remove from cache after successful swipe
+            // Remove from both local state and global cache to prevent reappearance
+            setCards((prev) => prev.filter((c) => c.userId !== card.userId));
             removeMatch(card.userId);
         } catch (err) {
             console.error('Error recording swipe right:', err);
@@ -135,7 +136,8 @@ export const SwipeContainer: React.FC<SwipeContainerProps> = ({
 
         try {
             await recordSwipe(card.userId, 'left');
-            // Remove from cache after successful swipe
+            // Remove from both local state and global cache to prevent reappearance
+            setCards((prev) => prev.filter((c) => c.userId !== card.userId));
             removeMatch(card.userId);
         } catch (err) {
             console.error('Error recording swipe left:', err);

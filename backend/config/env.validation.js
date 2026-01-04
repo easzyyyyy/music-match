@@ -26,7 +26,7 @@ const REQUIRED_BASE_VARS = [
 ];
 
 // Required only in production
-const REQUIRED_PROD_VARS = ['FIREBASE_SERVICE_ACCOUNT_JSON'];
+const REQUIRED_PROD_VARS = ['FIREBASE_SERVICE_ACCOUNT_JSON', 'SENTRY_DSN'];
 
 // Optional variables with defaults
 const OPTIONAL_VARS = {
@@ -200,16 +200,8 @@ function validateEnv() {
     };
 }
 
-// Check if we're in a backend context
-const isBackendContext =
-    __dirname.includes('backend') ||
-    require.main?.filename?.includes('backend') ||
-    process.cwd().includes('backend') ||
-    process.env.NODE_ENV === 'test' ||
-    process.env.RAILWAY_SERVICE_NAME === 'music-match-backend';
-
 // Validated environment configuration
-const env = isBackendContext ? validateEnv() : {};
+const env = validateEnv();
 
 // Environment helpers
 const isProduction = env.NODE_ENV === 'production';
@@ -220,8 +212,6 @@ const isTest = env.NODE_ENV === 'test';
  * Log environment configuration on startup
  */
 function logEnvConfig() {
-    if (!isBackendContext) return;
-
     console.log('');
     console.log('🔧 Environment Configuration');
     console.log('━'.repeat(50));

@@ -12,6 +12,7 @@ const mongoose = require('mongoose');
 require('module-alias/register');
 
 const { env, logEnvConfig } = require('@/config/env.validation');
+const Sentry = require('./instrument');
 
 // Log config on startup (safe - no secrets)
 logEnvConfig();
@@ -46,6 +47,11 @@ app.use('/api/chats', chatsRouter);
 app.use((req, res, next) => {
     next(createError(404));
 });
+
+// Sentry error handler must be before other error handlers
+if (env.SENTRY_DSN) {
+    Sentry.setupExpressErrorHandler(app);
+}
 
 // error handler
 app.use(errorHandler);

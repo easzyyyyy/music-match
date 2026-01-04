@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 
 /**
+ * IMPORTANT: Import Sentry instrumentation first, before anything else
+ */
+require('../instrument');
+
+/**
  * Module dependencies.
  */
 

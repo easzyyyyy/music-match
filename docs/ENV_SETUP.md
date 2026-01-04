@@ -1,6 +1,6 @@
 # Environment Variables Quick Reference
 
-> **Full documentation**: See [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md)
+> **Full documentation**: See [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md)
 
 ## Setup
 
@@ -8,15 +8,15 @@
 
 ```bash
 # 1. Copy template
-cp .env.development.example .env
+cp .env.development.example .env.development
 
 # 2. Add your Spotify credentials
-# Edit .env and set:
+# Edit .env.development and set:
 #   SPOTIFY_CLIENT_ID=<your-id>
 #   SPOTIFY_CLIENT_SECRET=<your-secret>
 #   ZROK_SHARE_TOKEN=<your-token>
 
-# 3. Start Docker
+# 3. Start Docker (with zrok tunnel via dev profile)
 npm run docker:dev
 ```
 
@@ -26,7 +26,7 @@ npm run docker:dev
 # 1. Copy template
 cp .env.test.example .env.test
 
-# 2. Run tests
+# 2. Run tests (uses compose.test.yaml standalone)
 npm test
 ```
 
@@ -59,6 +59,7 @@ Set in Railway dashboard:
 | `JWT_SECRET`                    |     ✅      |  ✅  | ✅ (min 32 chars) |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` |     ❌      |  ❌  |        ✅         |
 | `EXPO_PUBLIC_API_URL`           |     ✅      |  ✅  |        ✅         |
+| `ZROK_SHARE_TOKEN`              |     ✅      |  ❌  |        ❌         |
 
 ## Twelve-Factor App Principles
 
@@ -76,8 +77,8 @@ Set in Railway dashboard:
 # Check which are missing
 npm run docker:dev
 
-# Add to .env
-echo "JWT_SECRET=dev-secret" >> .env
+# Add to .env.development
+echo "JWT_SECRET=dev-secret" >> .env.development
 ```
 
 **Invalid format error?**
@@ -100,18 +101,23 @@ openssl rand -base64 64
 ## Files
 
 ```
-.env                        # Active config (gitignored)
+.env.development            # Active dev config (gitignored)
 .env.test                   # Active test config (gitignored)
 .env.development.example    # Development template ✅ committed
 .env.test.example           # Test template ✅ committed
 .env.production.example     # Production template ✅ committed
 ```
 
-**⚠️ Never commit `.env` files** - Only commit `.example` files
+**⚠️ Never commit `.env.development` or `.env.test`** - Only commit `.example` files
+
+## Docker Compose Profiles
+
+-   **Development**: Uses `compose.yaml` with `--profile dev` to include zrok tunnel
+-   **Test**: Uses standalone `compose.test.yaml` (no profiles, no dependencies)
 
 ## Links
 
--   📖 [Full Documentation](docs/ENVIRONMENT_VARIABLES.md)
+-   📖 [Full Documentation](ENVIRONMENT_VARIABLES.md)
 -   🔧 [Twelve-Factor App - Config](https://12factor.net/config)
 -   🎵 [Spotify OAuth Setup](https://developer.spotify.com/documentation/general/guides/authorization/)
 -   🚂 [Railway Environment Variables](https://docs.railway.app/develop/variables)
