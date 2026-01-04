@@ -137,9 +137,8 @@ jobs:
                   JWT_EXPIRES_IN=${{ secrets.JWT_EXPIRES_IN }}
                   ZROK_SHARE_TOKEN=dummy
                   EXPO_PUBLIC_API_URL=http://localhost:3001
-                  EOF
 
-                  - name: Print name
+                  EOF
 
             - name: See if the variables are set
               run: echo "MONGO_INITDB_ROOT_USERNAME ${{ secrets.MONGO_INITDB_ROOT_USERNAME }}"
