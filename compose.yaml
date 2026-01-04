@@ -98,7 +98,7 @@ services:
             - .env.development
         environment:
             PFXLOG_NO_JSON: 'true'
-        command: share reserved "${ZROK_SHARE_TOKEN}" --headless --override-endpoint http://backend:3000
+        command: share reserved "musicmatch" --headless --override-endpoint http://backend:3000
         networks:
             - musicmatch-net
 
