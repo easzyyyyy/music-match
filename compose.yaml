@@ -55,6 +55,8 @@ services:
             - '27017:27017'
         volumes:
             - mongo-data:/data/db
+        env_file:
+            - .env.development
         healthcheck:
             test:
                 [
@@ -92,6 +94,8 @@ services:
         user: '${UID:-501}'
         volumes:
             - ${HOME}/.zrok:/home/ziggy/.zrok
+        env_file:
+            - .env.development
         environment:
             PFXLOG_NO_JSON: 'true'
         command: share reserved "${ZROK_SHARE_TOKEN}" --headless --override-endpoint http://backend:3000

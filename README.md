@@ -6,14 +6,14 @@ Music dating app built with Expo (frontend) and Express (backend) + Spotify inte
 
 ```bash
 # 1. Setup environment variables
-cp .env.development.example .env
-# Edit .env and add your Spotify credentials
+cp .env.development.example .env.development
+# Edit .env.development and add your Spotify credentials + ZROK_SHARE_TOKEN
 
-# 2. Start development environment
+# 2. Start development environment (with zrok tunnel)
 npm run docker:dev
 ```
 
-📖 **Environment Setup**: See [ENV_SETUP.md](ENV_SETUP.md) for quick setup or [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) for detailed documentation.
+📖 **Environment Setup**: See [docs/ENV_SETUP.md](docs/ENV_SETUP.md) for quick setup or [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) for detailed documentation.
 
 ## Structure
 
@@ -22,30 +22,32 @@ npm run docker:dev
 
 ## Environments: dev/prod & test
 
-The project is structured to work with two main environments:
+The project follows **Twelve-Factor App** principles with strict environment separation:
 
--   **Development / Production**:
+-   **Development**:
 
-    -   Uses the standard configuration (`compose.yaml`).
-    -   Data is persisted (MongoDB, Redis, etc.).
-    -   Environment variables must be set in `/backend/.env`.
-    -   Standard launch for development or production.
+    -   Uses `compose.yaml` with optional services via profiles (zrok tunnel with `--profile dev`)
+    -   Data is persisted (MongoDB, Redis volumes)
+    -   Environment variables in `.env.development` (root directory)
+    -   Includes zrok tunnel for Spotify OAuth callbacks
 
 -   **Test**:
-    -   Uses a dedicated configuration (`compose.test.yaml` in addition to `compose.yaml`).
-    -   Databases are isolated and reset for each test run.
-    -   Test scripts use this context to ensure test independence.
 
-## NPM scripts & environment management
+    -   Uses standalone `compose.test.yaml` (no dependency on compose.yaml)
+    -   Isolated databases with test-specific ports (MongoDB: 27018, Redis: 6380, backend: 3001)
+    -   Environment variables in `.env.test` (root directory)
+    -   Databases reset for each test run
 
-The main scripts are defined at the root in `package.json`:
+-   **Production** (Railway):
 
--   **Start the project in development**:
+    -   Environment variables configured in Railway dashboard
+    -   Uses MongoDB Atlas, Railway Redi (with zrok tunnel):
 
     ```bash
     npm run docker:dev
     ```
 
+    This starts all services including the zrok tunnel for Spotify OAuth callbacks.
     (or `npm run docker:dev:build` to force a rebuild)
 
 -   **Stop the project**:
@@ -53,6 +55,14 @@ The main scripts are defined at the root in `package.json`:
     ```bash
     npm run docker:dev:down
     ```
+
+-   **Run tests** (standalone isolated environment):
+
+    ```bash
+    npm test
+    ```
+
+    Uses `compose.test.yaml` standalone - starts test containers, runs backend tests with coverage, then cleans up
 
 -   **Run tests (isolated environment)**:
 
@@ -119,7 +129,15 @@ chore: update dependencies
 
 ### Environment Variables
 
--   **Backend (.env)**: Contains Spotify credentials, MongoDB URI, Redis URL, JWT secret, and cache settings. Add your Zrok tokens if needed.
+Follows **Twelve-Factor App** principles:
+
+-   **Development** (`.env.development`): Spotify credentials, MongoDB URI, Redis URL, JWT secret, ZROK_SHARE_TOKEN, and cache settings.
+-   **Test** (`.env.test`): Isolated test credentials with test-specific connection strings.
+-   **Production** (Railway dashboard): All variables set as Railway environment variables.
+-   **Frontend** (`frontend/config/env.ts`): Exposes `EXPO_PUBLIC_*` variables from environment.
+
+**⚠️ Never commit `.env.development` or `.env.test`** - Only commit `.example` templateand cache settings. Add your Zrok tokens if needed.
+
 -   **Frontend (constants/config.ts)**: Defines the backend API URL and other app constants.
 
 ### Aliases and conventions
@@ -158,29 +176,29 @@ Test users are distributed across 4 music profiles to ensure realistic scores.
 
 ## Notes
 
--   Backend handles Spotify OAuth and stores credentials server-side
--   Frontend fetches Spotify data client-side for privacy
--   Compatibility scores are calculated on demand and cached
--   Socket.io for real-time notifications
--   Already viewed profiles and scores are cached on swipe
--   Never commit your credentials or `.env`
+-   Backend handles (Development Only)
 
-## Zrok Tunnel Setup
+Zrok provides a public tunnel for Spotify OAuth callbacks during local development. The zrok service uses Docker Compose **profiles** and only starts when explicitly requested.
 
-1. Create an account at https://zrok.io and get your ZROK_TOKEN.
-2. Install zrok (brew install zrok or from their website).
-3. In the project folder, create a public reservation for the backend:
+1. Create an account at https://zrok.io and get your ZROK_SHARE_TOKEN.
+2. Get your reserved share token from the zrok dashboard.
+3. Add to your `.env.development`:
     ```bash
-    zrok reserve public 3000 --unique-name "musicmatch"
-    # Note the URL and reservation name (e.g. musicmatch)
+    ZROK_SHARE_TOKEN=your-token-here
     ```
-4. Add to your .env:
+4. Update `SPOTIFY_REDIRECT_URI` and `EXPO_PUBLIC_API_URL` in `.env.development` with your zrok URL (e.g. https://musicmatch.share.zrok.io)
+5. Start development with the `dev` profile:
+    ```bash
+    npm run docker:dev  # Includes zrok via --profile dev
     ```
-    ZROK_SHARE_TOKEN=musicmatch  # Your reservation name
-    ```
-5. Update SPOTIFY_REDIRECT_URI and EXPO_PUBLIC_API_URL with the provided URL (e.g. https://musicmatch.share.zrok.io)
+    The tunnel will be active automatically and route traffic to the backend.
+
+**Note**: The zrok service is **optional** and only runs with the `dev` profile. Tests run without it (using `compose.test.yaml` standalone)ervation name
+`5. Update SPOTIFY_REDIRECT_URI and EXPO_PUBLIC_API_URL with the provided URL (e.g. https://musicmatch.share.zrok.io)
 6. Start docker-compose:
-    ```bash
-    docker-compose up
-    ```
-    The tunnel will be active automatically.
+   `bash
+docker-compose up
+
+```
+The tunnel will be active automatically.
+```
