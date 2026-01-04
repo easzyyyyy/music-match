@@ -9,7 +9,7 @@
         "format": "npm run format --workspace=backend && npm run format --workspace=frontend",
         "prepare": "node -e \"if (process.env.CI !== 'true') { process.exit(1) }\" || husky",
         "dev": "docker compose --profile dev up",
-        "test": "docker compose -f compose.yaml -f compose.test.yaml exec -T backend npm run test:coverage"
+        "test": "docker compose -f compose.test.yaml exec -T backend npm run test:coverage"
     },
     "lint-staged": {
         "*.{js,jsx,ts,tsx}": [

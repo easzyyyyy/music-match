@@ -139,6 +139,11 @@ jobs:
                   EXPO_PUBLIC_API_URL=http://localhost:3001
                   EOF
 
+                  - name: Print name
+
+            - name: See if the variables are set
+              run: echo "MONGO_INITDB_ROOT_USERNAME ${{ secrets.MONGO_INITDB_ROOT_USERNAME }}"
+
             - name: Start test containers
               run: docker compose -f compose.test.yaml up -d
 
