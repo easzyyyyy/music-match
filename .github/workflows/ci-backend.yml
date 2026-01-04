@@ -140,8 +140,13 @@ jobs:
 
                   EOF
 
-            - name: See if the variables are set
-              run: echo "MONGO_INITDB_ROOT_USERNAME ${{ secrets.MONGO_INITDB_ROOT_USERNAME }}"
+            - name: Check MongoDB URI
+              run: echo "${{ secrets.MONGODB_URI }}"
+
+            - name: Test MongoDB connection
+              run: |
+                  apt-get update && apt-get install -y mongodb-clients
+                  mongo "${{ secrets.MONGODB_URI }}" --eval "db.stats()"
 
             - name: Start test containers
               run: docker compose -f compose.test.yaml up -d
