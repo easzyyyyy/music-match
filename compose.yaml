@@ -13,7 +13,7 @@ services:
             - ./backend:/app
             - /app/node_modules
         env_file:
-            - .env
+            - .env.development
         depends_on:
             mongo:
                 condition: service_healthy
@@ -41,7 +41,7 @@ services:
             - ./frontend:/app
             - /app/node_modules
         env_file:
-            - .env
+            - .env.development
         depends_on:
             - backend
         networks:
@@ -97,8 +97,6 @@ services:
         command: share reserved "${ZROK_SHARE_TOKEN}" --headless --override-endpoint http://backend:3000
         networks:
             - musicmatch-net
-        profiles:
-            - dev
 
 volumes:
     mongo-data:

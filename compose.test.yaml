@@ -38,12 +38,6 @@ services:
         volumes:
             - redis-test-data:/data
 
-    zrok:
-        container_name: music-match-zrok-test
-        # Disable zrok in tests or configure differently
-        profiles:
-            - zrok-test
-
 volumes:
     mongo-test-data:
     redis-test-data:
