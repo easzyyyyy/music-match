@@ -12,6 +12,23 @@
  *   logEnvConfig();
  */
 
+const fs = require('fs');
+const path = require('path');
+
+// Load .env.test if in test mode and file exists
+// In CI (GitHub Actions), vars are already in process.env, so this is optional
+if (process.env.NODE_ENV === 'test') {
+    const envTestPath = path.join(__dirname, '..', '.env.test');
+    if (fs.existsSync(envTestPath)) {
+        require('dotenv').config({ path: envTestPath });
+        console.log('✅ Loaded .env.test file');
+    } else {
+        console.log(
+            'ℹ️  No .env.test file found, using environment variables from CI/runtime'
+        );
+    }
+}
+
 // Required environment variables for all environments
 const REQUIRED_BASE_VARS = [
     'NODE_ENV',
@@ -66,14 +83,20 @@ function validateEnv() {
 
     // Throw error if any required variables are missing
     if (missing.length > 0) {
-        let envFile = '.env';
-        if (nodeEnv === 'test') envFile = '.env.test';
-        if (nodeEnv === 'production') envFile = 'Railway variables';
+        let configSource = '';
+        if (nodeEnv === 'test') {
+            configSource = '.env.test file or GitHub Actions secrets';
+        } else if (nodeEnv === 'production') {
+            configSource = 'Railway environment variables';
+        } else {
+            configSource = '.env file';
+        }
 
         throw new Error(
             `❌ Missing required environment variables:\n\n` +
                 `${missing.map((v) => `   • ${v}`).join('\n')}\n\n` +
-                `Please check your ${envFile} configuration.\n`
+                `Please verify that these variables are set in your ${configSource}.\n` +
+                `Environment: ${nodeEnv}\n`
         );
     }
 
