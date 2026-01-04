@@ -12,23 +12,7 @@ const mongoose = require('mongoose');
 require('module-alias/register');
 
 const { env, logEnvConfig } = require('@/config/env.validation');
-
-// Initialize Sentry (must be first)
-const Sentry = require('@sentry/node');
-const { nodeProfilingIntegration } = require('@sentry/profiling-node');
-
-if (env.SENTRY_DSN) {
-    Sentry.init({
-        dsn: env.SENTRY_DSN,
-        environment: env.NODE_ENV,
-        integrations: [nodeProfilingIntegration()],
-        // Performance Monitoring
-        tracesSampleRate: env.NODE_ENV === 'production' ? 0.1 : 1.0,
-        // Profiling
-        profilesSampleRate: env.NODE_ENV === 'production' ? 0.1 : 1.0,
-    });
-    console.log('✅ Sentry initialized');
-}
+const Sentry = require('./instrument');
 
 // Log config on startup (safe - no secrets)
 logEnvConfig();
@@ -44,12 +28,6 @@ const errorHandler = require('@/middleware/errorHandler');
 const { refreshOldSpotifyData } = require('@/lib/spotifyDataManager');
 
 const app = express();
-
-// Sentry request handler must be first middleware
-if (env.SENTRY_DSN) {
-    app.use(Sentry.Handlers.requestHandler());
-    app.use(Sentry.Handlers.tracingHandler());
-}
 
 app.use(cors());
 app.use(logger('dev'));
@@ -72,7 +50,7 @@ app.use((req, res, next) => {
 
 // Sentry error handler must be before other error handlers
 if (env.SENTRY_DSN) {
-    app.use(Sentry.Handlers.errorHandler());
+    Sentry.setupExpressErrorHandler(app);
 }
 
 // error handler

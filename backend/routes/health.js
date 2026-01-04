@@ -115,13 +115,4 @@ router.get('/live', (req, res) => {
     });
 });
 
-/**
- * @route   GET /health/sentry-test
- * @desc    Test Sentry error tracking integration
- * @access  Public
- */
-router.get('/sentry-test', () => {
-    throw new Error('Sentry backend test error');
-});
-
 module.exports = router;
