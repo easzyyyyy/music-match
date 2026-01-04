@@ -15,9 +15,9 @@ import * as Sentry from '@sentry/react-native';
 import { env } from '@/config/env';
 
 // Initialize Sentry
-if (env.EXPO_PUBLIC_SENTRY_DSN) {
+if (env.SENTRY_DSN) {
     Sentry.init({
-        dsn: env.EXPO_PUBLIC_SENTRY_DSN,
+        dsn: env.SENTRY_DSN,
         debug: __DEV__,
         environment: __DEV__ ? 'development' : 'production',
         tracesSampleRate: __DEV__ ? 1.0 : 0.1,
