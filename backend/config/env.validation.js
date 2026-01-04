@@ -66,12 +66,9 @@ function validateEnv() {
 
     // Throw error if any required variables are missing
     if (missing.length > 0) {
-        const envFile =
-            nodeEnv === 'test'
-                ? '.env.test'
-                : nodeEnv === 'production'
-                ? 'Railway variables'
-                : '.env';
+        let envFile = '.env';
+        if (nodeEnv === 'test') envFile = '.env.test';
+        if (nodeEnv === 'production') envFile = 'Railway variables';
 
         throw new Error(
             `❌ Missing required environment variables:\n\n` +
