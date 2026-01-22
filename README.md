@@ -2,6 +2,46 @@
 
 Music dating app built with Expo (frontend) and Express (backend) + Spotify integration.
 
+## App Overview
+
+### 🔐 Login & Music Streaming Services  
+The login screen allows users to sign in using their preferred music streaming service: **Spotify**, **YouTube Music**, **Apple Music**, or **SoundCloud**.  
+At the moment, **only Spotify is fully supported**.
+
+<img width="203" height="381" alt="1" src="https://github.com/user-attachments/assets/042877bf-29a0-4697-940e-57021be9e985" />
+
+### 👤 User Profile  
+The profile page highlights the user’s musical identity.  
+It displays:
+- The user’s **Top 5 favorite artists**
+- The user’s **Top 5 most listened tracks**
+
+This data is automatically fetched from the Spotify API and serves as the foundation of the matching system.
+
+<img width="203" height="381" alt="2" src="https://github.com/user-attachments/assets/110b82a9-a76e-4211-9e4e-eaf833701cca" />
+
+### 💘 Matching & Compatibility  
+On the match screen, users can discover other profiles and decide who they want to connect with.  
+The interaction is inspired by Tinder:
+- **Swipe right** to like  
+- **Swipe left** to skip  
+- Dedicated buttons for like or dislike  
+
+A **music compatibility score** (displayed as a percentage) shows how similar two users are based on their musical tastes (artists, tracks, and genres).
+
+<img width="203" height="381" alt="3" src="https://github.com/user-attachments/assets/f5f00e67-74b7-4e15-82df-b92a74c5fac4" />
+
+### 💬 Real-Time Chat  
+Once a match is made, users can start chatting through a **real-time messaging system**.  
+The chat is powered by **Firebase** and includes:
+- Instant message delivery
+- Display of the **last message seen** by the other user
+- A smooth, responsive experience similar to modern messaging apps  
+
+The goal is to encourage meaningful conversations built around a shared passion for music.
+
+<img width="203" height="381" alt="4" src="https://github.com/user-attachments/assets/e68bff03-0f49-4d8d-9b1e-f61bf99e306c" />
+
 ## Quick Start
 
 ```bash
